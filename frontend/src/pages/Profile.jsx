@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import {
   Check, Clock, Compass, Github, Globe, GraduationCap, Instagram, Linkedin, MapPin, MessageCircle, Newspaper,
-  Pencil, Send, TrendingUp, Twitter, UserPlus,
+  Pencil, TrendingUp, UserPlus,
 } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
@@ -17,8 +17,6 @@ export const SOCIALS = [
   { key: 'linkedin', icon: Linkedin, label: 'LinkedIn' },
   { key: 'github', icon: Github, label: 'GitHub' },
   { key: 'instagram', icon: Instagram, label: 'Instagram' },
-  { key: 'telegram', icon: Send, label: 'Telegram' },
-  { key: 'twitter', icon: Twitter, label: 'X' },
   { key: 'website', icon: Globe, label: 'Website' },
 ]
 

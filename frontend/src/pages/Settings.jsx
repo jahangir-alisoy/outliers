@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Camera, Check, ImagePlus, KeyRound, LogOut, Mail, Monitor, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react'
+import { ArrowUpRight, Camera, Check, ImagePlus, KeyRound, LogOut, Mail, Monitor, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
 import { useTheme } from '../theme.jsx'
 import { api, errorText, upload } from '../lib/api.js'
+import { socialHref } from '../lib/format.js'
 import { useToast } from '../components/Toast.jsx'
 import { Avatar, Field, LangSwitch, OtpInput, PageHead, PasswordStrength, Segmented, Spinner, VerifiedBadge } from '../components/ui.jsx'
 import Modal from '../components/Modal.jsx'
@@ -168,19 +169,30 @@ export default function Settings() {
         <h3 className="card-title mt-8">{t('settings.socials')}</h3>
         <p className="muted small mt-n8">{t('settings.socialsHint')}</p>
         <div className="grid-2">
-          {SOCIALS.map((s) => (
-            <label key={s.key} className="input-icon">
-              <s.icon size={16} />
-              <input
-                className="input"
-                maxLength={200}
-                value={f[s.key]}
-                onChange={set(s.key)}
-                placeholder={s.key === 'website' ? 'example.com' : `${s.label} · @username`}
-                aria-label={s.label}
-              />
-            </label>
-          ))}
+          {SOCIALS.map((s) => {
+            const href = socialHref(s.key, f[s.key])
+            return (
+              <div key={s.key} className="social-field">
+                <label className="input-icon">
+                  <s.icon size={16} />
+                  <input
+                    className="input"
+                    maxLength={200}
+                    value={f[s.key]}
+                    onChange={set(s.key)}
+                    placeholder={s.key === 'website' ? 'example.com' : `${s.label} · username`}
+                    aria-label={s.label}
+                  />
+                </label>
+                {href && (
+                  <a className="social-preview" href={href} target="_blank" rel="noopener noreferrer">
+                    <span className="truncate">{href.replace(/^https?:\/\/(www\.)?/i, '')}</span>
+                    <ArrowUpRight size={12} />
+                  </a>
+                )}
+              </div>
+            )
+          })}
         </div>
 
         <div className="form-actions">

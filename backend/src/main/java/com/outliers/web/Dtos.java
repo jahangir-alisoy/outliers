@@ -13,7 +13,7 @@ public final class Dtos {
     public record UserLite(Long id, String firstName, String lastName, String role, String headline, String avatarUrl,
                            boolean verified) {}
 
-    public record Socials(String linkedin, String github, String instagram, String telegram, String twitter, String website) {}
+    public record Socials(String linkedin, String github, String instagram, String website) {}
 
     public record Me(Long id, String email, String firstName, String lastName, String role, String headline, String bio,
                      String location, String avatarUrl, String coverUrl, Socials socials, String language,
@@ -62,7 +62,7 @@ public final class Dtos {
     }
 
     public static Socials socials(User u) {
-        return new Socials(u.getLinkedin(), u.getGithub(), u.getInstagram(), u.getTelegram(), u.getTwitter(), u.getWebsite());
+        return new Socials(u.getLinkedin(), u.getGithub(), u.getInstagram(), u.getWebsite());
     }
 
     public static Me me(User u) {

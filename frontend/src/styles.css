@@ -3078,6 +3078,28 @@ a.sub-file:hover {
   top: 10px;
   z-index: 1;
 }
+.social-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.social-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding-left: 4px;
+  font-size: 12px;
+  color: var(--text-3);
+  transition: color 0.2s;
+}
+.social-preview:hover {
+  color: var(--text);
+}
+.social-preview svg {
+  flex-shrink: 0;
+}
 .pref {
   display: flex;
   align-items: center;
