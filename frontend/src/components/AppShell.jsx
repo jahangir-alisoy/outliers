@@ -83,17 +83,11 @@ export default function AppShell() {
       </header>
 
       <main className="main">
-        <motion.div
-          key={section}
-          className={`page page-${section}`}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease }}
-        >
+        <div key={section} className={`page page-${section}`}>
           <Suspense fallback={<Skeletons n={3} />}>
             <Outlet context={{ summary, reloadSummary: loadSummary }} />
           </Suspense>
-        </motion.div>
+        </div>
       </main>
 
       <TabBar items={items} />
@@ -185,12 +179,14 @@ function TabBar({ items }) {
   const location = useLocation()
   const navigate = useNavigate()
   const active = items.findIndex((i) => location.pathname === i.to || (!i.end && location.pathname.startsWith(`${i.to}/`)))
-  const { ref, hover, pill, handlers } = useLiquid({ count: items.length, active, onSelect: (index) => navigate(items[index].to) })
+  const { ref, lensRef, hover, handlers } = useLiquid({ count: items.length, active, onSelect: (index) => navigate(items[index].to) })
   const shown = hover ?? active
 
   return (
     <nav ref={ref} className="tabbar glass" onContextMenu={(e) => e.preventDefault()} {...handlers}>
-      <motion.span className={`tab-pill ${hover !== null ? 'lifted' : ''}`} style={{ ...pill, opacity: shown < 0 ? 0 : 1 }} aria-hidden="true" />
+      <span ref={lensRef} className="lens tab-lens" style={{ opacity: shown < 0 ? 0 : 1 }} aria-hidden="true">
+        <span className="lens-body" />
+      </span>
       {items.map((i, index) => (
         <NavLink
           key={i.to}
@@ -198,7 +194,7 @@ function TabBar({ items }) {
           end={i.end}
           data-liquid
           draggable={false}
-          className={() => `tab ${shown === index ? 'active' : ''}`}
+          className={() => `tab ${shown === index ? 'active' : ''} ${hover === index ? 'lensed' : ''}`}
           onClick={(e) => {
             if (e.detail > 0) e.preventDefault()
           }}
