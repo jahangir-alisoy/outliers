@@ -79,7 +79,7 @@ Without them everything still works, and emails (including verification and pass
 
 ## Configuration
 
-Everything else lives in [`backend/src/main/resources/application.yml`](backend/src/main/resources/application.yml): database connection, upload folder, the app URL used in emails, and the time of the daily reminder digest. The database settings match [`docker-compose.yml`](docker-compose.yml).
+Everything else lives in [`backend/src/main/resources/application.yml`](backend/src/main/resources/application.yml): database connection, the app URL used in emails, the time of the daily reminder digest and of the daily cleanup of unused files. The database settings match [`docker-compose.yml`](docker-compose.yml).
 
 ## Project structure
 
@@ -115,6 +115,6 @@ All endpoints live under `/api` and take JSON with `Authorization: Bearer <token
 | Tasks | `GET` / `POST /tasks`, `PUT` / `DELETE /tasks/{id}`, `PATCH /tasks/{id}/status`, `POST /tasks/{id}/submit`, `POST /tasks/{id}/review`, `POST /tasks/{id}/remind` |
 | Track | `GET` / `POST /goals`, `PUT` / `DELETE /goals/{id}`, `PATCH /goals/{id}/status`, `GET` / `POST /achievements`, `GET /track`, `GET /track/mentees` |
 | Chat | `GET /chat`, `GET` / `POST /chat/{userId}` |
-| Uploads | `POST /uploads/file` (images, documents and archives up to 20 MB, videos up to 100 MB) |
+| Files | `POST /uploads/file` (images, documents and archives up to 20 MB, videos up to 100 MB), `GET /files/{id}` |
 
-The database schema is created and updated automatically on startup.
+The database schema is created and updated automatically on startup. Uploaded files are stored in the database too (in 1 MB pieces), so nothing is written to disk. Files that are no longer used anywhere are removed once a day.
