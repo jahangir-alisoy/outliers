@@ -79,7 +79,6 @@ export default function Feed() {
 
       <div className="toolbar">
         <Segmented
-          id="feed-scope"
           size="sm"
           value={scope}
           onChange={setScope}

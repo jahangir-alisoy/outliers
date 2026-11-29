@@ -122,7 +122,6 @@ export default function Tasks() {
 
       <div className="toolbar">
         <Segmented
-          id="task-tabs"
           value={tab}
           onChange={setTab}
           options={[
@@ -762,7 +761,6 @@ function RemindModal({ task, onClose, onDone }) {
           {task.groupSize > 1 && (
             <Field as="div" label={t('tasks.remindWho')}>
               <Segmented
-                id="remind-who"
                 value={everyone ? 'all' : 'one'}
                 onChange={(v) => setEveryone(v === 'all')}
                 options={[
@@ -914,7 +912,6 @@ function TaskForm({ open, task, mentees, groups, onClose, onSaved }) {
           </Field>
           <Field as="div" label={t('tasks.priority')}>
             <Segmented
-              id="task-priority"
               value={f.priority}
               onChange={(v) => setF((s) => ({ ...s, priority: v }))}
               options={['LOW', 'MEDIUM', 'HIGH'].map((p) => ({ value: p, label: t(`tasks.p.${p}`) }))}

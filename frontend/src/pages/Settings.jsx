@@ -206,12 +206,11 @@ export default function Settings() {
         <h3 className="card-title">{t('settings.preferences')}</h3>
         <div className="pref">
           <span>{t('settings.language')}</span>
-          <LangSwitch id="lang-settings" />
+          <LangSwitch />
         </div>
         <div className="pref">
           <span>{t('settings.theme')}</span>
           <Segmented
-            id="theme-settings"
             size="sm"
             iconOnly
             value={theme}

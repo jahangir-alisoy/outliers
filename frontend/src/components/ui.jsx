@@ -5,7 +5,8 @@ import { LANGS, useI18n } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
 import { useAuth } from '../auth.jsx'
 import { api, fileUrl } from '../lib/api.js'
-import { ease, spring } from '../lib/hooks.js'
+import { ease } from '../lib/hooks.js'
+import { useLiquid } from '../lib/liquid.js'
 import { fullName } from '../lib/format.js'
 import Modal from './Modal.jsx'
 
@@ -222,31 +223,34 @@ export function AutoTextarea({ value, onChange, onSubmit, className = 'textarea'
   )
 }
 
-export function Segmented({ id, value, onChange, options, size, iconOnly }) {
+export function Segmented({ value, onChange, options, size, iconOnly }) {
+  const active = options.findIndex((o) => o.value === value)
+  const { ref, hover, pill, handlers } = useLiquid({ count: options.length, active, onSelect: (i) => onChange(options[i].value) })
+  const shown = hover ?? active
   return (
-    <div className={`seg ${size === 'sm' ? 'seg-sm' : ''} ${iconOnly ? 'seg-icons' : ''}`} role="tablist">
-      {options.map((o) => {
-        const active = o.value === value
-        return (
-          <button
-            key={o.value}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            aria-label={o.title}
-            title={o.title}
-            className={`seg-item ${active ? 'active' : ''}`}
-            onClick={() => onChange(o.value)}
-          >
-            {active && <motion.span layoutId={`seg-${id}`} className="seg-thumb" transition={spring} />}
-            <span className="seg-label">
-              {o.icon}
-              {o.label}
-              {o.count > 0 && <span className="seg-count">{o.count}</span>}
-            </span>
-          </button>
-        )
-      })}
+    <div ref={ref} className={`seg ${size === 'sm' ? 'seg-sm' : ''} ${iconOnly ? 'seg-icons' : ''}`} role="tablist" {...handlers}>
+      <motion.span className={`seg-thumb ${hover !== null ? 'lifted' : ''}`} style={{ ...pill, opacity: shown < 0 ? 0 : 1 }} aria-hidden="true" />
+      {options.map((o, i) => (
+        <button
+          key={o.value}
+          type="button"
+          role="tab"
+          data-liquid
+          aria-selected={o.value === value}
+          aria-label={o.title}
+          title={o.title}
+          className={`seg-item ${shown === i ? 'active' : ''}`}
+          onClick={(e) => {
+            if (e.detail === 0) onChange(o.value)
+          }}
+        >
+          <span className="seg-label">
+            {o.icon}
+            {o.label}
+            {o.count > 0 && <span className="seg-count">{o.count}</span>}
+          </span>
+        </button>
+      ))}
     </div>
   )
 }
@@ -313,7 +317,7 @@ export function ThemeToggle({ className = '' }) {
   )
 }
 
-export function LangSwitch({ id = 'lang' }) {
+export function LangSwitch() {
   const { lang, setLang } = useI18n()
   const { user, setUser } = useAuth()
   const change = (l) => {
@@ -322,7 +326,6 @@ export function LangSwitch({ id = 'lang' }) {
   }
   return (
     <Segmented
-      id={id}
       size="sm"
       value={lang}
       onChange={change}

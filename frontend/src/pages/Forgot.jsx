@@ -79,7 +79,7 @@ export default function Forgot() {
           <Logo size={28} />
         </Link>
         <div className="row gap-6">
-          <LangSwitch id="lang-forgot" />
+          <LangSwitch />
           <ThemeToggle />
         </div>
       </div>

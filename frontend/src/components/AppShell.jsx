@@ -1,11 +1,12 @@
 import { Suspense, useCallback, useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CalendarCheck, GraduationCap, Home, ListChecks, LogOut, MessagesSquare, Settings, TrendingUp, UserRound, Users } from 'lucide-react'
 import { useAuth } from '../auth.jsx'
 import { useI18n } from '../i18n.jsx'
 import { api } from '../lib/api.js'
 import { ease, spring, useInterval } from '../lib/hooks.js'
+import { useLiquid } from '../lib/liquid.js'
 import { fullName } from '../lib/format.js'
 import Background from './Background.jsx'
 import { Logo } from './Logo.jsx'
@@ -91,22 +92,7 @@ export default function AppShell() {
         </motion.div>
       </main>
 
-      <nav className="tabbar glass">
-        {items.map((i) => (
-          <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>
-            {({ isActive }) => (
-              <>
-                {isActive && <motion.span layoutId="tab-pill" className="tab-pill" transition={spring} />}
-                <span className="tab-icon">
-                  <i.icon size={21} strokeWidth={isActive ? 2.1 : 1.8} />
-                  {i.badge > 0 && <span className="dot-badge">{i.badge > 9 ? '9+' : i.badge}</span>}
-                </span>
-                <span className="tab-label">{i.short || i.label}</span>
-              </>
-            )}
-          </NavLink>
-        ))}
-      </nav>
+      <TabBar items={items} />
 
       <Modal open={menu} onClose={() => setMenu(false)} title={fullName(user)} size="sm">
         <div className="menu-list">
@@ -125,6 +111,39 @@ export default function AppShell() {
         </div>
       </Modal>
     </div>
+  )
+}
+
+function TabBar({ items }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const active = items.findIndex((i) => location.pathname === i.to || (!i.end && location.pathname.startsWith(`${i.to}/`)))
+  const { ref, hover, pill, handlers } = useLiquid({ count: items.length, active, onSelect: (index) => navigate(items[index].to) })
+  const shown = hover ?? active
+
+  return (
+    <nav ref={ref} className="tabbar glass" onContextMenu={(e) => e.preventDefault()} {...handlers}>
+      <motion.span className={`tab-pill ${hover !== null ? 'lifted' : ''}`} style={{ ...pill, opacity: shown < 0 ? 0 : 1 }} aria-hidden="true" />
+      {items.map((i, index) => (
+        <NavLink
+          key={i.to}
+          to={i.to}
+          end={i.end}
+          data-liquid
+          draggable={false}
+          className={() => `tab ${shown === index ? 'active' : ''}`}
+          onClick={(e) => {
+            if (e.detail > 0) e.preventDefault()
+          }}
+        >
+          <span className="tab-icon">
+            <i.icon size={21} strokeWidth={shown === index ? 2.1 : 1.8} />
+            {i.badge > 0 && <span className="dot-badge">{i.badge > 9 ? '9+' : i.badge}</span>}
+          </span>
+          <span className="tab-label">{i.short || i.label}</span>
+        </NavLink>
+      ))}
+    </nav>
   )
 }
 

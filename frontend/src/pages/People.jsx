@@ -69,7 +69,6 @@ export default function People() {
       <PageHead title={t('people.title')} subtitle={t('people.subtitle')} />
       <div className="toolbar">
         <Segmented
-          id="people-tabs"
           value={tab}
           onChange={setTab}
           options={[
@@ -93,7 +92,6 @@ export default function People() {
               )}
             </div>
             <Segmented
-              id="people-role"
               size="sm"
               value={role}
               onChange={setRole}
