@@ -77,6 +77,8 @@ In IntelliJ IDEA, add them under *Run → Edit Configurations → Environment va
 
 Without them everything still works, and emails (including verification and password reset codes) are written to the backend log instead.
 
+At startup the backend logs which account it sends as and how long the app password is (it should be 16 letters; spaces are removed automatically). If sending fails, the log shows Gmail's exact reason. To see the whole conversation with Gmail, also set `MAIL_DEBUG=true` (the password is never printed).
+
 ## Configuration
 
 Everything else lives in [`backend/src/main/resources/application.yml`](backend/src/main/resources/application.yml): database connection, the app URL used in emails, the time of the daily reminder digest and of the daily cleanup of unused files. The database settings match [`docker-compose.yml`](docker-compose.yml).
