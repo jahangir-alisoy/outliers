@@ -2,6 +2,7 @@ package com.outliers.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -14,6 +15,10 @@ public record AppProperties(String url, String apiUrl, String corsOrigins, Strin
     public AppProperties {
         url = withoutTrailingSlash(url);
         apiUrl = withoutTrailingSlash(apiUrl);
+    }
+
+    public ZoneId zone() {
+        return ZoneId.of(reminderZone);
     }
 
     public List<String> allowedOrigins() {

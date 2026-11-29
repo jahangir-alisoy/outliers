@@ -31,16 +31,23 @@ public class AchievementService {
         User mentor = currentUser.get();
         accessService.requireMentor(mentor);
         accessService.requireMentorOf(mentor.getId(), request.menteeId());
+        User mentee = userRepository.findById(request.menteeId()).orElseThrow(NotFoundException::new);
+        return AchievementResponse.from(grant(mentor, mentee, request.title().strip(),
+                TextUtils.clean(request.description()), request.icon()));
+    }
+
+    @Transactional
+    public Achievement grant(User mentor, User mentee, String title, String description, String icon) {
         Achievement achievement = achievementRepository.save(Achievement.builder()
-                .mentee(userRepository.findById(request.menteeId()).orElseThrow(NotFoundException::new))
+                .mentee(mentee)
                 .mentor(mentor)
-                .title(request.title().strip())
-                .description(TextUtils.clean(request.description()))
-                .icon(AchievementIcon.keyOrDefault(request.icon()))
+                .title(title)
+                .description(description)
+                .icon(AchievementIcon.keyOrDefault(icon))
                 .build());
         milestoneService.achievementAwarded(achievement);
         notifier.achievement(achievement);
-        return AchievementResponse.from(achievement);
+        return achievement;
     }
 
     @Transactional

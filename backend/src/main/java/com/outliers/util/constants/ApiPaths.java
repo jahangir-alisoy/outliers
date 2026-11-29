@@ -19,12 +19,17 @@ public final class ApiPaths {
     public static final String FILES = "/api/files";
     public static final String FILES_ALL = "/api/files/**";
     public static final String FILE_PREFIX = "/api/files/";
+    public static final String EVENTS = "/api/events";
     public static final String BY_ID = "/{id}";
     public static final String STATUS = "/{id}/status";
     public static final String COMMENTS = "/{id}/comments";
     public static final String COMMENT_BY_ID = "/{id}/comments/{commentId}";
     public static final String BY_USER_ID = "/{userId}";
     public static final String FILE_PART = "file";
+    public static final String REMIND = "/{id}/remind";
+    public static final String STEP_TOGGLE = "/{id}/steps/{stepId}/toggle";
+    public static final String UPDATES = "/{id}/updates";
+    public static final String UPDATE_BY_ID = "/{id}/updates/{updateId}";
 
     private ApiPaths() {
     }

@@ -17,6 +17,7 @@ public interface StoredFileRepository extends JpaRepository<StoredFile, String> 
                 where u.avatar_url = concat(:prefix, f.id) or u.cover_url = concat(:prefix, f.id))
             and not exists (select 1 from post_files p where p.url = concat(:prefix, f.id))
             and not exists (select 1 from submission_files s where s.url = concat(:prefix, f.id))
+            and not exists (select 1 from event_update_files e where e.url = concat(:prefix, f.id))
             """, nativeQuery = true)
     List<String> findUnusedIds(@Param("before") Instant before, @Param("prefix") String prefix);
 }

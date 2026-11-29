@@ -1,7 +1,9 @@
 package com.outliers.service;
 
 import com.outliers.config.AppProperties;
+import com.outliers.dto.response.LeaderboardEntryResponse;
 import com.outliers.model.Achievement;
+import com.outliers.model.Event;
 import com.outliers.model.Submission;
 import com.outliers.model.Task;
 import com.outliers.model.User;
@@ -17,6 +19,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -31,6 +34,7 @@ public class Notifier {
     private static final String DATE_PATTERN = "d MMM";
     private static final int QUOTE_LIMIT = 600;
     private static final String ELLIPSIS = "…";
+    private static final String SEPARATOR = " · ";
     private static final String OVERDUE_COLOR = "#b23b3b";
     private static final String MUTED_COLOR = "#6b717c";
     private static final String CODE_BLOCK = """
@@ -165,6 +169,38 @@ public class Notifier {
                 text(mentor, MailKeys.REVIEW_BODY), text(mentor, MailKeys.CTA_OPEN), AppLinks.TASKS);
     }
 
+    public void eventInvitation(Event event, User participant, User addedBy) {
+        String body = fill(text(participant, MailKeys.EVENT_INVITE_BODY), Map.of(
+                MailKeys.VAR_NAME, escape(addedBy.fullName()),
+                MailKeys.VAR_TITLE, escape(event.getTitle())))
+                .concat(quote(event.getDescription()));
+        send(participant, fill(text(participant, MailKeys.EVENT_INVITE_SUBJECT), Map.of(
+                        MailKeys.VAR_NAME, addedBy.fullName(),
+                        MailKeys.VAR_TITLE, event.getTitle())),
+                body, text(participant, MailKeys.CTA_EVENT), AppLinks.EVENT.formatted(event.getId()));
+    }
+
+    public void eventReminder(Event event, User participant, User sender, String message) {
+        String body = fill(text(participant, MailKeys.EVENT_REMINDER_BODY), Map.of(
+                MailKeys.VAR_NAME, escape(sender.fullName()),
+                MailKeys.VAR_TITLE, escape(event.getTitle())))
+                .concat(quote(message));
+        send(participant, fill(text(participant, MailKeys.EVENT_REMINDER_SUBJECT), Map.of(MailKeys.VAR_TITLE, event.getTitle())),
+                body, text(participant, MailKeys.CTA_EVENT), AppLinks.EVENT.formatted(event.getId()));
+    }
+
+    public void eventDigest(User participant, Map<Event, LeaderboardEntryResponse> items) {
+        String rows = items.entrySet().stream()
+                .map(item -> DIGEST_ROW.formatted(escape(item.getKey().getTitle()), MUTED_COLOR,
+                        escape(eventProgress(participant, item.getValue()))))
+                .collect(Collectors.joining());
+        boolean single = items.size() == 1;
+        String path = single ? AppLinks.EVENT.formatted(items.keySet().iterator().next().getId()) : AppLinks.EVENTS;
+        sendWithTitle(participant, text(participant, MailKeys.EVENT_DIGEST_SUBJECT),
+                escape(text(participant, MailKeys.EVENT_DIGEST_TITLE)), DIGEST_TABLE.formatted(rows),
+                text(participant, single ? MailKeys.CTA_EVENT : MailKeys.CTA_OPEN), path);
+    }
+
     private void send(User recipient, String subject, String body, String cta, String path) {
         sendWithTitle(recipient, subject, escape(subject), body, cta, path);
     }
@@ -192,6 +228,19 @@ public class Notifier {
             when = fill(text(mentee, MailKeys.DIGEST_DUE), Map.of(MailKeys.VAR_DATE, date(mentee, task.getDueDate())));
         }
         return DIGEST_ROW.formatted(escape(task.getTitle()), overdue ? OVERDUE_COLOR : MUTED_COLOR, escape(when));
+    }
+
+    private String eventProgress(User user, LeaderboardEntryResponse entry) {
+        List<String> parts = new ArrayList<>();
+        if (entry.total() > 0) {
+            parts.add(fill(text(user, MailKeys.EVENT_DIGEST_STEPS), Map.of(
+                    MailKeys.VAR_DONE, String.valueOf(entry.done()),
+                    MailKeys.VAR_TOTAL, String.valueOf(entry.total()))));
+        }
+        parts.add(entry.streak() > 0
+                ? fill(text(user, MailKeys.EVENT_DIGEST_STREAK), Map.of(MailKeys.VAR_COUNT, String.valueOf(entry.streak())))
+                : text(user, MailKeys.EVENT_DIGEST_START));
+        return String.join(SEPARATOR, parts);
     }
 
     private String attachments(Submission submission) {

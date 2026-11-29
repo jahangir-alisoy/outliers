@@ -62,7 +62,7 @@ public class TaskController {
         return ResponseEntity.ok(taskService.review(id, request));
     }
 
-    @PostMapping("/{id}/remind")
+    @PostMapping(ApiPaths.REMIND)
     public ResponseEntity<ReminderResponse> remind(@PathVariable Long id, @Valid @RequestBody ReminderRequest request) {
         return ResponseEntity.ok(taskService.remind(id, request));
     }

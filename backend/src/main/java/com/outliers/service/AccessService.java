@@ -2,6 +2,7 @@ package com.outliers.service;
 
 import com.outliers.handler.exception.ForbiddenException;
 import com.outliers.model.Connection;
+import com.outliers.model.Event;
 import com.outliers.model.Post;
 import com.outliers.model.User;
 import com.outliers.repository.ConnectionRepository;
@@ -13,6 +14,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -73,6 +76,26 @@ public class AccessService {
             case CONNECTIONS -> connected(post.getAuthor().getId(), userId);
             case GROUP -> post.getGroup() != null && post.getGroup().includes(userId);
         };
+    }
+
+    public boolean canManage(Event event, User user) {
+        if (event.isOwner(user.getId())) {
+            return true;
+        }
+        return user.getRole() == Role.MENTOR && event.getOwner().getRole() == Role.MENTEE
+                && isMentorOf(user.getId(), event.getOwner().getId());
+    }
+
+    public boolean canView(Event event, User user) {
+        if (event.hasParticipant(user.getId()) || canManage(event, user)) {
+            return true;
+        }
+        if (user.getRole() != Role.MENTOR) {
+            return false;
+        }
+        Set<Long> menteeIds = mentees(user.getId()).stream().map(User::getId).collect(Collectors.toSet());
+        return event.getParticipants().stream()
+                .anyMatch(participant -> menteeIds.contains(participant.getUser().getId()));
     }
 
     public ConnectionState state(User viewer, User other, Connection connection) {
