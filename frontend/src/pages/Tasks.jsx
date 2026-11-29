@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   BellRing, Calendar, Check, CheckCircle2, Circle, CircleDot, FileText, Flag, Hourglass, ListChecks,
-  MessageSquare, Pencil, Play, Plus, RotateCcw, Send, Target, Trash2,
+  MessageSquare, Pencil, Play, Plus, RotateCcw, Send, Target, Trash2, Users,
 } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
@@ -177,8 +177,8 @@ export default function Tasks() {
         task={form?.id ? form : null}
         mentees={mentees}
         onClose={() => setForm(null)}
-        onSaved={(nt, isNew) => {
-          setTasks((s) => (isNew ? [nt, ...(s || [])] : s.map((x) => (x.id === nt.id ? nt : x))))
+        onSaved={(list, isNew) => {
+          setTasks((s) => (isNew ? [...list, ...(s || [])] : (s || []).map((x) => list.find((n) => n.id === x.id) || x)))
           if (isNew) setTab('active')
         }}
       />
@@ -237,6 +237,12 @@ function TaskMeta({ task, mentor }) {
         <span className="chip">
           <Target size={12} />
           <span className="truncate">{task.goalTitle}</span>
+        </span>
+      )}
+      {mentor && task.groupSize > 1 && (
+        <span className="chip" title={t('tasks.group', { n: task.groupSize })}>
+          <Users size={12} />
+          {task.groupSize}
         </span>
       )}
       <span className="chip chip-person">
@@ -460,58 +466,78 @@ function NoteModal({ state, onClose, onSubmit }) {
   )
 }
 
-const BLANK = { menteeId: '', title: '', description: '', dueDate: '', priority: 'MEDIUM', goalId: '' }
+const BLANK = { title: '', description: '', dueDate: '', priority: 'MEDIUM', goalId: '' }
 
 function TaskForm({ open, task, mentees, onClose, onSaved }) {
   const { t } = useI18n()
   const toast = useToast()
   const [f, setF] = useState(BLANK)
+  const [selected, setSelected] = useState([])
   const [goals, setGoals] = useState([])
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (!open) return
-    setF(
-      task
-        ? {
-            menteeId: String(task.mentee.id),
-            title: task.title,
-            description: task.description || '',
-            dueDate: task.dueDate || '',
-            priority: task.priority,
-            goalId: task.goalId ? String(task.goalId) : '',
-          }
-        : { ...BLANK, menteeId: mentees.length === 1 ? String(mentees[0].id) : '' },
-    )
+    if (task) {
+      setF({
+        title: task.title,
+        description: task.description || '',
+        dueDate: task.dueDate || '',
+        priority: task.priority,
+        goalId: task.goalId ? String(task.goalId) : '',
+      })
+      setSelected([task.mentee.id])
+    } else {
+      setF(BLANK)
+      setSelected(mentees.length === 1 ? [mentees[0].id] : [])
+    }
   }, [open, task]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A goal belongs to one mentee, so it can only be linked when exactly one is selected.
+  const single = selected.length === 1 ? selected[0] : null
+
   useEffect(() => {
-    if (!open || !f.menteeId) {
+    if (!open || !single) {
       setGoals([])
       return
     }
-    api(`/goals?menteeId=${f.menteeId}`)
+    api(`/goals?menteeId=${single}`)
       .then((g) => setGoals(g.filter((x) => x.status === 'ACTIVE' || String(x.id) === f.goalId)))
       .catch(() => setGoals([]))
-  }, [open, f.menteeId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, single]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
+  const all = mentees.length > 0 && selected.length === mentees.length
+  const changeSelection = (next) => {
+    setSelected(next)
+    setF((s) => ({ ...s, goalId: '' }))
+  }
+  const toggle = (id) => changeSelection(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
 
   const submit = async (e) => {
     e.preventDefault()
+    if (!task && selected.length === 0) {
+      toast(t('errors.mentee_required'), 'error')
+      return
+    }
     setBusy(true)
     const body = {
-      menteeId: Number(f.menteeId),
+      menteeIds: selected,
       title: f.title,
       description: f.description,
       dueDate: f.dueDate || null,
       priority: f.priority,
-      goalId: f.goalId ? Number(f.goalId) : null,
+      goalId: single && f.goalId ? Number(f.goalId) : null,
     }
     try {
-      const saved = task ? await api(`/tasks/${task.id}`, { method: 'PUT', body }) : await api('/tasks', { method: 'POST', body })
-      onSaved(saved, !task)
-      toast(task ? t('tasks.updated') : t('tasks.created'))
+      if (task) {
+        onSaved([await api(`/tasks/${task.id}`, { method: 'PUT', body })], false)
+        toast(t('tasks.updated'))
+      } else {
+        const created = await api('/tasks', { method: 'POST', body })
+        onSaved(created, true)
+        toast(created.length > 1 ? t('tasks.createdMany', { n: created.length }) : t('tasks.created'))
+      }
       onClose()
     } catch (ex) {
       toast(errorText(t, ex), 'error')
@@ -539,23 +565,44 @@ function TaskForm({ open, task, mentees, onClose, onSaved }) {
       }
     >
       <form id="task-form" className="form" onSubmit={submit}>
-        {!task &&
-          (blocked ? (
-            <p className="notice">{t('tasks.noMentees')}</p>
-          ) : (
-            <Field label={t('tasks.mentee')}>
-              <select className="select" required value={f.menteeId} onChange={set('menteeId')}>
-                <option value="" disabled>
-                  {t('tasks.chooseMentee')}
-                </option>
-                {mentees.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {fullName(m)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          ))}
+        {task ? (
+          <div className="assignee-fixed">
+            <Avatar user={task.mentee} size={28} />
+            <span>{t('tasks.for', { name: fullName(task.mentee) })}</span>
+          </div>
+        ) : blocked ? (
+          <p className="notice">{t('tasks.noMentees')}</p>
+        ) : (
+          <Field as="div" label={t('tasks.assignTo')} hint={selected.length ? t('tasks.selectedCount', { n: selected.length }) : undefined}>
+            <div className="pick-list assignees">
+              {mentees.length > 1 && (
+                <button type="button" className={`pick ${all ? 'on' : ''}`} onClick={() => changeSelection(all ? [] : mentees.map((m) => m.id))}>
+                  <span className="pick-all-icon">
+                    <Users size={16} />
+                  </span>
+                  <span className="pick-text">
+                    <strong>{t('tasks.allMentees')}</strong>
+                    <span>{t('tasks.menteesCount', { n: mentees.length })}</span>
+                  </span>
+                  <span className="check">{all && <Check size={13} strokeWidth={3} />}</span>
+                </button>
+              )}
+              {mentees.map((m) => {
+                const on = selected.includes(m.id)
+                return (
+                  <button type="button" key={m.id} className={`pick ${on ? 'on' : ''}`} onClick={() => toggle(m.id)}>
+                    <Avatar user={m} size={32} />
+                    <span className="pick-text">
+                      <strong>{fullName(m)}</strong>
+                      {m.headline && <span>{m.headline}</span>}
+                    </span>
+                    <span className="check">{on && <Check size={13} strokeWidth={3} />}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </Field>
+        )}
         <Field label={t('tasks.name')}>
           <input className="input" required maxLength={200} value={f.title} onChange={set('title')} placeholder={t('tasks.namePh')} />
         </Field>
@@ -573,9 +620,19 @@ function TaskForm({ open, task, mentees, onClose, onSaved }) {
           <Field label={t('tasks.dueDate')}>
             <input type="date" className="input" value={f.dueDate} onChange={set('dueDate')} />
           </Field>
-          <Field label={t('tasks.goal')}>
+          <Field as="div" label={t('tasks.priority')}>
+            <Segmented
+              id="task-priority"
+              value={f.priority}
+              onChange={(v) => setF((s) => ({ ...s, priority: v }))}
+              options={['LOW', 'MEDIUM', 'HIGH'].map((p) => ({ value: p, label: t(`tasks.p.${p}`) }))}
+            />
+          </Field>
+        </div>
+        {single && goals.length > 0 && (
+          <Field label={t('tasks.goalLink')} hint={t('tasks.goalHint')}>
             <select className="select" value={f.goalId} onChange={set('goalId')}>
-              <option value="">{t('tasks.noGoal')}</option>
+              <option value="">{t('tasks.goalNone')}</option>
               {goals.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.title}
@@ -583,15 +640,7 @@ function TaskForm({ open, task, mentees, onClose, onSaved }) {
               ))}
             </select>
           </Field>
-        </div>
-        <Field as="div" label={t('tasks.priority')}>
-          <Segmented
-            id="task-priority"
-            value={f.priority}
-            onChange={(v) => setF((s) => ({ ...s, priority: v }))}
-            options={['LOW', 'MEDIUM', 'HIGH'].map((p) => ({ value: p, label: t(`tasks.p.${p}`) }))}
-          />
-        </Field>
+        )}
       </form>
     </Modal>
   )

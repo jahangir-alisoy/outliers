@@ -55,7 +55,7 @@ export default {
     already_exists: 'Вы уже на связи или запрос ожидает ответа.', same_role: 'Связаться можно только с другой ролью.',
     empty_post: 'Напишите текст или добавьте фото.', no_viewers: 'Выберите хотя бы одного человека.',
     wrong_password: 'Текущий пароль неверен.', bad_request: 'Некорректный запрос.', mentee_required: 'Выберите менти.',
-    unauthorized: 'Войдите снова.', conflict: 'Конфликт с существующими данными.',
+    unauthorized: 'Войдите снова.', conflict: 'Конфликт с существующими данными.', goal_single_mentee: 'Цель можно связать, только если выбран один менти.',
   },
   feed: {
     title: 'Лента', subtitle: 'Прогресс, мысли и вопросы вашего круга.',
@@ -73,7 +73,7 @@ export default {
     empty: 'Здесь пусто', emptyHintMentee: 'Когда ментор поставит задачу, она появится здесь.',
     emptyHintMentor: 'Создайте задачу для одного из ваших менти.', allMentees: 'Все менти',
     name: 'Название', namePh: 'Что нужно сделать', description: 'Описание', descriptionPh: 'Контекст, ссылки, критерии готовности…',
-    dueDate: 'Срок', priority: 'Приоритет', mentee: 'Менти', goal: 'Цель', noGoal: 'Без цели', chooseMentee: 'Выберите менти',
+    dueDate: 'Срок', priority: 'Приоритет', assignTo: 'Кому', menteesCount: 'Менти: {n}', selectedCount: 'Выбрано: {n}', goalLink: 'Связать с целью', goalNone: 'Не связано', goalHint: 'Выполнение задачи продвигает цель.',
     noMentees: 'У вас пока нет менти. Примите запрос на странице «Люди».',
     p: { LOW: 'Низкий', MEDIUM: 'Средний', HIGH: 'Высокий' },
     s: { TODO: 'К выполнению', IN_PROGRESS: 'В работе', SUBMITTED: 'На проверке', DONE: 'Готово' },
@@ -81,7 +81,7 @@ export default {
     reminded: 'Напоминание отправлено', reopen: 'Вернуть в работу', waiting: 'Ждёт проверки', overdue: 'Просрочено', today: 'Сегодня',
     tomorrow: 'Завтра', submitNote: 'Комментарий для ментора', submitPh: 'Ссылки, что сделано, вопросы…',
     feedbackNote: 'Обратная связь', feedbackPh: 'Что хорошо, что улучшить…', submission: 'Отчёт',
-    feedback: 'Комментарий ментора', from: 'От: {name}', for: 'Для: {name}', created: 'Задача создана', updated: 'Задача обновлена',
+    feedback: 'Комментарий ментора', from: 'От: {name}', for: 'Для: {name}', created: 'Задача создана', createdMany: 'Задача отправлена {n} менти', group: 'Отправлено {n} менти', updated: 'Задача обновлена',
     deleteTitle: 'Удалить задачу?', statusChanged: 'Статус обновлён', lastReminder: 'Последнее напоминание {time}',
   },
   track: {

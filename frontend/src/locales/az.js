@@ -55,7 +55,7 @@ export default {
     already_exists: 'Artıq əlaqədəsiniz və ya sorğu cavab gözləyir.', same_role: 'Yalnız digər rolla əlaqə qurmaq olar.',
     empty_post: 'Mətn yazın və ya şəkil əlavə edin.', no_viewers: 'Ən azı bir nəfər seçin.',
     wrong_password: 'Cari şifrə yanlışdır.', bad_request: 'Yanlış sorğu.', mentee_required: 'Menti seçin.',
-    unauthorized: 'Yenidən daxil olun.', conflict: 'Mövcud məlumatlarla ziddiyyət var.',
+    unauthorized: 'Yenidən daxil olun.', conflict: 'Mövcud məlumatlarla ziddiyyət var.', goal_single_mentee: 'Məqsədi yalnız bir menti seçiləndə bağlamaq olar.',
   },
   feed: {
     title: 'Lent', subtitle: 'Ətrafınızdan inkişaf, fikir və suallar.',
@@ -73,7 +73,7 @@ export default {
     empty: 'Burada tapşırıq yoxdur', emptyHintMentee: 'Mentor tapşırıq verəndə burada görünəcək.',
     emptyHintMentor: 'Mentilərinizdən biri üçün tapşırıq yaradın.', allMentees: 'Bütün mentilər',
     name: 'Başlıq', namePh: 'Nə edilməlidir', description: 'Təsvir', descriptionPh: 'Kontekst, linklər, hazır olma meyarı…',
-    dueDate: 'Son tarix', priority: 'Prioritet', mentee: 'Menti', goal: 'Məqsəd', noGoal: 'Məqsədsiz', chooseMentee: 'Menti seçin',
+    dueDate: 'Son tarix', priority: 'Prioritet', assignTo: 'Kimə', menteesCount: '{n} menti', selectedCount: '{n} seçilib', goalLink: 'Məqsədə bağla', goalNone: 'Bağlanmayıb', goalHint: 'Bu tapşırığın icrası məqsədi irəli aparır.',
     noMentees: 'Hələ mentiniz yoxdur. «Şəbəkə» səhifəsində sorğunu qəbul edin.',
     p: { LOW: 'Aşağı', MEDIUM: 'Orta', HIGH: 'Yüksək' },
     s: { TODO: 'Ediləcək', IN_PROGRESS: 'İcrada', SUBMITTED: 'Yoxlanılır', DONE: 'Hazır' },
@@ -81,7 +81,7 @@ export default {
     reminded: 'Xatırlatma göndərildi', reopen: 'Yenidən aç', waiting: 'Yoxlama gözləyir', overdue: 'Gecikib', today: 'Bu gün',
     tomorrow: 'Sabah', submitNote: 'Mentor üçün qeyd', submitPh: 'Linklər, nə etdiniz, açıq suallar…',
     feedbackNote: 'Rəy', feedbackPh: 'Nə yaxşıdır, nəyi yaxşılaşdırmaq olar…', submission: 'Təqdimat',
-    feedback: 'Mentorun rəyi', from: 'Kimdən: {name}', for: 'Kimə: {name}', created: 'Tapşırıq yaradıldı', updated: 'Tapşırıq yeniləndi',
+    feedback: 'Mentorun rəyi', from: 'Kimdən: {name}', for: 'Kimə: {name}', created: 'Tapşırıq yaradıldı', createdMany: 'Tapşırıq {n} mentiyə göndərildi', group: '{n} mentiyə göndərilib', updated: 'Tapşırıq yeniləndi',
     deleteTitle: 'Tapşırıq silinsin?', statusChanged: 'Status yeniləndi', lastReminder: 'Son xatırlatma {time}',
   },
   track: {

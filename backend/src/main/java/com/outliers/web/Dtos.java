@@ -34,7 +34,8 @@ public final class Dtos {
 
     public record TaskDto(Long id, UserLite mentor, UserLite mentee, Long goalId, String goalTitle, String title,
                           String description, LocalDate dueDate, String priority, String status, String submissionNote,
-                          String feedback, Instant createdAt, Instant completedAt, Instant lastReminderAt) {}
+                          String feedback, Instant createdAt, Instant completedAt, Instant lastReminderAt,
+                          String batchId, int groupSize) {}
 
     public record GoalDto(Long id, Long menteeId, UserLite createdBy, String title, String description, LocalDate targetDate,
                           String status, int tasksTotal, int tasksDone, int progress, Instant createdAt, Instant achievedAt) {}
@@ -78,11 +79,16 @@ public final class Dtos {
     }
 
     public static TaskDto task(Task t) {
+        return task(t, 1);
+    }
+
+    /** @param groupSize how many mentees received the same task (1 for a personal task) */
+    public static TaskDto task(Task t, int groupSize) {
         Goal g = t.getGoal();
         return new TaskDto(t.getId(), lite(t.getMentor()), lite(t.getMentee()), g != null ? g.getId() : null,
                 g != null ? g.getTitle() : null, t.getTitle(), t.getDescription(), t.getDueDate(), t.getPriority().name(),
                 t.getStatus().name(), t.getSubmissionNote(), t.getFeedback(), t.getCreatedAt(), t.getCompletedAt(),
-                t.getLastReminderAt());
+                t.getLastReminderAt(), t.getBatchId(), groupSize);
     }
 
     public static GoalDto goal(Goal g, List<Task> goalTasks) {
