@@ -132,6 +132,6 @@ export default {
     socials: 'Sosial şəbəkələr', socialsHint: 'Link və ya istifadəçi adı yazın.', preferences: 'Seçimlər', language: 'Dil',
     theme: 'Mövzu', reminders: 'E-poçt xatırlatmaları', remindersHint: 'Son tarixlər və yoxlamalar üzrə gündəlik xülasə',
     security: 'Şifrə', currentPassword: 'Cari şifrə', newPassword: 'Yeni şifrə', changePassword: 'Şifrəni dəyiş',
-    passwordChanged: 'Şifrə dəyişdirildi', account: 'Hesab', logout: 'Çıxış', email: 'E-poçt', website: 'Vebsayt',
+    passwordChanged: 'Şifrə dəyişdirildi', account: 'Hesab', deleteAccount: 'Hesabı sil', deleteHint: 'Profiliniz və içindəki hər şey həmişəlik silinsin.', deleteTitle: 'Hesabınız silinsin?', deleteText: 'Profiliniz, paylaşımlarınız, şərhləriniz, tapşırıqlarınız, məqsədləriniz, nailiyyətləriniz, mesajlarınız və əlaqələriniz həmişəlik silinəcək. Bunu geri qaytarmaq olmaz.', passwordToConfirm: 'Təsdiq üçün şifrənizi daxil edin', deleteConfirm: 'Hesabımı sil', deleted: 'Hesabınız silindi', logout: 'Çıxış', email: 'E-poçt', website: 'Vebsayt',
   },
 }

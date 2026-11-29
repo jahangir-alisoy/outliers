@@ -132,6 +132,6 @@ export default {
     socials: 'Social links', socialsHint: 'Paste a link or a username.', preferences: 'Preferences', language: 'Language',
     theme: 'Theme', reminders: 'Email reminders', remindersHint: 'Daily digest of due tasks and reviews',
     security: 'Password', currentPassword: 'Current password', newPassword: 'New password', changePassword: 'Change password',
-    passwordChanged: 'Password changed', account: 'Account', logout: 'Log out', email: 'Email', website: 'Website',
+    passwordChanged: 'Password changed', account: 'Account', deleteAccount: 'Delete account', deleteHint: 'Permanently remove your profile and everything in it.', deleteTitle: 'Delete your account?', deleteText: 'Your profile, posts, comments, tasks, goals, achievements, messages and connections will be deleted for good. This cannot be undone.', passwordToConfirm: 'Enter your password to confirm', deleteConfirm: 'Delete my account', deleted: 'Your account has been deleted', logout: 'Log out', email: 'Email', website: 'Website',
   },
 }

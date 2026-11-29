@@ -132,6 +132,6 @@ export default {
     socials: 'Соцсети', socialsHint: 'Вставьте ссылку или имя пользователя.', preferences: 'Предпочтения', language: 'Язык',
     theme: 'Тема', reminders: 'Напоминания на почту', remindersHint: 'Ежедневная сводка по срокам и проверкам',
     security: 'Пароль', currentPassword: 'Текущий пароль', newPassword: 'Новый пароль', changePassword: 'Сменить пароль',
-    passwordChanged: 'Пароль изменён', account: 'Аккаунт', logout: 'Выйти', email: 'Email', website: 'Сайт',
+    passwordChanged: 'Пароль изменён', account: 'Аккаунт', deleteAccount: 'Удалить аккаунт', deleteHint: 'Навсегда удалить профиль и всё, что в нём есть.', deleteTitle: 'Удалить аккаунт?', deleteText: 'Профиль, посты, комментарии, задачи, цели, достижения, сообщения и контакты будут удалены навсегда. Это действие нельзя отменить.', passwordToConfirm: 'Введите пароль для подтверждения', deleteConfirm: 'Удалить мой аккаунт', deleted: 'Аккаунт удалён', logout: 'Выйти', email: 'Email', website: 'Сайт',
   },
 }
