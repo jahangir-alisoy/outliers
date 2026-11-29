@@ -11,6 +11,7 @@ import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
 import com.outliers.service.Notifier;
 import com.outliers.service.StorageService;
+import com.outliers.service.VerificationService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -34,6 +35,8 @@ public class MeController {
 
     public record PasswordRequest(@NotBlank String currentPassword, @NotBlank @Size(min = 6, max = 100) String newPassword) {}
 
+    public record CodeRequest(@NotBlank @Size(max = 12) String code) {}
+
     private final CurrentUser current;
     private final UserRepository users;
     private final StorageService storage;
@@ -41,9 +44,11 @@ public class MeController {
     private final MessageRepository messages;
     private final MentorshipRepository mentorships;
     private final TaskRepository tasks;
+    private final VerificationService verification;
 
     public MeController(CurrentUser current, UserRepository users, StorageService storage, PasswordEncoder encoder,
-                        MessageRepository messages, MentorshipRepository mentorships, TaskRepository tasks) {
+                        MessageRepository messages, MentorshipRepository mentorships, TaskRepository tasks,
+                        VerificationService verification) {
         this.current = current;
         this.users = users;
         this.storage = storage;
@@ -51,6 +56,7 @@ public class MeController {
         this.messages = messages;
         this.mentorships = mentorships;
         this.tasks = tasks;
+        this.verification = verification;
     }
 
     @GetMapping
@@ -112,6 +118,17 @@ public class MeController {
         u.setPasswordHash(encoder.encode(r.newPassword()));
         users.save(u);
         return Map.of("ok", true);
+    }
+
+    /** Emails a 6-digit code to verify the account's email address. */
+    @PostMapping("/verification")
+    public VerificationService.Sent sendVerificationCode() {
+        return verification.send(current.get());
+    }
+
+    @PostMapping("/verification/confirm")
+    public Dtos.Me confirmVerification(@Valid @RequestBody CodeRequest r) {
+        return Dtos.me(verification.confirm(current.get(), r.code()));
     }
 
     /** Badge counts for the navigation. */

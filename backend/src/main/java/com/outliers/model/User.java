@@ -3,6 +3,7 @@ package com.outliers.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 
@@ -56,6 +57,21 @@ public class User {
     private String language = "en";
 
     private boolean emailReminders = true;
+
+    @ColumnDefault("false")
+    @Column(nullable = false)
+    private boolean emailVerified = false;
+
+    /** BCrypt hash of the pending one-time code. */
+    @Column(length = 100)
+    private String verifyCodeHash;
+
+    private Instant verifyCodeSentAt;
+    private Instant verifyCodeExpiresAt;
+
+    @ColumnDefault("0")
+    @Column(nullable = false)
+    private int verifyAttempts = 0;
 
     private Instant createdAt = Instant.now();
 
