@@ -1,0 +1,84 @@
+package com.outliers.web;
+
+import com.outliers.model.Message;
+import com.outliers.model.User;
+import com.outliers.repo.MessageRepository;
+import com.outliers.repo.UserRepository;
+import com.outliers.security.CurrentUser;
+import com.outliers.service.Access;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Simple 1:1 messaging. The client polls (no websockets — keeps things simple). */
+@RestController
+@RequestMapping("/api/chat")
+public class ChatController {
+    public record SendRequest(@NotBlank @Size(max = 4000) String content) {}
+
+    private final CurrentUser current;
+    private final UserRepository users;
+    private final MessageRepository messages;
+
+    public ChatController(CurrentUser current, UserRepository users, MessageRepository messages) {
+        this.current = current;
+        this.users = users;
+        this.messages = messages;
+    }
+
+    @GetMapping
+    public List<Dtos.Conversation> conversations() {
+        Long me = current.id();
+        Map<Long, Long> unread = new HashMap<>();
+        for (Object[] row : messages.unreadBySender(me)) unread.put((Long) row[0], (Long) row[1]);
+
+        Map<Long, Message> latest = new LinkedHashMap<>();
+        for (Message m : messages.recent(me, PageRequest.of(0, 1000))) {
+            Long other = m.getSender().getId().equals(me) ? m.getRecipient().getId() : m.getSender().getId();
+            latest.putIfAbsent(other, m);
+        }
+        List<Dtos.Conversation> out = new ArrayList<>();
+        latest.forEach((otherId, m) -> {
+            User other = m.getSender().getId().equals(me) ? m.getRecipient() : m.getSender();
+            out.add(new Dtos.Conversation(Dtos.lite(other), Dtos.message(m), unread.getOrDefault(otherId, 0L)));
+        });
+        return out;
+    }
+
+    /** Last 200 messages, or only those newer than {@code after}. Marks incoming messages as read. */
+    @GetMapping("/{userId}")
+    public List<Dtos.MessageDto> thread(@PathVariable Long userId, @RequestParam(required = false) Long after) {
+        Long me = current.id();
+        List<Message> list;
+        if (after != null) {
+            list = messages.threadAfter(me, userId, after);
+        } else {
+            list = new ArrayList<>(messages.thread(me, userId, PageRequest.of(0, 200)));
+            Collections.reverse(list);
+        }
+        messages.markRead(me, userId, Instant.now());
+        return list.stream().map(Dtos::message).toList();
+    }
+
+    @PostMapping("/{userId}")
+    public Dtos.MessageDto send(@PathVariable Long userId, @Valid @RequestBody SendRequest r) {
+        User me = current.get();
+        if (userId.equals(me.getId())) throw Access.bad("bad_request");
+        User to = users.findById(userId).orElseThrow(Access::notFound);
+        Message m = new Message();
+        m.setSender(me);
+        m.setRecipient(to);
+        m.setContent(r.content().trim());
+        return Dtos.message(messages.save(m));
+    }
+}

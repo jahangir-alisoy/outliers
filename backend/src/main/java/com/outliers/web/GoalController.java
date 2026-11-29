@@ -1,0 +1,111 @@
+package com.outliers.web;
+
+import com.outliers.model.Goal;
+import com.outliers.model.Task;
+import com.outliers.model.User;
+import com.outliers.repo.GoalRepository;
+import com.outliers.repo.TaskRepository;
+import com.outliers.repo.UserRepository;
+import com.outliers.security.CurrentUser;
+import com.outliers.service.Access;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/goals")
+public class GoalController {
+    public record GoalRequest(Long menteeId, @NotBlank @Size(max = 200) String title, @Size(max = 2000) String description,
+                              LocalDate targetDate) {}
+
+    public record StatusRequest(@NotNull Goal.Status status) {}
+
+    private final CurrentUser current;
+    private final UserRepository users;
+    private final GoalRepository goals;
+    private final TaskRepository tasks;
+    private final Access access;
+
+    public GoalController(CurrentUser current, UserRepository users, GoalRepository goals, TaskRepository tasks, Access access) {
+        this.current = current;
+        this.users = users;
+        this.goals = goals;
+        this.tasks = tasks;
+        this.access = access;
+    }
+
+    @GetMapping
+    public List<Dtos.GoalDto> list(@RequestParam(required = false) Long menteeId) {
+        User me = current.get();
+        Long id = menteeId != null ? menteeId : me.getId();
+        access.requireTrackAccess(me, id);
+        Map<Long, List<Task>> byGoal = tasks.findByMentee_IdOrderByCreatedAtDesc(id).stream()
+                .filter(t -> t.getGoal() != null)
+                .collect(Collectors.groupingBy(t -> t.getGoal().getId()));
+        return goals.findByMentee_IdOrderByCreatedAtDesc(id).stream()
+                .map(g -> Dtos.goal(g, byGoal.getOrDefault(g.getId(), List.of())))
+                .toList();
+    }
+
+    /** Mentees create goals for themselves; mentors create them for a connected mentee. */
+    @PostMapping
+    public Dtos.GoalDto create(@Valid @RequestBody GoalRequest r) {
+        User me = current.get();
+        Long menteeId = me.getRole() == User.Role.MENTEE ? me.getId() : r.menteeId();
+        if (menteeId == null) throw Access.bad("mentee_required");
+        access.requireTrackAccess(me, menteeId);
+        Goal g = new Goal();
+        g.setMentee(me.getId().equals(menteeId) ? me : users.findById(menteeId).orElseThrow(Access::notFound));
+        g.setCreatedBy(me);
+        apply(g, r);
+        return Dtos.goal(goals.save(g), List.of());
+    }
+
+    @PutMapping("/{id}")
+    public Dtos.GoalDto update(@PathVariable Long id, @Valid @RequestBody GoalRequest r) {
+        Goal g = editable(id);
+        apply(g, r);
+        goals.save(g);
+        return Dtos.goal(g, tasks.findByGoal_Id(id));
+    }
+
+    @PatchMapping("/{id}/status")
+    public Dtos.GoalDto status(@PathVariable Long id, @Valid @RequestBody StatusRequest r) {
+        Goal g = editable(id);
+        g.setStatus(r.status());
+        g.setAchievedAt(r.status() == Goal.Status.ACHIEVED ? Instant.now() : null);
+        goals.save(g);
+        return Dtos.goal(g, tasks.findByGoal_Id(id));
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public void delete(@PathVariable Long id) {
+        Goal g = editable(id);
+        List<Task> linked = tasks.findByGoal_Id(id);
+        linked.forEach(t -> t.setGoal(null));
+        tasks.saveAll(linked);
+        goals.delete(g);
+    }
+
+    private Goal editable(Long id) {
+        Goal g = goals.findById(id).orElseThrow(Access::notFound);
+        access.requireTrackAccess(current.get(), g.getMentee().getId());
+        return g;
+    }
+
+    private static void apply(Goal g, GoalRequest r) {
+        g.setTitle(r.title().trim());
+        g.setDescription(Access.clean(r.description()));
+        g.setTargetDate(r.targetDate());
+    }
+}

@@ -1,0 +1,105 @@
+package com.outliers.web;
+
+import com.outliers.model.*;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+/** API response shapes. Entities never leave the server directly. */
+public final class Dtos {
+    private Dtos() {}
+
+    public record UserLite(Long id, String firstName, String lastName, String role, String headline, String avatarUrl) {}
+
+    public record Socials(String linkedin, String github, String instagram, String telegram, String twitter, String website) {}
+
+    public record Me(Long id, String email, String firstName, String lastName, String role, String headline, String bio,
+                     String location, String avatarUrl, String coverUrl, Socials socials, String language,
+                     boolean emailReminders, Instant createdAt) {}
+
+    public record Profile(Long id, String firstName, String lastName, String role, String headline, String bio,
+                          String location, String avatarUrl, String coverUrl, Socials socials, Instant createdAt,
+                          String connection, Long connectionId) {}
+
+    public record Person(Long id, String firstName, String lastName, String role, String headline, String avatarUrl,
+                         String location, String connection, Long connectionId) {}
+
+    public record Connection(Long id, UserLite user, String status, boolean incoming, Instant createdAt) {}
+
+    public record PostDto(Long id, UserLite author, String content, String imageUrl, String visibility,
+                          List<UserLite> viewers, int likes, boolean liked, long comments, Instant createdAt, boolean mine) {}
+
+    public record CommentDto(Long id, UserLite author, String content, Instant createdAt) {}
+
+    public record TaskDto(Long id, UserLite mentor, UserLite mentee, Long goalId, String goalTitle, String title,
+                          String description, LocalDate dueDate, String priority, String status, String submissionNote,
+                          String feedback, Instant createdAt, Instant completedAt, Instant lastReminderAt) {}
+
+    public record GoalDto(Long id, Long menteeId, UserLite createdBy, String title, String description, LocalDate targetDate,
+                          String status, int tasksTotal, int tasksDone, int progress, Instant createdAt, Instant achievedAt) {}
+
+    public record AchievementDto(Long id, Long menteeId, UserLite mentor, String title, String description, String icon,
+                                 Instant createdAt) {}
+
+    public record MessageDto(Long id, Long senderId, Long recipientId, String content, Instant createdAt, Instant readAt) {}
+
+    public record Conversation(UserLite user, MessageDto last, long unread) {}
+
+    // ---------------------------------------------------------------------------------------------
+
+    public static UserLite lite(User u) {
+        if (u == null) return null;
+        return new UserLite(u.getId(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(), u.getAvatarUrl());
+    }
+
+    public static Socials socials(User u) {
+        return new Socials(u.getLinkedin(), u.getGithub(), u.getInstagram(), u.getTelegram(), u.getTwitter(), u.getWebsite());
+    }
+
+    public static Me me(User u) {
+        return new Me(u.getId(), u.getEmail(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(),
+                u.getBio(), u.getLocation(), u.getAvatarUrl(), u.getCoverUrl(), socials(u), u.getLanguage(),
+                u.isEmailReminders(), u.getCreatedAt());
+    }
+
+    public static Profile profile(User u, String connection, Long connectionId) {
+        return new Profile(u.getId(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(), u.getBio(),
+                u.getLocation(), u.getAvatarUrl(), u.getCoverUrl(), socials(u), u.getCreatedAt(), connection, connectionId);
+    }
+
+    public static Person person(User u, String connection, Long connectionId) {
+        return new Person(u.getId(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(),
+                u.getAvatarUrl(), u.getLocation(), connection, connectionId);
+    }
+
+    public static CommentDto comment(Comment c) {
+        return new CommentDto(c.getId(), lite(c.getAuthor()), c.getContent(), c.getCreatedAt());
+    }
+
+    public static TaskDto task(Task t) {
+        Goal g = t.getGoal();
+        return new TaskDto(t.getId(), lite(t.getMentor()), lite(t.getMentee()), g != null ? g.getId() : null,
+                g != null ? g.getTitle() : null, t.getTitle(), t.getDescription(), t.getDueDate(), t.getPriority().name(),
+                t.getStatus().name(), t.getSubmissionNote(), t.getFeedback(), t.getCreatedAt(), t.getCompletedAt(),
+                t.getLastReminderAt());
+    }
+
+    public static GoalDto goal(Goal g, List<Task> goalTasks) {
+        int total = goalTasks.size();
+        int done = (int) goalTasks.stream().filter(t -> t.getStatus() == Task.Status.DONE).count();
+        int progress = g.getStatus() == Goal.Status.ACHIEVED ? 100 : total == 0 ? 0 : Math.round(done * 100f / total);
+        return new GoalDto(g.getId(), g.getMentee().getId(), lite(g.getCreatedBy()), g.getTitle(), g.getDescription(),
+                g.getTargetDate(), g.getStatus().name(), total, done, progress, g.getCreatedAt(), g.getAchievedAt());
+    }
+
+    public static AchievementDto achievement(Achievement a) {
+        return new AchievementDto(a.getId(), a.getMentee().getId(), lite(a.getMentor()), a.getTitle(), a.getDescription(),
+                a.getIcon(), a.getCreatedAt());
+    }
+
+    public static MessageDto message(Message m) {
+        return new MessageDto(m.getId(), m.getSender().getId(), m.getRecipient().getId(), m.getContent(), m.getCreatedAt(),
+                m.getReadAt());
+    }
+}
