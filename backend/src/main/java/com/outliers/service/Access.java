@@ -1,6 +1,7 @@
 package com.outliers.service;
 
 import com.outliers.model.Connection;
+import com.outliers.model.MenteeGroup;
 import com.outliers.model.Post;
 import com.outliers.model.User;
 import com.outliers.repo.ConnectionRepository;
@@ -63,7 +64,12 @@ public class Access {
             case PRIVATE -> false;
             case CUSTOM -> p.getViewers().stream().anyMatch(u -> u.getId().equals(me));
             case CONNECTIONS -> connected(p.getAuthor().getId(), me);
+            case GROUP -> p.getGroup() != null && inGroup(p.getGroup(), me);
         };
+    }
+
+    public static boolean inGroup(MenteeGroup g, Long userId) {
+        return g.getOwner().getId().equals(userId) || g.getMembers().stream().anyMatch(u -> u.getId().equals(userId));
     }
 
     public ConnState state(User me, User other, Connection c) {

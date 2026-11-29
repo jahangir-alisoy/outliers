@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/uploads")
@@ -19,12 +18,6 @@ public class UploadController {
     public UploadController(CurrentUser current, StorageService storage) {
         this.current = current;
         this.storage = storage;
-    }
-
-    @PostMapping("/image")
-    public Map<String, String> image(@RequestParam("file") MultipartFile file) {
-        current.id();
-        return Map.of("url", storage.saveImage(file));
     }
 
     @PostMapping("/file")

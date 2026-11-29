@@ -1,13 +1,17 @@
 package com.outliers.web;
 
+import com.outliers.model.Attachment;
 import com.outliers.model.Comment;
+import com.outliers.model.MenteeGroup;
 import com.outliers.model.Post;
 import com.outliers.model.User;
 import com.outliers.repo.CommentRepository;
+import com.outliers.repo.MenteeGroupRepository;
 import com.outliers.repo.PostRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.web.Inputs.FileRef;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -26,7 +30,9 @@ import java.util.Map;
 @RequestMapping("/api/posts")
 public class PostController {
     public record CreateRequest(@Size(max = 5000) String content, @NotNull Post.Visibility visibility,
-                                List<Long> viewerIds, String imageUrl) {}
+                                List<Long> viewerIds, Long groupId,
+                                @Size(max = 10) List<@Valid FileRef> files,
+                                @Size(max = 5) List<@NotBlank @Size(max = 1000) String> links) {}
 
     public record CommentRequest(@NotBlank @Size(max = 2000) String content) {}
 
@@ -36,14 +42,16 @@ public class PostController {
     private final UserRepository users;
     private final PostRepository posts;
     private final CommentRepository comments;
+    private final MenteeGroupRepository groups;
     private final Access access;
 
     public PostController(CurrentUser current, UserRepository users, PostRepository posts, CommentRepository comments,
-                          Access access) {
+                          MenteeGroupRepository groups, Access access) {
         this.current = current;
         this.users = users;
         this.posts = posts;
         this.comments = comments;
+        this.groups = groups;
         this.access = access;
     }
 
@@ -66,17 +74,25 @@ public class PostController {
     public Dtos.PostDto create(@Valid @RequestBody CreateRequest r) {
         User me = current.get();
         String content = r.content() == null ? "" : r.content().trim();
-        String image = r.imageUrl() != null && r.imageUrl().startsWith("/uploads/") ? r.imageUrl() : null;
-        if (content.isEmpty() && image == null) throw Access.bad("empty_post");
+        List<Attachment> files = Inputs.files(r.files());
+        List<String> links = Inputs.links(r.links());
+        if (content.isEmpty() && files.isEmpty() && links.isEmpty()) throw Access.bad("empty_post");
 
         Post post = new Post();
         post.setAuthor(me);
         post.setContent(content);
-        post.setImageUrl(image);
+        post.getFiles().addAll(files);
+        post.getLinks().addAll(links);
         post.setVisibility(r.visibility());
         if (r.visibility() == Post.Visibility.CUSTOM) {
             if (r.viewerIds() == null || r.viewerIds().isEmpty()) throw Access.bad("no_viewers");
             post.setViewers(new HashSet<>(users.findAllById(r.viewerIds())));
+        }
+        if (r.visibility() == Post.Visibility.GROUP) {
+            MenteeGroup g = r.groupId() == null ? null : groups.findById(r.groupId()).orElse(null);
+            if (g == null) throw Access.bad("no_group");
+            if (!Access.inGroup(g, me.getId())) throw Access.forbidden();
+            post.setGroup(g);
         }
         posts.save(post);
         return dto(post, me.getId(), 0);
@@ -138,8 +154,10 @@ public class PostController {
 
     private static Dtos.PostDto dto(Post p, Long me, long commentCount) {
         boolean mine = p.getAuthor().getId().equals(me);
-        return new Dtos.PostDto(p.getId(), Dtos.lite(p.getAuthor()), p.getContent(), p.getImageUrl(),
-                p.getVisibility().name(),
+        Dtos.GroupRef group = p.getGroup() == null ? null : new Dtos.GroupRef(p.getGroup().getId(), p.getGroup().getName());
+        return new Dtos.PostDto(p.getId(), Dtos.lite(p.getAuthor()), p.getContent(),
+                p.getFiles().stream().map(Dtos::file).toList(), List.copyOf(p.getLinks()),
+                p.getVisibility().name(), group,
                 mine ? p.getViewers().stream().map(Dtos::lite).toList() : List.of(),
                 p.getLikes().size(), p.getLikes().stream().anyMatch(u -> u.getId().equals(me)),
                 commentCount, p.getCreatedAt(), mine);

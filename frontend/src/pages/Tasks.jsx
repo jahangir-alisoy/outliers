@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowUpRight, BellRing, Calendar, Check, CheckCircle2, Circle, CircleDot, ClipboardCheck, Download, File,
-  FileArchive, FileImage, FileText, Flag, Hourglass, Link2, ListChecks, MessageSquare, Paperclip, Pencil, Play, Plus,
+  ArrowUpRight, BellRing, Calendar, Check, CheckCircle2, Circle, CircleDot, ClipboardCheck, Download, Flag, Hourglass, Link2, ListChecks, MessageSquare, Paperclip, Pencil, Play, Plus,
   RotateCcw, Send, Target, Trash2, Users, X,
 } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
@@ -13,12 +12,12 @@ import { ease } from '../lib/hooks.js'
 import Modal from '../components/Modal.jsx'
 import MenteePicker from '../components/MenteePicker.jsx'
 import { useToast } from '../components/Toast.jsx'
-import { Avatar, Confirm, Empty, Field, PageHead, Segmented, Skeletons, Spinner } from '../components/ui.jsx'
+import { Avatar, Confirm, Empty, Field, FileIcon, PageHead, Segmented, Skeletons, Spinner } from '../components/ui.jsx'
 import { useAuth } from '../auth.jsx'
 
 const STATUS_ICON = { TODO: Circle, IN_PROGRESS: CircleDot, SUBMITTED: Hourglass, DONE: CheckCircle2 }
 const byDue = (a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || b.id - a.id
-const FILE_ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.md,.csv,.zip,.png,.jpg,.jpeg,.webp,.gif'
+const FILE_ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.md,.csv,.zip,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.mov,.m4v'
 
 export default function Tasks() {
   const { user } = useAuth()
@@ -341,14 +340,6 @@ function TaskCard({ task, mentor, onOpen, ...handlers }) {
       </div>
     </motion.div>
   )
-}
-
-function FileIcon({ name, size = 16 }) {
-  const ext = name.split('.').pop().toLowerCase()
-  if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) return <FileImage size={size} />
-  if (ext === 'zip') return <FileArchive size={size} />
-  if (['pdf', 'doc', 'docx', 'odt', 'rtf', 'txt', 'md'].includes(ext)) return <FileText size={size} />
-  return <File size={size} />
 }
 
 function SubmissionView({ s, n }) {

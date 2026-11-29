@@ -10,6 +10,7 @@ import com.outliers.repo.TaskRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.web.Inputs.FileRef;
 import com.outliers.service.Notifier;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -20,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -42,9 +42,6 @@ public class TaskController {
                               Long goalId) {}
 
     public record StatusRequest(@NotNull Task.Status status) {}
-
-    public record FileRef(@NotBlank @Size(max = 300) String url, @NotBlank @Size(max = 200) String name, long size,
-                          @Size(max = 120) String contentType) {}
 
     public record SubmitRequest(@Size(max = 4000) String note,
                                 @Size(max = 10) List<@NotBlank @Size(max = 1000) String> links,
@@ -139,17 +136,15 @@ public class TaskController {
         if (t.getStatus() == Task.Status.SUBMITTED || t.getStatus() == Task.Status.DONE) throw Access.bad("bad_request");
 
         String note = Access.clean(r.note());
-        List<String> links = r.links() == null ? List.of()
-                : r.links().stream().map(TaskController::normalizeLink).distinct().toList();
-        List<FileRef> files = r.files() == null ? List.of()
-                : r.files().stream().filter(f -> f.url().startsWith("/uploads/")).toList();
+        List<String> links = Inputs.links(r.links());
+        List<Attachment> files = Inputs.files(r.files());
         if (note == null && links.isEmpty() && files.isEmpty()) throw Access.bad("empty_submission");
 
         Submission s = new Submission();
         s.setTask(t);
         s.setNote(note);
         s.getLinks().addAll(links);
-        files.forEach(f -> s.getFiles().add(new Attachment(f.url(), f.name().trim(), Math.max(0, f.size()), f.contentType())));
+        s.getFiles().addAll(files);
         t.getSubmissions().add(s);
         t.setStatus(Task.Status.SUBMITTED);
         t.setCompletedAt(null);
@@ -207,17 +202,6 @@ public class TaskController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         tasks.delete(owned(id));
-    }
-
-    static String normalizeLink(String raw) {
-        String v = raw.trim();
-        if (!v.matches("(?i)^https?://.*")) v = "https://" + v;
-        try {
-            if (URI.create(v).getHost() == null) throw Access.bad("bad_link");
-        } catch (IllegalArgumentException e) {
-            throw Access.bad("bad_link");
-        }
-        return v;
     }
 
     private Dtos.TaskDto dto(Task t) {

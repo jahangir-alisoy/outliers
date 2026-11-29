@@ -15,7 +15,7 @@ import java.util.Set;
 @Getter
 @Setter
 public class Post {
-    public enum Visibility { PUBLIC, CONNECTIONS, CUSTOM, PRIVATE }
+    public enum Visibility { PUBLIC, CONNECTIONS, GROUP, CUSTOM, PRIVATE }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,11 +27,23 @@ public class Post {
     @Column(nullable = false, length = 5000)
     private String content;
 
-    private String imageUrl;
+    @ElementCollection
+    @CollectionTable(name = "post_files", joinColumns = @JoinColumn(name = "post_id"))
+    @OrderColumn(name = "position")
+    private List<Attachment> files = new ArrayList<>();
+
+    @ElementCollection
+    @CollectionTable(name = "post_links", joinColumns = @JoinColumn(name = "post_id"))
+    @OrderColumn(name = "position")
+    @Column(name = "url", nullable = false, length = 1000)
+    private List<String> links = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private Visibility visibility = Visibility.PUBLIC;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private MenteeGroup group;
 
     @ManyToMany
     @JoinTable(name = "post_viewers",

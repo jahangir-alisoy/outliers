@@ -3,6 +3,7 @@ package com.outliers.web;
 import com.outliers.model.MenteeGroup;
 import com.outliers.model.User;
 import com.outliers.repo.MenteeGroupRepository;
+import com.outliers.repo.PostRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
@@ -23,12 +24,15 @@ public class GroupController {
     private final CurrentUser current;
     private final MenteeGroupRepository groups;
     private final UserRepository users;
+    private final PostRepository posts;
     private final Access access;
 
-    public GroupController(CurrentUser current, MenteeGroupRepository groups, UserRepository users, Access access) {
+    public GroupController(CurrentUser current, MenteeGroupRepository groups, UserRepository users,
+                           PostRepository posts, Access access) {
         this.current = current;
         this.groups = groups;
         this.users = users;
+        this.posts = posts;
         this.access = access;
     }
 
@@ -64,7 +68,9 @@ public class GroupController {
     @DeleteMapping("/{id}")
     @Transactional
     public void delete(@PathVariable Long id) {
-        groups.delete(owned(id, current.get()));
+        MenteeGroup g = owned(id, current.get());
+        posts.detachGroup(g.getId());
+        groups.delete(g);
     }
 
     private MenteeGroup owned(Long id, User me) {
