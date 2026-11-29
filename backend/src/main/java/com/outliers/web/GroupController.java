@@ -1,0 +1,88 @@
+package com.outliers.web;
+
+import com.outliers.model.MenteeGroup;
+import com.outliers.model.User;
+import com.outliers.repo.MenteeGroupRepository;
+import com.outliers.repo.UserRepository;
+import com.outliers.security.CurrentUser;
+import com.outliers.service.Access;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+@RestController
+@RequestMapping("/api/groups")
+public class GroupController {
+    public record GroupRequest(@Size(max = 60) String name, List<Long> memberIds) {}
+
+    private final CurrentUser current;
+    private final MenteeGroupRepository groups;
+    private final UserRepository users;
+    private final Access access;
+
+    public GroupController(CurrentUser current, MenteeGroupRepository groups, UserRepository users, Access access) {
+        this.current = current;
+        this.groups = groups;
+        this.users = users;
+        this.access = access;
+    }
+
+    @GetMapping
+    public List<Dtos.GroupDto> list() {
+        User me = current.get();
+        List<MenteeGroup> list = me.getRole() == User.Role.MENTOR
+                ? groups.findByOwner_IdOrderByNameAsc(me.getId())
+                : groups.findWithMember(me.getId());
+        return list.stream().map(Dtos::group).toList();
+    }
+
+    @PostMapping
+    @Transactional
+    public Dtos.GroupDto create(@Valid @RequestBody GroupRequest r) {
+        User me = current.get();
+        if (me.getRole() != User.Role.MENTOR) throw Access.forbidden();
+        MenteeGroup g = new MenteeGroup();
+        g.setOwner(me);
+        apply(g, r, me);
+        return Dtos.group(groups.save(g));
+    }
+
+    @PutMapping("/{id}")
+    @Transactional
+    public Dtos.GroupDto update(@PathVariable Long id, @Valid @RequestBody GroupRequest r) {
+        User me = current.get();
+        MenteeGroup g = owned(id, me);
+        apply(g, r, me);
+        return Dtos.group(groups.save(g));
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public void delete(@PathVariable Long id) {
+        groups.delete(owned(id, current.get()));
+    }
+
+    private MenteeGroup owned(Long id, User me) {
+        MenteeGroup g = groups.findById(id).orElseThrow(Access::notFound);
+        if (!g.getOwner().getId().equals(me.getId())) throw Access.forbidden();
+        return g;
+    }
+
+    private void apply(MenteeGroup g, GroupRequest r, User me) {
+        String name = Access.clean(r.name());
+        if (name == null) throw Access.bad("name_required");
+        Set<User> members = new LinkedHashSet<>();
+        for (Long id : r.memberIds() == null ? List.<Long>of() : r.memberIds()) {
+            if (!access.isMentorOf(me.getId(), id)) throw Access.forbidden();
+            members.add(users.findById(id).orElseThrow(Access::notFound));
+        }
+        g.setName(name);
+        g.getMembers().clear();
+        g.getMembers().addAll(members);
+    }
+}

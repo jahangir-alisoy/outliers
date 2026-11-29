@@ -11,6 +11,7 @@ import { api, errorText, upload } from '../lib/api.js'
 import { daysUntil, fmtDate, fmtSize, fullName, linkLabel, timeAgo } from '../lib/format.js'
 import { ease } from '../lib/hooks.js'
 import Modal from '../components/Modal.jsx'
+import MenteePicker from '../components/MenteePicker.jsx'
 import { useToast } from '../components/Toast.jsx'
 import { Avatar, Confirm, Empty, Field, PageHead, Segmented, Skeletons, Spinner } from '../components/ui.jsx'
 import { useAuth } from '../auth.jsx'
@@ -30,6 +31,7 @@ export default function Tasks() {
   const [tab, setTab] = useState('active')
   const [menteeFilter, setMenteeFilter] = useState('')
   const [mentees, setMentees] = useState([])
+  const [menteeGroups, setMenteeGroups] = useState([])
   const [form, setForm] = useState(null)
   const [detailId, setDetailId] = useState(null)
   const [submitting, setSubmitting] = useState(null)
@@ -54,6 +56,9 @@ export default function Tasks() {
     if (!mentor) return
     api('/connections')
       .then((c) => setMentees(c.active.map((x) => x.user).filter((u) => u.role === 'MENTEE')))
+      .catch(() => {})
+    api('/groups')
+      .then(setMenteeGroups)
       .catch(() => {})
   }, [mentor])
 
@@ -170,6 +175,7 @@ export default function Tasks() {
         open={!!form}
         task={form?.id ? form : null}
         mentees={mentees}
+        groups={menteeGroups}
         onClose={() => setForm(null)}
         onSaved={(saved, isNew) => {
           setTasks((s) => (isNew ? [...saved, ...(s || [])] : (s || []).map((x) => saved.find((n) => n.id === x.id) || x)))
@@ -792,7 +798,7 @@ function RemindModal({ task, onClose, onDone }) {
 
 const BLANK = { title: '', description: '', dueDate: '', priority: 'MEDIUM', goalId: '' }
 
-function TaskForm({ open, task, mentees, onClose, onSaved }) {
+function TaskForm({ open, task, mentees, groups, onClose, onSaved }) {
   const { t } = useI18n()
   const toast = useToast()
   const [f, setF] = useState(BLANK)
@@ -830,12 +836,10 @@ function TaskForm({ open, task, mentees, onClose, onSaved }) {
   }, [open, single])
 
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
-  const all = mentees.length > 0 && selected.length === mentees.length
   const changeSelection = (next) => {
     setSelected(next)
     setF((s) => ({ ...s, goalId: '' }))
   }
-  const toggle = (id) => changeSelection(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
 
   const submit = async (e) => {
     e.preventDefault()
@@ -897,33 +901,7 @@ function TaskForm({ open, task, mentees, onClose, onSaved }) {
           <p className="notice">{t('tasks.noMentees')}</p>
         ) : (
           <Field as="div" label={t('tasks.assignTo')} hint={selected.length ? t('tasks.selectedCount', { n: selected.length }) : undefined}>
-            <div className="pick-list assignees">
-              {mentees.length > 1 && (
-                <button type="button" className={`pick ${all ? 'on' : ''}`} onClick={() => changeSelection(all ? [] : mentees.map((m) => m.id))}>
-                  <span className="pick-all-icon">
-                    <Users size={16} />
-                  </span>
-                  <span className="pick-text">
-                    <strong>{t('tasks.allMentees')}</strong>
-                    <span>{t('tasks.menteesCount', { n: mentees.length })}</span>
-                  </span>
-                  <span className="check">{all && <Check size={13} strokeWidth={3} />}</span>
-                </button>
-              )}
-              {mentees.map((m) => {
-                const on = selected.includes(m.id)
-                return (
-                  <button type="button" key={m.id} className={`pick ${on ? 'on' : ''}`} onClick={() => toggle(m.id)}>
-                    <Avatar user={m} size={32} />
-                    <span className="pick-text">
-                      <strong>{fullName(m)}</strong>
-                      {m.headline && <span>{m.headline}</span>}
-                    </span>
-                    <span className="check">{on && <Check size={13} strokeWidth={3} />}</span>
-                  </button>
-                )
-              })}
-            </div>
+            <MenteePicker mentees={mentees} groups={groups} selected={selected} onChange={changeSelection} />
           </Field>
         )}
         <Field label={t('tasks.name')}>

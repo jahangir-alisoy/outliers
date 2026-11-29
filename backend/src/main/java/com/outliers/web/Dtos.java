@@ -4,6 +4,7 @@ import com.outliers.model.*;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 public final class Dtos {
@@ -26,6 +27,8 @@ public final class Dtos {
                          String location, String connection, Long connectionId, boolean verified) {}
 
     public record ConnectionDto(Long id, UserLite user, String status, boolean incoming, Instant createdAt) {}
+
+    public record GroupDto(Long id, String name, UserLite owner, List<UserLite> members, Instant createdAt) {}
 
     public record PostDto(Long id, UserLite author, String content, String imageUrl, String visibility,
                           List<UserLite> viewers, int likes, boolean liked, long comments, Instant createdAt, boolean mine) {}
@@ -56,6 +59,13 @@ public final class Dtos {
         if (u == null) return null;
         return new UserLite(u.getId(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(),
                 u.getAvatarUrl(), u.isEmailVerified());
+    }
+
+    public static GroupDto group(MenteeGroup g) {
+        List<UserLite> members = g.getMembers().stream()
+                .sorted(Comparator.comparing(User::fullName, String.CASE_INSENSITIVE_ORDER))
+                .map(Dtos::lite).toList();
+        return new GroupDto(g.getId(), g.getName(), lite(g.getOwner()), members, g.getCreatedAt());
     }
 
     public static Socials socials(User u) {
