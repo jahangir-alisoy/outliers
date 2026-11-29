@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { GraduationCap, Home, ListChecks, LogOut, MessagesSquare, Settings, TrendingUp, UserRound, Users } from 'lucide-react'
+import { CalendarCheck, GraduationCap, Home, ListChecks, LogOut, MessagesSquare, Settings, TrendingUp, UserRound, Users } from 'lucide-react'
 import { useAuth } from '../auth.jsx'
 import { useI18n } from '../i18n.jsx'
 import { api } from '../lib/api.js'
@@ -34,9 +34,10 @@ export default function AppShell() {
   const mentor = user.role === 'MENTOR'
   const items = [
     { to: '/app', end: true, icon: Home, label: t('nav.feed') },
-    { to: '/app/tasks', icon: ListChecks, label: t('nav.tasks'), badge: summary.openTasks },
+    { to: '/app/tasks', icon: ListChecks, label: t('nav.tasks'), short: t('nav.tabTasks'), badge: summary.openTasks },
+    { to: '/app/events', icon: CalendarCheck, label: t('nav.events') },
     { to: '/app/track', icon: mentor ? GraduationCap : TrendingUp, label: mentor ? t('nav.mentees') : t('nav.track') },
-    { to: '/app/chat', icon: MessagesSquare, label: t('nav.chat'), badge: summary.unreadMessages },
+    { to: '/app/chat', icon: MessagesSquare, label: t('nav.chat'), short: t('nav.tabChat'), badge: summary.unreadMessages },
     { to: '/app/people', icon: Users, label: t('nav.people'), badge: summary.pendingRequests },
   ]
   const section = location.pathname.split('/')[2] || 'feed'
@@ -98,7 +99,7 @@ export default function AppShell() {
                   <i.icon size={21} strokeWidth={isActive ? 2.1 : 1.8} />
                   {i.badge > 0 && <span className="dot-badge">{i.badge > 9 ? '9+' : i.badge}</span>}
                 </span>
-                <span className="tab-label">{i.label}</span>
+                <span className="tab-label">{i.short || i.label}</span>
               </>
             )}
           </NavLink>
