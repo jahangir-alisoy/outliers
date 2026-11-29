@@ -33,9 +33,14 @@ public final class Dtos {
     public record CommentDto(Long id, UserLite author, String content, Instant createdAt) {}
 
     public record TaskDto(Long id, UserLite mentor, UserLite mentee, Long goalId, String goalTitle, String title,
-                          String description, LocalDate dueDate, String priority, String status, String submissionNote,
-                          String feedback, Instant createdAt, Instant completedAt, Instant lastReminderAt,
-                          String batchId, int groupSize) {}
+                          String description, LocalDate dueDate, String priority, String status, String feedback,
+                          Instant createdAt, Instant completedAt, Instant lastReminderAt, String batchId, int groupSize,
+                          List<SubmissionDto> submissions) {}
+
+    public record FileDto(String url, String name, long size, String contentType) {}
+
+    public record SubmissionDto(Long id, String note, List<String> links, List<FileDto> files, Instant createdAt,
+                                String outcome, String feedback, Instant reviewedAt) {}
 
     public record GoalDto(Long id, Long menteeId, UserLite createdBy, String title, String description, LocalDate targetDate,
                           String status, int tasksTotal, int tasksDone, int progress, Instant createdAt, Instant achievedAt) {}
@@ -87,8 +92,18 @@ public final class Dtos {
         Goal g = t.getGoal();
         return new TaskDto(t.getId(), lite(t.getMentor()), lite(t.getMentee()), g != null ? g.getId() : null,
                 g != null ? g.getTitle() : null, t.getTitle(), t.getDescription(), t.getDueDate(), t.getPriority().name(),
-                t.getStatus().name(), t.getSubmissionNote(), t.getFeedback(), t.getCreatedAt(), t.getCompletedAt(),
-                t.getLastReminderAt(), t.getBatchId(), groupSize);
+                t.getStatus().name(), t.getFeedback(), t.getCreatedAt(), t.getCompletedAt(), t.getLastReminderAt(),
+                t.getBatchId(), groupSize, t.getSubmissions().stream().map(Dtos::submission).toList());
+    }
+
+    public static FileDto file(Attachment a) {
+        return new FileDto(a.getUrl(), a.getName(), a.getSizeBytes(), a.getContentType());
+    }
+
+    public static SubmissionDto submission(Submission s) {
+        return new SubmissionDto(s.getId(), s.getNote(), List.copyOf(s.getLinks()),
+                s.getFiles().stream().map(Dtos::file).toList(), s.getCreatedAt(),
+                s.getOutcome() != null ? s.getOutcome().name() : null, s.getFeedback(), s.getReviewedAt());
     }
 
     public static GoalDto goal(Goal g, List<Task> goalTasks) {

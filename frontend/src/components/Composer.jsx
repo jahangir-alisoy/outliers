@@ -54,7 +54,7 @@ export default function Composer({ onPosted }) {
     if (!file) return
     setUploading(true)
     try {
-      const res = await upload('/uploads', file)
+      const res = await upload('/uploads/image', file)
       setImage(res.url)
     } catch (ex) {
       toast(errorText(t, ex), 'error')

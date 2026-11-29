@@ -1,6 +1,8 @@
 package com.outliers.service;
 
 import com.outliers.model.Achievement;
+import com.outliers.model.Attachment;
+import com.outliers.model.Submission;
 import com.outliers.model.Task;
 import com.outliers.model.User;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,6 +55,7 @@ public class Notifier {
                     "due", " (due {date})",
                     "cta.open", "Open Outliers",
                     "cta.task", "View task",
+                    "cta.review", "Review submission",
                     "footer", "You receive this email because you have an Outliers account. Reminders can be turned off in Settings."),
             "ru", m(
                     "welcome.subject", "Добро пожаловать в Outliers",
@@ -83,6 +86,7 @@ public class Notifier {
                     "due", " (срок {date})",
                     "cta.open", "Открыть Outliers",
                     "cta.task", "Открыть задачу",
+                    "cta.review", "Проверить работу",
                     "footer", "Вы получили это письмо, потому что у вас есть аккаунт Outliers. Напоминания можно отключить в настройках."),
             "az", m(
                     "welcome.subject", "Outliers-ə xoş gəlmisiniz",
@@ -113,6 +117,7 @@ public class Notifier {
                     "due", " (son tarix {date})",
                     "cta.open", "Outliers-i aç",
                     "cta.task", "Tapşırığa bax",
+                    "cta.review", "İşi yoxla",
                     "footer", "Bu məktubu Outliers hesabınız olduğu üçün alırsınız. Xatırlatmaları Ayarlarda söndürə bilərsiniz."));
 
     private final EmailService mail;
@@ -145,18 +150,18 @@ public class Notifier {
         send(u, fill(t(u, "task.assigned.subject"), "title", task.getTitle()), null, body, t(u, "cta.task"), "/app/tasks");
     }
 
-    public void taskSubmitted(Task task) {
+    public void taskSubmitted(Task task, Submission submission) {
         User u = task.getMentor();
         String body = fill(t(u, "task.submitted.body"), "mentee", esc(task.getMentee().fullName()), "title", esc(task.getTitle()))
-                + quote(task.getSubmissionNote());
-        send(u, fill(t(u, "task.submitted.subject"), "title", task.getTitle()), null, body, t(u, "cta.task"), "/app/tasks");
+                + quote(submission.getNote()) + attachments(submission);
+        send(u, fill(t(u, "task.submitted.subject"), "title", task.getTitle()), null, body, t(u, "cta.review"), "/app/tasks");
     }
 
-    public void taskReviewed(Task task, boolean approved) {
+    public void taskReviewed(Task task, boolean approved, String feedback) {
         User u = task.getMentee();
         String key = approved ? "task.approved" : "task.changes";
         String body = fill(t(u, key + ".body"), "mentor", esc(task.getMentor().fullName()), "title", esc(task.getTitle()))
-                + quote(task.getFeedback());
+                + quote(feedback);
         send(u, fill(t(u, key + ".subject"), "title", task.getTitle()), null, body, t(u, "cta.task"), "/app/tasks");
     }
 
@@ -214,6 +219,20 @@ public class Notifier {
         String t = text.length() > 600 ? text.substring(0, 600) + "…" : text;
         return "<div style=\"margin-top:16px;padding:12px 14px;background:#f4f5f7;border-radius:12px;color:#3d424b;"
                 + "font-size:14px;line-height:1.55;white-space:pre-wrap\">" + esc(t) + "</div>";
+    }
+
+    /** Links and files of a submission as a simple list. */
+    private String attachments(Submission s) {
+        if (s.getLinks().isEmpty() && s.getFiles().isEmpty()) return "";
+        StringBuilder sb = new StringBuilder("<ul style=\"margin:14px 0 0;padding-left:18px;font-size:14px;line-height:1.8\">");
+        for (String link : s.getLinks()) {
+            sb.append("<li><a href=\"").append(esc(link)).append("\" style=\"color:#0b0c0f\">").append(esc(link)).append("</a></li>");
+        }
+        for (Attachment f : s.getFiles()) {
+            sb.append("<li><a href=\"").append(esc(appUrl + f.getUrl())).append("\" style=\"color:#0b0c0f\">")
+                    .append(esc(f.getName())).append("</a></li>");
+        }
+        return sb.append("</ul>").toString();
     }
 
     private static String layout(String title, String body, String cta, String url, String footer) {
