@@ -47,7 +47,7 @@ export default {
     noAccount: 'Ещё нет аккаунта?', haveAccount: 'Уже есть аккаунт?',
   },
   errors: {
-    generic: 'Что-то пошло не так. Попробуйте ещё раз.', network: 'Нет соединения с сервером.',
+    name_required: 'Укажите название.', generic: 'Что-то пошло не так. Попробуйте ещё раз.', network: 'Нет соединения с сервером.',
     email_taken: 'Этот email уже зарегистрирован.', invalid_credentials: 'Неверный email или пароль.',
     validation: 'Проверьте поля формы.', forbidden: 'Нет доступа.', not_found: 'Не найдено.',
     file_too_large: 'Файл слишком большой (до 20 МБ).', unsupported_type: 'Используйте JPG, PNG, WEBP или GIF.',
@@ -99,6 +99,11 @@ export default {
     noMenteesHint: 'Найдите менти или примите запросы на странице «Люди».', deleteGoal: 'Удалить цель?',
     deleteAchievement: 'Убрать достижение?', week: 'Неделя с {date}', tasksCount: 'Задач: {n}',
     act: { TASK_DONE: 'Задача выполнена', TASK_ASSIGNED: 'Задача назначена', GOAL_ACHIEVED: 'Цель достигнута', GOAL_SET: 'Цель поставлена', ACHIEVEMENT: 'Получено достижение' },
+  },
+  groups: {
+    all: 'Все', new: 'Новая группа', edit: 'Изменить группу', name: 'Название группы', namePh: 'Например: Frontend-поток', members: 'Менти',
+    created: 'Группа создана', saved: 'Группа сохранена', deleted: 'Группа удалена', deleteTitle: 'Удалить группу?',
+    deleteText: 'Менти останутся у вас в контактах. Удалится только группа.', empty: 'В этой группе пока нет менти', addMentees: 'Добавить менти',
   },
   people: {
     title: 'Люди', subtitle: 'Ваша сеть менторства.', connections: 'Контакты', requests: 'Запросы', discover: 'Найти людей', all: 'Все люди', everyone: 'Все', mentors: 'Менторы', mentees: 'Менти',

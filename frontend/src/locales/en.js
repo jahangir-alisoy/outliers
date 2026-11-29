@@ -47,7 +47,7 @@ export default {
     noAccount: 'No account yet?', haveAccount: 'Already have an account?',
   },
   errors: {
-    generic: 'Something went wrong. Please try again.', network: 'No connection to the server.',
+    name_required: 'Give it a name.', generic: 'Something went wrong. Please try again.', network: 'No connection to the server.',
     email_taken: 'This email is already registered.', invalid_credentials: 'Wrong email or password.',
     validation: 'Please check the fields.', forbidden: 'You don’t have access to this.', not_found: 'Not found.',
     file_too_large: 'The file is too large (max 20 MB).', unsupported_type: 'Use a JPG, PNG, WEBP or GIF image.',
@@ -99,6 +99,11 @@ export default {
     noMenteesHint: 'Find mentees or accept requests on the People page.', deleteGoal: 'Delete this goal?',
     deleteAchievement: 'Remove this achievement?', week: 'Week of {date}', tasksCount: '{n} tasks',
     act: { TASK_DONE: 'Task completed', TASK_ASSIGNED: 'Task assigned', GOAL_ACHIEVED: 'Goal achieved', GOAL_SET: 'Goal set', ACHIEVEMENT: 'Achievement earned' },
+  },
+  groups: {
+    all: 'All', new: 'New group', edit: 'Edit group', name: 'Group name', namePh: 'e.g. Frontend track', members: 'Mentees',
+    created: 'Group created', saved: 'Group saved', deleted: 'Group deleted', deleteTitle: 'Delete this group?',
+    deleteText: 'The mentees stay connected with you. Only the group is removed.', empty: 'No mentees in this group yet', addMentees: 'Add mentees',
   },
   people: {
     title: 'People', subtitle: 'Your mentorship network.', connections: 'Connections', requests: 'Requests', discover: 'Find people', all: 'All people', everyone: 'Everyone', mentors: 'Mentors', mentees: 'Mentees',

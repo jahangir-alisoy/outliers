@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   AlertCircle, Calendar, Check, CheckCircle2, ChevronLeft, ChevronRight, CircleDot, Flag, GraduationCap,
-  Hourglass, ListChecks, MessageCircle, Pencil, Plus, Target, Trash2, Trophy, X,
+  Hourglass, Layers, ListChecks, MessageCircle, Pencil, Plus, Target, Trash2, Trophy, X,
 } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
@@ -12,8 +12,9 @@ import { daysUntil, fmtDate, fullName, timeAgo } from '../lib/format.js'
 import { ease } from '../lib/hooks.js'
 import { ACHIEVEMENT_ICONS } from '../lib/icons.js'
 import Modal from '../components/Modal.jsx'
+import MenteePicker from '../components/MenteePicker.jsx'
 import { useToast } from '../components/Toast.jsx'
-import { Avatar, Confirm, Empty, Field, PageHead, ProgressRing, Skeletons, Spinner, UserName } from '../components/ui.jsx'
+import { Avatar, Confirm, Empty, Field, PageHead, ProgressRing, Segmented, Skeletons, Spinner, UserName } from '../components/ui.jsx'
 
 const ACT_ICONS = { TASK_DONE: CheckCircle2, TASK_ASSIGNED: ListChecks, GOAL_ACHIEVED: Target, GOAL_SET: Flag, ACHIEVEMENT: Trophy }
 
@@ -27,16 +28,42 @@ export default function Track() {
 function MenteesOverview() {
   const { t } = useI18n()
   const [list, setList] = useState(null)
+  const [groups, setGroups] = useState([])
+  const [filter, setFilter] = useState('all')
+  const [editing, setEditing] = useState(null)
 
   useEffect(() => {
     api('/track/mentees')
       .then(setList)
       .catch(() => setList([]))
+    api('/groups')
+      .then(setGroups)
+      .catch(() => {})
   }, [])
+
+  const group = groups.find((g) => String(g.id) === filter)
+  const shown = list && group ? list.filter((m) => group.members.some((x) => x.id === m.mentee.id)) : list
+  const groupsOf = (id) => groups.filter((g) => g.members.some((x) => x.id === id))
+
+  const saved = (g, removed) => {
+    setGroups((s) => (removed ? s.filter((x) => x.id !== g.id) : [...s.filter((x) => x.id !== g.id), g].sort((a, b) => a.name.localeCompare(b.name))))
+    setFilter(removed ? 'all' : String(g.id))
+  }
 
   return (
     <>
-      <PageHead title={t('track.menteesTitle')} subtitle={t('track.menteesSubtitle')} />
+      <PageHead
+        title={t('track.menteesTitle')}
+        subtitle={t('track.menteesSubtitle')}
+        actions={
+          list?.length > 0 && (
+            <button type="button" className="btn btn-primary" onClick={() => setEditing({})}>
+              <Plus size={17} />
+              {t('groups.new')}
+            </button>
+          )
+        }
+      />
       {list === null ? (
         <Skeletons n={3} height={124} />
       ) : list.length === 0 ? (
@@ -51,45 +78,182 @@ function MenteesOverview() {
           }
         />
       ) : (
-        <div className="mentee-grid">
-          {list.map((m, i) => (
-            <motion.div key={m.mentee.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05, duration: 0.4, ease }}>
-              <Link to={`/app/track/${m.mentee.id}`} className="mentee-card glass">
-                <div className="mentee-top">
-                  <Avatar user={m.mentee} size={46} />
-                  <div className="mentee-id">
-                    <UserName user={m.mentee} />
-                    <span>{m.mentee.headline || t('roles.MENTEE')}</span>
-                  </div>
-                  <ProgressRing value={m.stats.completion} size={54} stroke={5} />
-                </div>
-                <div className="mini-stats">
-                  <span title={t('track.done')}>
-                    <CheckCircle2 size={14} />
-                    {m.stats.tasksDone}
-                  </span>
-                  <span title={t('track.open')}>
-                    <CircleDot size={14} />
-                    {m.stats.tasksTodo + m.stats.tasksInProgress}
-                  </span>
-                  <span title={t('track.inReview')} className={m.stats.tasksSubmitted > 0 ? 'attn' : ''}>
-                    <Hourglass size={14} />
-                    {m.stats.tasksSubmitted}
-                  </span>
-                  <span title={t('track.overdue')} className={m.stats.tasksOverdue > 0 ? 'bad' : ''}>
-                    <AlertCircle size={14} />
-                    {m.stats.tasksOverdue}
-                  </span>
-                  <span title={t('track.achievements')}>
-                    <Trophy size={14} />
-                    {m.stats.achievements}
-                  </span>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
+        <>
+          {groups.length > 0 && (
+            <div className="toolbar">
+              <Segmented
+                id="mentee-groups"
+                value={group ? filter : 'all'}
+                onChange={setFilter}
+                options={[
+                  { value: 'all', label: t('groups.all'), count: list.length },
+                  ...groups.map((g) => ({ value: String(g.id), label: g.name, count: g.members.length })),
+                ]}
+              />
+              {group && (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(group)}>
+                  <Pencil size={15} />
+                  {t('groups.edit')}
+                </button>
+              )}
+            </div>
+          )}
+          {shown.length === 0 ? (
+            <Empty
+              icon={Layers}
+              title={t('groups.empty')}
+              action={
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing(group)}>
+                  <Plus size={16} />
+                  {t('groups.addMentees')}
+                </button>
+              }
+            />
+          ) : (
+            <div className="mentee-grid">
+              {shown.map((m, i) => (
+                <motion.div key={m.mentee.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05, duration: 0.4, ease }}>
+                  <Link to={`/app/track/${m.mentee.id}`} className="mentee-card glass">
+                    <div className="mentee-top">
+                      <Avatar user={m.mentee} size={46} />
+                      <div className="mentee-id">
+                        <UserName user={m.mentee} />
+                        <span>{m.mentee.headline || t('roles.MENTEE')}</span>
+                      </div>
+                      <ProgressRing value={m.stats.completion} size={54} stroke={5} />
+                    </div>
+                    {!group && groupsOf(m.mentee.id).length > 0 && (
+                      <div className="mentee-tags">
+                        {groupsOf(m.mentee.id).map((g) => (
+                          <span key={g.id} className="chip">
+                            <Layers size={12} />
+                            {g.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="mini-stats">
+                      <span title={t('track.done')}>
+                        <CheckCircle2 size={14} />
+                        {m.stats.tasksDone}
+                      </span>
+                      <span title={t('track.open')}>
+                        <CircleDot size={14} />
+                        {m.stats.tasksTodo + m.stats.tasksInProgress}
+                      </span>
+                      <span title={t('track.inReview')} className={m.stats.tasksSubmitted > 0 ? 'attn' : ''}>
+                        <Hourglass size={14} />
+                        {m.stats.tasksSubmitted}
+                      </span>
+                      <span title={t('track.overdue')} className={m.stats.tasksOverdue > 0 ? 'bad' : ''}>
+                        <AlertCircle size={14} />
+                        {m.stats.tasksOverdue}
+                      </span>
+                      <span title={t('track.achievements')}>
+                        <Trophy size={14} />
+                        {m.stats.achievements}
+                      </span>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </>
       )}
+      <GroupForm
+        open={!!editing}
+        group={editing?.id ? editing : null}
+        mentees={(list || []).map((m) => m.mentee)}
+        onClose={() => setEditing(null)}
+        onSaved={saved}
+      />
+    </>
+  )
+}
+
+function GroupForm({ open, group, mentees, onClose, onSaved }) {
+  const { t } = useI18n()
+  const toast = useToast()
+  const [name, setName] = useState('')
+  const [selected, setSelected] = useState([])
+  const [busy, setBusy] = useState(false)
+  const [confirm, setConfirm] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    setName(group?.name || '')
+    setSelected(group ? group.members.map((m) => m.id) : [])
+  }, [open, group])
+
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      const body = { name, memberIds: selected }
+      const saved = group ? await api(`/groups/${group.id}`, { method: 'PUT', body }) : await api('/groups', { method: 'POST', body })
+      onSaved(saved, false)
+      toast(group ? t('groups.saved') : t('groups.created'))
+      onClose()
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const remove = async () => {
+    try {
+      await api(`/groups/${group.id}`, { method: 'DELETE' })
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+      throw ex
+    }
+    onSaved(group, true)
+    toast(t('groups.deleted'))
+    onClose()
+  }
+
+  return (
+    <>
+      <Modal
+        open={open}
+        onClose={onClose}
+        title={group ? t('groups.edit') : t('groups.new')}
+        footer={
+          <>
+            {group && (
+              <button type="button" className="btn btn-ghost btn-danger-ghost mr-auto" onClick={() => setConfirm(true)}>
+                <Trash2 size={16} />
+                {t('common.delete')}
+              </button>
+            )}
+            <button type="button" className="btn btn-ghost" onClick={onClose}>
+              {t('common.cancel')}
+            </button>
+            <button type="submit" form="group-form" className="btn btn-primary" disabled={busy || !name.trim()}>
+              {busy ? <Spinner /> : group ? t('common.save') : t('common.create')}
+            </button>
+          </>
+        }
+      >
+        <form id="group-form" className="form" onSubmit={submit}>
+          <Field label={t('groups.name')}>
+            <input className="input" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('groups.namePh')} />
+          </Field>
+          <Field as="div" label={t('groups.members')} hint={selected.length ? t('tasks.selectedCount', { n: selected.length }) : undefined}>
+            <MenteePicker mentees={mentees} selected={selected} onChange={setSelected} />
+          </Field>
+        </form>
+      </Modal>
+      <Confirm
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        title={t('groups.deleteTitle')}
+        text={t('groups.deleteText')}
+        confirmLabel={t('common.delete')}
+        onConfirm={remove}
+      />
     </>
   )
 }

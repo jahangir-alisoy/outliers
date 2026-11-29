@@ -47,7 +47,7 @@ export default {
     noAccount: 'Hesabınız yoxdur?', haveAccount: 'Artıq hesabınız var?',
   },
   errors: {
-    generic: 'Xəta baş verdi. Yenidən cəhd edin.', network: 'Serverlə əlaqə yoxdur.',
+    name_required: 'Ad yazın.', generic: 'Xəta baş verdi. Yenidən cəhd edin.', network: 'Serverlə əlaqə yoxdur.',
     email_taken: 'Bu e-poçt artıq qeydiyyatdan keçib.', invalid_credentials: 'E-poçt və ya şifrə yanlışdır.',
     validation: 'Xanaları yoxlayın.', forbidden: 'Bunun üçün icazəniz yoxdur.', not_found: 'Tapılmadı.',
     file_too_large: 'Fayl çox böyükdür (maks. 20 MB).', unsupported_type: 'JPG, PNG, WEBP və ya GIF istifadə edin.',
@@ -99,6 +99,11 @@ export default {
     noMenteesHint: '«Şəbəkə» səhifəsində menti tapın və ya sorğuları qəbul edin.', deleteGoal: 'Məqsəd silinsin?',
     deleteAchievement: 'Nailiyyət silinsin?', week: '{date} həftəsi', tasksCount: '{n} tapşırıq',
     act: { TASK_DONE: 'Tapşırıq tamamlandı', TASK_ASSIGNED: 'Tapşırıq verildi', GOAL_ACHIEVED: 'Məqsədə çatıldı', GOAL_SET: 'Məqsəd qoyuldu', ACHIEVEMENT: 'Nailiyyət qazanıldı' },
+  },
+  groups: {
+    all: 'Hamısı', new: 'Yeni qrup', edit: 'Qrupu redaktə et', name: 'Qrupun adı', namePh: 'Məs.: Frontend axını', members: 'Mentilər',
+    created: 'Qrup yaradıldı', saved: 'Qrup yadda saxlanıldı', deleted: 'Qrup silindi', deleteTitle: 'Qrup silinsin?',
+    deleteText: 'Mentilər sizinlə əlaqədə qalır. Yalnız qrup silinir.', empty: 'Bu qrupda hələ menti yoxdur', addMentees: 'Menti əlavə et',
   },
   people: {
     title: 'Şəbəkə', subtitle: 'Mentorluq əlaqələriniz.', connections: 'Əlaqələr', requests: 'Sorğular', discover: 'İnsan tap', all: 'Bütün insanlar', everyone: 'Hamısı', mentors: 'Mentorlar', mentees: 'Mentilər',

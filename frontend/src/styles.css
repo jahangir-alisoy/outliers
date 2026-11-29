@@ -2537,7 +2537,10 @@ a.sub-file:hover {
   gap: 14px;
 }
 .mentee-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
   padding: 18px;
   transition: box-shadow 0.3s, transform 0.3s var(--ease);
 }
@@ -2571,6 +2574,14 @@ a.sub-file:hover {
 }
 .mentee-top .ring-center strong {
   font-size: 13px !important;
+}
+.mentee-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mentee-card .mini-stats {
+  margin-top: auto;
 }
 .mini-stats {
   display: flex;
