@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: outliers
+  datasource:
+    url: jdbc:postgresql://localhost:5432/outliers
+    username: outliers
+    password: outliers
+  jpa:
+    open-in-view: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+        jdbc:
+          time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
+  # Gmail SMTP. The address and the App Password are read from the MAIL_USERNAME and
+  # MAIL_APP_PASSWORD environment variables so they never end up in the repository.
+  # Without them the app still works and emails are only written to the log.
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_APP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+
+app:
+  # Where the frontend runs; used for links inside emails
+  url: http://localhost:3000
+  cors-origins: http://localhost:3000
+  jwt-secret: outliers-local-development-secret
+  jwt-ttl-hours: 168
+  upload-dir: uploads
+  # Daily email digest (sec min hour day month weekday)
+  reminder-cron: "0 0 9 * * *"
+  reminder-zone: Asia/Baku
