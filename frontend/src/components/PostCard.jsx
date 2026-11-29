@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Heart, Layers, MessageCircle, Pencil, Trash2, UserCheck } from 'lucide-react'
+import { Crown, Heart, Layers, MessageCircle, Pencil, Trash2, UserCheck } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { api, errorText } from '../lib/api.js'
 import { fullName, timeAgo } from '../lib/format.js'
@@ -56,7 +56,7 @@ export default function PostCard({ post, onChange, onDelete }) {
   return (
     <motion.article
       layout="position"
-      className={`post glass ${menuOpen ? 'menu-open' : ''}`}
+      className={`post glass ${post.author.role === 'MENTOR' ? 'post-mentor' : ''} ${menuOpen ? 'menu-open' : ''}`}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.18 } }}
@@ -68,7 +68,15 @@ export default function PostCard({ post, onChange, onDelete }) {
           <span className="post-author-text">
             <UserName user={post.author} />
             <span className="meta">
-              {t(`roles.${post.author.role}`)} · {timeAgo(post.createdAt, lang)}
+              {post.author.role === 'MENTOR' ? (
+                <span className="mentor-pill">
+                  <Crown size={11} />
+                  {t('roles.MENTOR')}
+                </span>
+              ) : (
+                t(`roles.${post.author.role}`)
+              )}{' '}
+              · {timeAgo(post.createdAt, lang)}
               {post.editedAt && ` · ${t('feed.edited')}`}
             </span>
           </span>
