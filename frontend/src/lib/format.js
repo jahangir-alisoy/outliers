@@ -1,0 +1,58 @@
+const LOCALES = { en: 'en-GB', ru: 'ru-RU', az: 'az' }
+const loc = (lang) => LOCALES[lang] || 'en-GB'
+
+const parse = (d) => (typeof d === 'string' && d.length === 10 ? new Date(`${d}T00:00:00`) : new Date(d))
+
+export function timeAgo(iso, lang) {
+  const diff = (new Date(iso).getTime() - Date.now()) / 1000
+  const abs = Math.abs(diff)
+  const rtf = new Intl.RelativeTimeFormat(loc(lang), { numeric: 'auto', style: 'short' })
+  if (abs < 45) return rtf.format(0, 'second')
+  if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute')
+  if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour')
+  if (abs < 604800) return rtf.format(Math.round(diff / 86400), 'day')
+  return fmtDate(iso, lang)
+}
+
+export function fmtDate(d, lang, opts = { day: 'numeric', month: 'short' }) {
+  if (!d) return ''
+  return new Intl.DateTimeFormat(loc(lang), opts).format(parse(d))
+}
+
+export function fmtTime(d, lang) {
+  return new Intl.DateTimeFormat(loc(lang), { hour: '2-digit', minute: '2-digit' }).format(new Date(d))
+}
+
+export function dayKey(d) {
+  const x = new Date(d)
+  return `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`
+}
+
+/** Whole days from today until a yyyy-mm-dd date (negative = past). */
+export function daysUntil(date) {
+  if (!date) return null
+  const d = parse(date)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return Math.round((d - today) / 86400000)
+}
+
+export const fullName = (u) => (u ? `${u.firstName || ''} ${u.lastName || ''}`.trim() : '')
+
+const BASES = {
+  linkedin: 'https://www.linkedin.com/in/',
+  github: 'https://github.com/',
+  instagram: 'https://instagram.com/',
+  telegram: 'https://t.me/',
+  twitter: 'https://x.com/',
+  website: 'https://',
+}
+
+/** Accepts a full URL, a domain path or a bare @handle and returns a link. */
+export function socialHref(kind, value) {
+  if (!value) return null
+  const v = value.trim()
+  if (/^https?:\/\//i.test(v)) return v
+  if (kind === 'website' || /\.[a-z]{2,}\//i.test(v)) return `https://${v.replace(/^\/+/, '')}`
+  return BASES[kind] + v.replace(/^@/, '')
+}
