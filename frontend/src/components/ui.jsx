@@ -196,9 +196,9 @@ export function AutoTextarea({ value, onChange, onSubmit, className = 'textarea'
 }
 
 /** Segmented control with a sliding glass thumb. `id` must be unique on the page. */
-export function Segmented({ id, value, onChange, options, size }) {
+export function Segmented({ id, value, onChange, options, size, iconOnly }) {
   return (
-    <div className={`seg ${size === 'sm' ? 'seg-sm' : ''}`} role="tablist">
+    <div className={`seg ${size === 'sm' ? 'seg-sm' : ''} ${iconOnly ? 'seg-icons' : ''}`} role="tablist">
       {options.map((o) => {
         const active = o.value === value
         return (
@@ -207,6 +207,8 @@ export function Segmented({ id, value, onChange, options, size }) {
             type="button"
             role="tab"
             aria-selected={active}
+            aria-label={o.title}
+            title={o.title}
             className={`seg-item ${active ? 'active' : ''}`}
             onClick={() => onChange(o.value)}
           >

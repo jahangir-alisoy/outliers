@@ -201,12 +201,13 @@ export default function Settings() {
           <Segmented
             id="theme-settings"
             size="sm"
+            iconOnly
             value={theme}
             onChange={setTheme}
             options={[
-              { value: 'light', label: <Sun size={14} />, },
-              { value: 'dark', label: <Moon size={14} /> },
-              { value: 'system', label: <Monitor size={14} /> },
+              { value: 'light', label: <Sun size={15} />, title: t('theme.light') },
+              { value: 'dark', label: <Moon size={15} />, title: t('theme.dark') },
+              { value: 'system', label: <Monitor size={15} />, title: t('theme.system') },
             ]}
           />
         </div>
