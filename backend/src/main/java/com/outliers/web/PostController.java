@@ -21,8 +21,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -34,7 +34,9 @@ public class PostController {
                                 @Size(max = 10) List<@Valid FileRef> files,
                                 @Size(max = 5) List<@NotBlank @Size(max = 1000) String> links) {}
 
-    public record CommentRequest(@NotBlank @Size(max = 2000) String content) {}
+    public record CommentRequest(@NotBlank @Size(max = 2000) String content, Long parentId) {}
+
+    public record CommentEdit(@NotBlank @Size(max = 2000) String content) {}
 
     private static final int PAGE = 20;
 
@@ -73,20 +75,42 @@ public class PostController {
     @Transactional
     public Dtos.PostDto create(@Valid @RequestBody CreateRequest r) {
         User me = current.get();
+        Post post = new Post();
+        post.setAuthor(me);
+        apply(post, r, me);
+        posts.save(post);
+        return dto(post, me.getId(), 0);
+    }
+
+    @PutMapping("/{id}")
+    @Transactional
+    public Dtos.PostDto update(@PathVariable Long id, @Valid @RequestBody CreateRequest r) {
+        User me = current.get();
+        Post post = find(id);
+        if (!post.getAuthor().getId().equals(me.getId())) throw Access.forbidden();
+        apply(post, r, me);
+        post.setEditedAt(Instant.now());
+        posts.save(post);
+        return dto(post, me.getId(), comments.countByPost_Id(id));
+    }
+
+    private void apply(Post post, CreateRequest r, User me) {
         String content = r.content() == null ? "" : r.content().trim();
         List<Attachment> files = Inputs.files(r.files());
         List<String> links = Inputs.links(r.links());
         if (content.isEmpty() && files.isEmpty() && links.isEmpty()) throw Access.bad("empty_post");
 
-        Post post = new Post();
-        post.setAuthor(me);
         post.setContent(content);
+        post.getFiles().clear();
         post.getFiles().addAll(files);
+        post.getLinks().clear();
         post.getLinks().addAll(links);
         post.setVisibility(r.visibility());
+        post.getViewers().clear();
+        post.setGroup(null);
         if (r.visibility() == Post.Visibility.CUSTOM) {
             if (r.viewerIds() == null || r.viewerIds().isEmpty()) throw Access.bad("no_viewers");
-            post.setViewers(new HashSet<>(users.findAllById(r.viewerIds())));
+            post.getViewers().addAll(users.findAllById(r.viewerIds()));
         }
         if (r.visibility() == Post.Visibility.GROUP) {
             MenteeGroup g = r.groupId() == null ? null : groups.findById(r.groupId()).orElse(null);
@@ -94,8 +118,6 @@ public class PostController {
             if (!Access.inGroup(g, me.getId())) throw Access.forbidden();
             post.setGroup(g);
         }
-        posts.save(post);
-        return dto(post, me.getId(), 0);
     }
 
     @DeleteMapping("/{id}")
@@ -103,6 +125,8 @@ public class PostController {
     public void delete(@PathVariable Long id) {
         Post post = find(id);
         if (!post.getAuthor().getId().equals(current.id())) throw Access.forbidden();
+        comments.deleteRepliesOfPost(id);
+        comments.deleteByPost(id);
         posts.delete(post);
     }
 
@@ -130,16 +154,40 @@ public class PostController {
         c.setPost(post);
         c.setAuthor(me);
         c.setContent(r.content().trim());
+        if (r.parentId() != null) {
+            Comment parent = comment(id, r.parentId());
+            c.setParent(parent.getParent() != null ? parent.getParent() : parent);
+        }
+        return Dtos.comment(comments.save(c));
+    }
+
+    @PutMapping("/{id}/comments/{commentId}")
+    @Transactional
+    public Dtos.CommentDto editComment(@PathVariable Long id, @PathVariable Long commentId,
+                                       @Valid @RequestBody CommentEdit r) {
+        Long me = current.id();
+        visible(id, me);
+        Comment c = comment(id, commentId);
+        if (!c.getAuthor().getId().equals(me)) throw Access.forbidden();
+        c.setContent(r.content().trim());
+        c.setEditedAt(Instant.now());
         return Dtos.comment(comments.save(c));
     }
 
     @DeleteMapping("/{id}/comments/{commentId}")
+    @Transactional
     public void deleteComment(@PathVariable Long id, @PathVariable Long commentId) {
         Long me = current.id();
-        Comment c = comments.findById(commentId).orElseThrow(Access::notFound);
-        if (!c.getPost().getId().equals(id)) throw Access.notFound();
+        Comment c = comment(id, commentId);
         if (!c.getAuthor().getId().equals(me) && !c.getPost().getAuthor().getId().equals(me)) throw Access.forbidden();
+        comments.deleteReplies(c.getId());
         comments.delete(c);
+    }
+
+    private Comment comment(Long postId, Long commentId) {
+        Comment c = comments.findById(commentId).orElseThrow(Access::notFound);
+        if (!c.getPost().getId().equals(postId)) throw Access.notFound();
+        return c;
     }
 
     private Post find(Long id) {
@@ -160,6 +208,6 @@ public class PostController {
                 p.getVisibility().name(), group,
                 mine ? p.getViewers().stream().map(Dtos::lite).toList() : List.of(),
                 p.getLikes().size(), p.getLikes().stream().anyMatch(u -> u.getId().equals(me)),
-                commentCount, p.getCreatedAt(), mine);
+                commentCount, p.getCreatedAt(), p.getEditedAt(), mine);
     }
 }

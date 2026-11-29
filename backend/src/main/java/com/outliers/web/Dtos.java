@@ -34,9 +34,9 @@ public final class Dtos {
 
     public record PostDto(Long id, UserLite author, String content, List<FileDto> files, List<String> links,
                           String visibility, GroupRef group, List<UserLite> viewers, int likes, boolean liked,
-                          long comments, Instant createdAt, boolean mine) {}
+                          long comments, Instant createdAt, Instant editedAt, boolean mine) {}
 
-    public record CommentDto(Long id, UserLite author, String content, Instant createdAt) {}
+    public record CommentDto(Long id, Long parentId, UserLite author, String content, Instant createdAt, Instant editedAt) {}
 
     public record TaskDto(Long id, UserLite mentor, UserLite mentee, Long goalId, String goalTitle, String title,
                           String description, LocalDate dueDate, String priority, String status, String feedback,
@@ -93,7 +93,8 @@ public final class Dtos {
     }
 
     public static CommentDto comment(Comment c) {
-        return new CommentDto(c.getId(), lite(c.getAuthor()), c.getContent(), c.getCreatedAt());
+        return new CommentDto(c.getId(), c.getParent() == null ? null : c.getParent().getId(), lite(c.getAuthor()),
+                c.getContent(), c.getCreatedAt(), c.getEditedAt());
     }
 
     public static TaskDto task(Task t) {

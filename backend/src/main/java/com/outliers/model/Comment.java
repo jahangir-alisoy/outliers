@@ -21,8 +21,13 @@ public class Comment {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private User author;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Comment parent;
+
     @Column(nullable = false, length = 2000)
     private String content;
 
     private Instant createdAt = Instant.now();
+
+    private Instant editedAt;
 }
