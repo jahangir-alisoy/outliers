@@ -86,7 +86,6 @@ export default function Events() {
 
       <div className="toolbar">
         <Segmented
-          id="event-tabs"
           value={tab}
           onChange={setTab}
           options={STATUSES.map((s) => ({ value: s, label: t(`events.status.${s}`), count: groups[s].length }))}

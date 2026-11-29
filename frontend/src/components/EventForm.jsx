@@ -217,7 +217,6 @@ export default function EventForm({ open, event, onClose, onSaved }) {
                   <input className="input input-sm" maxLength={1000} value={s.description} onChange={(e) => setStep(s.key, { description: e.target.value })} placeholder={t('events.detailsPh')} />
                   <div className="step-edit-row">
                     <Segmented
-                      id={s.key}
                       size="sm"
                       value={s.kind}
                       onChange={(kind) => setStep(s.key, { kind })}

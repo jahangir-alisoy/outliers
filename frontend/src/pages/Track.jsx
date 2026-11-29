@@ -82,7 +82,6 @@ function MenteesOverview() {
           {groups.length > 0 && (
             <div className="toolbar">
               <Segmented
-                id="mentee-groups"
                 value={group ? filter : 'all'}
                 onChange={setFilter}
                 options={[

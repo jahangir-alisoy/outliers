@@ -39,7 +39,7 @@ export default function Landing() {
         </Link>
         <div className="land-actions">
           <span className="hide-sm">
-            <LangSwitch id="lang-land" />
+            <LangSwitch />
           </span>
           <ThemeToggle />
           {user ? (
@@ -81,7 +81,7 @@ export default function Landing() {
             )}
           </motion.div>
           <motion.div variants={rise} className="show-sm mt-16">
-            <LangSwitch id="lang-land-sm" />
+            <LangSwitch />
           </motion.div>
         </motion.div>
 

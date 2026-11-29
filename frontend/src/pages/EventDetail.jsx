@@ -222,7 +222,6 @@ export default function EventDetail() {
 
       <div className="toolbar">
         <Segmented
-          id="event-detail-tabs"
           value={tab}
           onChange={setTab}
           options={[

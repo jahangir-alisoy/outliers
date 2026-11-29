@@ -45,7 +45,7 @@ export default function Auth({ mode }) {
           <Logo size={28} />
         </Link>
         <div className="row gap-6">
-          <LangSwitch id="lang-auth" />
+          <LangSwitch />
           <ThemeToggle />
         </div>
       </div>

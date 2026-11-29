@@ -19,6 +19,7 @@
   --chip: rgba(255, 255, 255, 0.5);
   --seg-bg: rgba(11, 12, 15, 0.045);
   --thumb: #ffffff;
+  --lens: rgba(255, 255, 255, 0.82);
   --glass: rgba(255, 255, 255, 0.55);
   --card: rgba(255, 255, 255, 0.62);
   --glass-2: rgba(255, 255, 255, 0.72);
@@ -80,6 +81,7 @@
   --chip: rgba(255, 255, 255, 0.04);
   --seg-bg: rgba(255, 255, 255, 0.05);
   --thumb: rgba(255, 255, 255, 0.12);
+  --lens: rgba(255, 255, 255, 0.18);
   --glass: rgba(24, 26, 31, 0.5);
   --card: rgba(26, 28, 33, 0.62);
   --glass-2: rgba(40, 43, 50, 0.6);
@@ -750,8 +752,12 @@ input[type='date']::-webkit-calendar-picker-indicator {
 }
 
 .seg {
+  position: relative;
   display: inline-flex;
   gap: 2px;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
   padding: 3px;
   max-width: 100%;
   border-radius: 999px;
@@ -765,6 +771,7 @@ input[type='date']::-webkit-calendar-picker-indicator {
 }
 .seg-item {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -787,8 +794,12 @@ input[type='date']::-webkit-calendar-picker-indicator {
 }
 .seg-thumb {
   position: absolute;
-  inset: 0;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
   border-radius: 999px;
+  pointer-events: none;
+  transition: box-shadow 0.25s, background 0.25s;
   background: var(--thumb);
   border: 1px solid var(--glass-border);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.07), 0 3px 10px -3px rgba(0, 0, 0, 0.12), inset 0 1px 0 var(--glass-hi);
@@ -1356,17 +1367,27 @@ input[type='date']::-webkit-calendar-picker-indicator {
 .tab.active {
   color: var(--text);
 }
-.tab > *:not(.tab-pill) {
-  position: relative;
+.tabbar .tab {
   z-index: 1;
+  -webkit-user-drag: none;
 }
 .tab-pill {
   position: absolute;
-  inset: 0;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
   border-radius: 22px;
   background: var(--thumb);
   border: 1px solid var(--glass-border);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -6px rgba(0, 0, 0, 0.18), inset 0 1px 0 var(--glass-hi);
+  pointer-events: none;
+  transition: box-shadow 0.25s, background 0.25s;
+}
+.tab-pill.lifted,
+.seg-thumb.lifted {
+  background: var(--lens);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 16px 34px -12px rgba(0, 0, 0, 0.34), inset 0 1px 0 var(--glass-hi),
+    inset 0 0 0 1px var(--glass-border);
 }
 .tab-icon {
   position: relative;
@@ -4796,6 +4817,10 @@ a.sub-file:hover {
   }
   .tabbar {
     position: fixed;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     left: 8px;
     right: 8px;
     bottom: calc(10px + env(safe-area-inset-bottom));
