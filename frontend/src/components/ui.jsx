@@ -1,11 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Moon, Sun } from 'lucide-react'
+import { BadgeCheck, Moon, Sun } from 'lucide-react'
 import { LANGS, useI18n } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
 import { useAuth } from '../auth.jsx'
 import { api } from '../lib/api.js'
 import { ease, spring } from '../lib/hooks.js'
+import { fullName } from '../lib/format.js'
 import Modal from './Modal.jsx'
 
 export function Avatar({ user, size = 40, className = '' }) {
@@ -14,6 +15,95 @@ export function Avatar({ user, size = 40, className = '' }) {
     <span className={`avatar ${className}`} style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.36)) }}>
       {user?.avatarUrl ? <img src={user.avatarUrl} alt="" loading="lazy" /> : <span>{initials}</span>}
     </span>
+  )
+}
+
+export function VerifiedBadge({ size = '1.05em' }) {
+  const { t } = useI18n()
+  return (
+    <span className="verified" title={t('verify.badge')} aria-label={t('verify.badge')} role="img">
+      <BadgeCheck size={size} />
+    </span>
+  )
+}
+
+/** Full name with the verified badge when the account's email is verified. */
+export function UserName({ user, as: Tag = 'strong', className = '' }) {
+  return (
+    <Tag className={`user-name ${className}`}>
+      <span className="truncate">{fullName(user)}</span>
+      {user?.verified && <VerifiedBadge />}
+    </Tag>
+  )
+}
+
+/** Six boxes for a one-time code; supports typing, paste and SMS/email autofill. Remount (key) to clear. */
+export function OtpInput({ length = 6, onChange, onComplete, disabled }) {
+  const [digits, setDigits] = useState(() => Array(length).fill(''))
+  const refs = useRef([])
+
+  useEffect(() => {
+    refs.current[0]?.focus()
+  }, [])
+
+  const commit = (next, focus) => {
+    setDigits(next)
+    const value = next.join('')
+    onChange?.(value)
+    if (focus != null) refs.current[Math.min(focus, length - 1)]?.focus()
+    if (next.every(Boolean)) onComplete?.(value)
+  }
+
+  const onInput = (i, raw) => {
+    const typed = raw.replace(/\D/g, '')
+    const next = [...digits]
+    if (!typed) {
+      next[i] = ''
+      commit(next)
+      return
+    }
+    typed.split('').forEach((d, k) => {
+      if (i + k < length) next[i + k] = d
+    })
+    commit(next, i + typed.length)
+  }
+
+  const onKeyDown = (i, e) => {
+    if (e.key === 'Backspace' && !digits[i] && i > 0) {
+      e.preventDefault()
+      const next = [...digits]
+      next[i - 1] = ''
+      commit(next, i - 1)
+    } else if (e.key === 'ArrowLeft' && i > 0) refs.current[i - 1]?.focus()
+    else if (e.key === 'ArrowRight' && i < length - 1) refs.current[i + 1]?.focus()
+  }
+
+  const onPaste = (e) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, length)
+    if (!pasted) return
+    e.preventDefault()
+    commit(Array.from({ length }, (_, k) => pasted[k] || ''), pasted.length)
+  }
+
+  return (
+    <div className="otp" onPaste={onPaste}>
+      {digits.map((d, i) => (
+        <input
+          key={i}
+          ref={(el) => (refs.current[i] = el)}
+          className="otp-box"
+          value={d}
+          inputMode="numeric"
+          autoComplete={i === 0 ? 'one-time-code' : 'off'}
+          maxLength={length}
+          disabled={disabled}
+          aria-label={`${i + 1}`}
+          onChange={(e) => onInput(i, e.target.value)}
+          onKeyDown={(e) => onKeyDown(i, e)}
+          onFocus={(e) => e.target.select()}
+        />
+      ))}
+    </div>
   )
 }
 

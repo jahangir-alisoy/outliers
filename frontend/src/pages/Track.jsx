@@ -13,7 +13,7 @@ import { ease } from '../lib/hooks.js'
 import { ACHIEVEMENT_ICONS } from '../lib/icons.js'
 import Modal from '../components/Modal.jsx'
 import { useToast } from '../components/Toast.jsx'
-import { Avatar, Confirm, Empty, Field, PageHead, ProgressRing, Skeletons, Spinner } from '../components/ui.jsx'
+import { Avatar, Confirm, Empty, Field, PageHead, ProgressRing, Skeletons, Spinner, UserName } from '../components/ui.jsx'
 
 const ACT_ICONS = { TASK_DONE: CheckCircle2, TASK_ASSIGNED: ListChecks, GOAL_ACHIEVED: Target, GOAL_SET: Flag, ACHIEVEMENT: Trophy }
 
@@ -58,7 +58,7 @@ function MenteesOverview() {
                 <div className="mentee-top">
                   <Avatar user={m.mentee} size={46} />
                   <div className="mentee-id">
-                    <strong>{fullName(m.mentee)}</strong>
+                    <UserName user={m.mentee} />
                     <span>{m.mentee.headline || t('roles.MENTEE')}</span>
                   </div>
                   <ProgressRing value={m.stats.completion} size={54} stroke={5} />
@@ -170,7 +170,7 @@ function TrackView({ menteeId }) {
         </Link>
       )}
       <PageHead
-        title={mentor ? fullName(data.mentee) : t('track.title')}
+        title={mentor ? <UserName user={data.mentee} as="span" /> : t('track.title')}
         subtitle={mentor ? data.mentee.headline || t('roles.MENTEE') : t('track.subtitle')}
         actions={
           mentor && (

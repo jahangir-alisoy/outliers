@@ -11,7 +11,7 @@ import { api, errorText } from '../lib/api.js'
 import { fmtDate, fullName, socialHref } from '../lib/format.js'
 import PostCard from '../components/PostCard.jsx'
 import { useToast } from '../components/Toast.jsx'
-import { Avatar, Empty, Skeletons } from '../components/ui.jsx'
+import { Avatar, Empty, Skeletons, VerifiedBadge } from '../components/ui.jsx'
 
 export const SOCIALS = [
   { key: 'linkedin', icon: Linkedin, label: 'LinkedIn' },
@@ -69,7 +69,10 @@ export default function Profile() {
           <Avatar user={p} size={104} className="avatar-xl" />
           <div className="profile-row">
             <div className="profile-id">
-              <h1>{fullName(p)}</h1>
+              <h1 className="profile-name">
+                <span>{fullName(p)}</span>
+                {p.verified && <VerifiedBadge />}
+              </h1>
               <div className="row gap-8 wrap">
                 <span className="chip">
                   <RoleIcon size={13} />

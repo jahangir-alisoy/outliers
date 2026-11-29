@@ -55,7 +55,7 @@ export default {
     already_exists: 'Artıq əlaqədəsiniz və ya sorğu cavab gözləyir.', same_role: 'Yalnız digər rolla əlaqə qurmaq olar.',
     empty_post: 'Mətn yazın və ya şəkil əlavə edin.', no_viewers: 'Ən azı bir nəfər seçin.',
     wrong_password: 'Cari şifrə yanlışdır.', bad_request: 'Yanlış sorğu.', mentee_required: 'Menti seçin.',
-    unauthorized: 'Yenidən daxil olun.', conflict: 'Mövcud məlumatlarla ziddiyyət var.', goal_single_mentee: 'Məqsədi yalnız bir menti seçiləndə bağlamaq olar.', empty_submission: 'Mesaj, link və ya fayl əlavə edin.', unsupported_file: 'Bu fayl növü dəstəklənmir.', bad_link: 'Linklərdən biri yanlışdır.', nothing_to_remind: 'Hamı artıq bu tapşırığı bitirib.',
+    unauthorized: 'Yenidən daxil olun.', conflict: 'Mövcud məlumatlarla ziddiyyət var.', goal_single_mentee: 'Məqsədi yalnız bir menti seçiləndə bağlamaq olar.', empty_submission: 'Mesaj, link və ya fayl əlavə edin.', unsupported_file: 'Bu fayl növü dəstəklənmir.', bad_link: 'Linklərdən biri yanlışdır.', nothing_to_remind: 'Hamı artıq bu tapşırığı bitirib.', wrong_code: 'Kod yanlışdır.', code_expired: 'Kodun vaxtı bitib. Yenisini göndərin.', too_many_attempts: 'Çox cəhd edildi. Yeni kod göndərin.', already_verified: 'E-poçtunuz artıq təsdiqlənib.',
   },
   feed: {
     title: 'Lent', subtitle: 'Ətrafınızdan inkişaf, fikir və suallar.',
@@ -117,6 +117,12 @@ export default {
   profile: {
     edit: 'Profili redaktə et', message: 'Yaz', posts: 'Paylaşımlar', noPosts: 'Görünən paylaşım yoxdur', memberSince: '{date} tarixindən üzvdür',
     viewTrack: 'İnkişafa bax',
+  },
+  verify: {
+    title: 'E-poçtunuzu təsdiqləyin', lead: '{email} ünvanına 6 rəqəmli kod göndərəcəyik. Təsdiqlənmiş hesabların adının yanında nişan görünür.',
+    send: 'Kod göndər', sentTo: '{email} ünvanına göndərilən kodu daxil edin. Kod 10 dəqiqə etibarlıdır.',
+    devHint: 'Serverdə e-poçt göndərişi qurulmayıb, ona görə kod backend loquna yazılıb.',
+    confirm: 'Təsdiqlə', resend: 'Yeni kod göndər', resendIn: '{s} san. sonra yeni kod', done: 'E-poçtunuz təsdiqləndi', badge: 'Təsdiqlənib',
   },
   settings: {
     title: 'Ayarlar', subtitle: 'Profil, seçimlər və hesab.', photos: 'Şəkillər', avatar: 'Profil şəkli',

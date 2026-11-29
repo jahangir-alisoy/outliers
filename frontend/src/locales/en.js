@@ -55,7 +55,7 @@ export default {
     already_exists: 'You are already connected, or a request is pending.', same_role: 'You can only connect with the other role.',
     empty_post: 'Write something or add a photo.', no_viewers: 'Select at least one person.',
     wrong_password: 'Current password is incorrect.', bad_request: 'Invalid request.', mentee_required: 'Choose a mentee.',
-    unauthorized: 'Please log in again.', conflict: 'This conflicts with existing data.', goal_single_mentee: 'A goal can only be linked when one mentee is selected.', empty_submission: 'Add a message, a link or a file.', unsupported_file: 'This file type is not supported.', bad_link: 'One of the links is not valid.', nothing_to_remind: 'Everyone has already finished this task.',
+    unauthorized: 'Please log in again.', conflict: 'This conflicts with existing data.', goal_single_mentee: 'A goal can only be linked when one mentee is selected.', empty_submission: 'Add a message, a link or a file.', unsupported_file: 'This file type is not supported.', bad_link: 'One of the links is not valid.', nothing_to_remind: 'Everyone has already finished this task.', wrong_code: 'That code is not correct.', code_expired: 'The code has expired. Send a new one.', too_many_attempts: 'Too many attempts. Send a new code.', already_verified: 'Your email is already verified.',
   },
   feed: {
     title: 'Feed', subtitle: 'Progress, thoughts and questions from your circle.',
@@ -117,6 +117,12 @@ export default {
   profile: {
     edit: 'Edit profile', message: 'Message', posts: 'Posts', noPosts: 'No visible posts', memberSince: 'Member since {date}',
     viewTrack: 'View track',
+  },
+  verify: {
+    title: 'Verify your email', lead: 'We’ll send a 6-digit code to {email}. Verified accounts get a badge next to their name.',
+    send: 'Send code', sentTo: 'Enter the code we sent to {email}. It expires in 10 minutes.',
+    devHint: 'Email sending isn’t set up on the server, so the code was written to the backend log.',
+    confirm: 'Verify', resend: 'Send a new code', resendIn: 'New code in {s}s', done: 'Your email is verified', badge: 'Verified',
   },
   settings: {
     title: 'Settings', subtitle: 'Your profile, preferences and account.', photos: 'Photos', avatar: 'Profile photo',

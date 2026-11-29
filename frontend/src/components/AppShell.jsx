@@ -10,7 +10,7 @@ import { fullName } from '../lib/format.js'
 import Background from './Background.jsx'
 import { Logo } from './Logo.jsx'
 import Modal from './Modal.jsx'
-import { Avatar, LangSwitch, ThemeToggle } from './ui.jsx'
+import { Avatar, LangSwitch, ThemeToggle, UserName } from './ui.jsx'
 
 /** Glass sidebar on desktop, icon rail on tablets, top bar + floating tab bar on phones. */
 export default function AppShell() {
@@ -65,7 +65,7 @@ export default function AppShell() {
           <Link to={`/app/u/${user.id}`} className="side-user">
             <Avatar user={user} size={36} />
             <span className="side-user-text">
-              <strong>{fullName(user)}</strong>
+              <UserName user={user} />
               <span>{t(`roles.${user.role}`)}</span>
             </span>
           </Link>

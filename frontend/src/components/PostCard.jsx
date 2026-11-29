@@ -8,7 +8,7 @@ import { api, errorText } from '../lib/api.js'
 import { fullName, timeAgo } from '../lib/format.js'
 import { ease } from '../lib/hooks.js'
 import { useToast } from './Toast.jsx'
-import { Avatar, Confirm } from './ui.jsx'
+import { Avatar, Confirm, UserName } from './ui.jsx'
 import { VIS_ICONS, visibilityLabel } from './Composer.jsx'
 
 export default function PostCard({ post, onChange, onDelete }) {
@@ -91,7 +91,7 @@ export default function PostCard({ post, onChange, onDelete }) {
         <Link to={`/app/u/${post.author.id}`} className="post-author">
           <Avatar user={post.author} size={42} />
           <span className="post-author-text">
-            <strong>{fullName(post.author)}</strong>
+            <UserName user={post.author} />
             <span className="meta">
               {t(`roles.${post.author.role}`)} · {timeAgo(post.createdAt, lang)}
             </span>
@@ -165,7 +165,7 @@ export default function PostCard({ post, onChange, onDelete }) {
                   </Link>
                   <div className="comment-bubble">
                     <div className="comment-head">
-                      <strong>{fullName(c.author)}</strong>
+                      <UserName user={c.author} />
                       <span className="meta">{timeAgo(c.createdAt, lang)}</span>
                     </div>
                     <p>{c.content}</p>
