@@ -1,3 +1,114 @@
 # Outliers
 
-A mentorship workspace for mentees and mentors.
+A mentorship workspace for mentees and mentors: tasks, goals, progress and conversation in one place.
+
+**Stack:** React + Vite · Spring Boot 3.5 (Java 21, Gradle) · PostgreSQL · Gmail SMTP
+
+## Features
+
+- **Roles**: mentee and mentor
+- **Posts**: visible to everyone, to *my mentors / my mentees*, to selected people, or only to me; likes and comments
+- **Tasks**: mentors assign a task to one, several or all mentees. Mentees submit their work with a message, links (Google Drive, GitHub, Figma…) and files. Mentors review it, approve it or ask for changes, and the whole review history stays on the task
+- **Reminders**: mentors email a reminder with a personal message to one mentee or to everyone who has the task, plus a daily digest of due tasks
+- **Track**: goals with progress, achievements awarded by mentors, a weekly chart and an activity timeline
+- **Messages**: one-to-one chat
+- **People**: a directory of everyone, plus connection requests
+- **Profile**: photo, cover image, headline, bio, location, and LinkedIn / GitHub / Instagram / website links
+- **Account**: email verification with a one-time code (verified badge), password change with a strength meter, account deletion
+- **Languages**: English, Russian and Azerbaijani (interface and emails)
+- **Themes**: light, dark and system
+
+## Run locally
+
+You need Docker, Java 21 and Node 18+.
+
+**1. Database**
+
+```bash
+docker compose up -d
+```
+
+**2. Backend** (http://localhost:8080)
+
+```bash
+cd backend
+./gradlew bootRun
+```
+
+On Windows: `.\gradlew.bat bootRun`
+
+**3. Frontend** (http://localhost:3000)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. To try it on a phone, open `http://<your-computer-ip>:3000` on the same Wi-Fi.
+
+## Email
+
+Emails go out through Gmail SMTP. The Gmail address and an App Password are read from two environment variables, so they never end up in the repository:
+
+| Variable | Value |
+|---|---|
+| `MAIL_USERNAME` | your Gmail address |
+| `MAIL_APP_PASSWORD` | a 16-character App Password |
+
+To create the App Password: Google Account → Security → 2-Step Verification → App passwords.
+
+```bash
+MAIL_USERNAME=you@gmail.com MAIL_APP_PASSWORD=abcdabcdabcdabcd ./gradlew bootRun
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:MAIL_USERNAME="you@gmail.com"; $env:MAIL_APP_PASSWORD="abcdabcdabcdabcd"; .\gradlew.bat bootRun
+```
+
+In IntelliJ IDEA, add them under *Run → Edit Configurations → Environment variables*.
+
+Without them everything still works, and emails (including verification codes) are written to the backend log instead.
+
+## Configuration
+
+Everything else lives in [`backend/src/main/resources/application.yml`](backend/src/main/resources/application.yml): database connection, upload folder, the app URL used in emails, and the time of the daily reminder digest. The database settings match [`docker-compose.yml`](docker-compose.yml).
+
+## Project structure
+
+```
+outliers/
+├── docker-compose.yml      PostgreSQL for local development
+├── backend/                Spring Boot API (Gradle)
+│   └── src/main/java/com/outliers/
+│       ├── model/          JPA entities
+│       ├── repo/           Spring Data repositories
+│       ├── security/       JWT authentication
+│       ├── service/        email, notifications, reminders, verification, storage, account deletion
+│       └── web/            REST controllers and DTOs
+└── frontend/               React + Vite
+    └── src/
+        ├── pages/          landing, auth, feed, tasks, track, messages, people, profile, settings
+        ├── components/     app shell, modal / bottom sheet, composer, post card, shared UI
+        ├── locales/        en, ru, az
+        └── styles.css      design tokens and the liquid glass look
+```
+
+## API
+
+All endpoints live under `/api` and take JSON with `Authorization: Bearer <token>`.
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /auth/register`, `POST /auth/login` |
+| Me | `GET` / `PUT /me`, `POST` / `DELETE /me/avatar`, `POST` / `DELETE /me/cover`, `PUT /me/password`, `GET /me/summary`, `POST /me/verification`, `POST /me/verification/confirm`, `POST /me/delete` |
+| People | `GET /users?role=&q=`, `GET /users/{id}`, `GET` / `POST /connections`, `POST /connections/{id}/accept`, `DELETE /connections/{id}` |
+| Posts | `GET` / `POST /posts`, `DELETE /posts/{id}`, `POST /posts/{id}/like`, `GET` / `POST /posts/{id}/comments` |
+| Tasks | `GET` / `POST /tasks`, `PUT` / `DELETE /tasks/{id}`, `PATCH /tasks/{id}/status`, `POST /tasks/{id}/submit`, `POST /tasks/{id}/review`, `POST /tasks/{id}/remind` |
+| Track | `GET` / `POST /goals`, `PUT` / `DELETE /goals/{id}`, `PATCH /goals/{id}/status`, `GET` / `POST /achievements`, `GET /track`, `GET /track/mentees` |
+| Chat | `GET /chat`, `GET` / `POST /chat/{userId}` |
+| Uploads | `POST /uploads/image`, `POST /uploads/file` |
+
+The database schema is created and updated automatically on startup.
