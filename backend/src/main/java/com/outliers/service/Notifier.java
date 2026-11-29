@@ -1,0 +1,266 @@
+package com.outliers.service;
+
+import com.outliers.model.Achievement;
+import com.outliers.model.Task;
+import com.outliers.model.User;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Builds localized (en / ru / az) notification emails and hands them to {@link EmailService}. */
+@Service
+public class Notifier {
+    public static final Set<String> LANGS = Set.of("en", "ru", "az");
+    private static final Pattern VAR = Pattern.compile("\\{(\\w+)}");
+
+    private static final Map<String, Map<String, String>> T = Map.of(
+            "en", m(
+                    "welcome.subject", "Welcome to Outliers",
+                    "welcome.title", "Welcome, {name}",
+                    "welcome.body", "Your account is ready. Complete your profile and connect with people who push you further.",
+                    "conn.request.subject", "{name} wants to connect",
+                    "conn.request.body", "{name} sent you a mentorship request on Outliers.",
+                    "conn.accepted.subject", "{name} accepted your request",
+                    "conn.accepted.body", "You and {name} are now connected. Say hello in Messages.",
+                    "task.assigned.subject", "New task: {title}",
+                    "task.assigned.body", "{mentor} assigned you a new task: <b>{title}</b>{due}.",
+                    "task.submitted.subject", "Submitted for review: {title}",
+                    "task.submitted.body", "{mentee} submitted <b>{title}</b> for your review.",
+                    "task.approved.subject", "Approved: {title}",
+                    "task.approved.body", "{mentor} approved <b>{title}</b>. Nice work.",
+                    "task.changes.subject", "Changes requested: {title}",
+                    "task.changes.body", "{mentor} asked for changes on <b>{title}</b>.",
+                    "task.reminder.subject", "Reminder: {title}",
+                    "task.reminder.body", "{mentor} reminds you about <b>{title}</b>{due}.",
+                    "achievement.subject", "New achievement: {title}",
+                    "achievement.body", "{mentor} awarded you <b>{title}</b>.",
+                    "digest.subject", "Your tasks for today",
+                    "digest.title", "Here is what needs your attention",
+                    "digest.overdue", "overdue",
+                    "digest.due", "due {date}",
+                    "review.subject", "Tasks waiting for your review: {count}",
+                    "review.body", "Your mentees submitted work that is waiting for your review.",
+                    "due", " (due {date})",
+                    "cta.open", "Open Outliers",
+                    "cta.task", "View task",
+                    "footer", "You receive this email because you have an Outliers account. Reminders can be turned off in Settings."),
+            "ru", m(
+                    "welcome.subject", "Добро пожаловать в Outliers",
+                    "welcome.title", "Добро пожаловать, {name}",
+                    "welcome.body", "Аккаунт готов. Заполните профиль и найдите людей, которые помогут вам расти.",
+                    "conn.request.subject", "{name} хочет связаться с вами",
+                    "conn.request.body", "{name} отправил(а) вам запрос на менторство в Outliers.",
+                    "conn.accepted.subject", "{name} принял(а) ваш запрос",
+                    "conn.accepted.body", "Запрос принят: {name} теперь в ваших контактах. Напишите в сообщениях.",
+                    "task.assigned.subject", "Новая задача: {title}",
+                    "task.assigned.body", "{mentor} назначил(а) вам задачу: <b>{title}</b>{due}.",
+                    "task.submitted.subject", "На проверке: {title}",
+                    "task.submitted.body", "{mentee} отправил(а) задачу <b>{title}</b> на проверку.",
+                    "task.approved.subject", "Принято: {title}",
+                    "task.approved.body", "{mentor} принял(а) задачу <b>{title}</b>. Отличная работа.",
+                    "task.changes.subject", "Нужны правки: {title}",
+                    "task.changes.body", "{mentor} просит доработать задачу <b>{title}</b>.",
+                    "task.reminder.subject", "Напоминание: {title}",
+                    "task.reminder.body", "{mentor} напоминает о задаче <b>{title}</b>{due}.",
+                    "achievement.subject", "Новое достижение: {title}",
+                    "achievement.body", "{mentor} наградил(а) вас достижением <b>{title}</b>.",
+                    "digest.subject", "Ваши задачи на сегодня",
+                    "digest.title", "Что требует вашего внимания",
+                    "digest.overdue", "просрочено",
+                    "digest.due", "срок {date}",
+                    "review.subject", "Задач ждут проверки: {count}",
+                    "review.body", "Ваши менти отправили работы, которые ждут вашей проверки.",
+                    "due", " (срок {date})",
+                    "cta.open", "Открыть Outliers",
+                    "cta.task", "Открыть задачу",
+                    "footer", "Вы получили это письмо, потому что у вас есть аккаунт Outliers. Напоминания можно отключить в настройках."),
+            "az", m(
+                    "welcome.subject", "Outliers-ə xoş gəlmisiniz",
+                    "welcome.title", "Xoş gəlmisiniz, {name}",
+                    "welcome.body", "Hesabınız hazırdır. Profilinizi tamamlayın və sizi irəli aparan insanlarla əlaqə qurun.",
+                    "conn.request.subject", "{name} sizinlə əlaqə qurmaq istəyir",
+                    "conn.request.body", "{name} sizə Outliers-də mentorluq sorğusu göndərdi.",
+                    "conn.accepted.subject", "{name} sorğunuzu qəbul etdi",
+                    "conn.accepted.body", "Artıq {name} ilə əlaqədəsiniz. Mesajlarda salam yazın.",
+                    "task.assigned.subject", "Yeni tapşırıq: {title}",
+                    "task.assigned.body", "{mentor} sizə yeni tapşırıq verdi: <b>{title}</b>{due}.",
+                    "task.submitted.subject", "Yoxlamaya göndərildi: {title}",
+                    "task.submitted.body", "{mentee} <b>{title}</b> tapşırığını yoxlamağa göndərdi.",
+                    "task.approved.subject", "Təsdiqləndi: {title}",
+                    "task.approved.body", "{mentor} <b>{title}</b> tapşırığını təsdiqlədi. Əla iş.",
+                    "task.changes.subject", "Düzəliş lazımdır: {title}",
+                    "task.changes.body", "{mentor} <b>{title}</b> tapşırığında düzəliş istəyir.",
+                    "task.reminder.subject", "Xatırlatma: {title}",
+                    "task.reminder.body", "{mentor} <b>{title}</b> tapşırığını xatırladır{due}.",
+                    "achievement.subject", "Yeni nailiyyət: {title}",
+                    "achievement.body", "{mentor} sizi <b>{title}</b> nailiyyəti ilə təltif etdi.",
+                    "digest.subject", "Bugünkü tapşırıqlarınız",
+                    "digest.title", "Diqqətinizi tələb edənlər",
+                    "digest.overdue", "gecikib",
+                    "digest.due", "son tarix {date}",
+                    "review.subject", "Yoxlama gözləyən tapşırıqlar: {count}",
+                    "review.body", "Mentiləriniz yoxlamanızı gözləyən işlər göndərib.",
+                    "due", " (son tarix {date})",
+                    "cta.open", "Outliers-i aç",
+                    "cta.task", "Tapşırığa bax",
+                    "footer", "Bu məktubu Outliers hesabınız olduğu üçün alırsınız. Xatırlatmaları Ayarlarda söndürə bilərsiniz."));
+
+    private final EmailService mail;
+    private final String appUrl;
+
+    public Notifier(EmailService mail, @Value("${app.url}") String appUrl) {
+        this.mail = mail;
+        this.appUrl = appUrl.endsWith("/") ? appUrl.substring(0, appUrl.length() - 1) : appUrl;
+    }
+
+    public void welcome(User u) {
+        send(u, t(u, "welcome.subject"), fill(t(u, "welcome.title"), "name", esc(u.getFirstName())),
+                t(u, "welcome.body"), t(u, "cta.open"), "/app");
+    }
+
+    public void connectionRequest(User to, User from) {
+        send(to, fill(t(to, "conn.request.subject"), "name", from.fullName()), null,
+                fill(t(to, "conn.request.body"), "name", esc(from.fullName())), t(to, "cta.open"), "/app/people");
+    }
+
+    public void connectionAccepted(User to, User by) {
+        send(to, fill(t(to, "conn.accepted.subject"), "name", by.fullName()), null,
+                fill(t(to, "conn.accepted.body"), "name", esc(by.fullName())), t(to, "cta.open"), "/app/chat/" + by.getId());
+    }
+
+    public void taskAssigned(Task task) {
+        User u = task.getMentee();
+        String body = fill(t(u, "task.assigned.body"), "mentor", esc(task.getMentor().fullName()),
+                "title", esc(task.getTitle()), "due", due(u, task.getDueDate())) + quote(task.getDescription());
+        send(u, fill(t(u, "task.assigned.subject"), "title", task.getTitle()), null, body, t(u, "cta.task"), "/app/tasks");
+    }
+
+    public void taskSubmitted(Task task) {
+        User u = task.getMentor();
+        String body = fill(t(u, "task.submitted.body"), "mentee", esc(task.getMentee().fullName()), "title", esc(task.getTitle()))
+                + quote(task.getSubmissionNote());
+        send(u, fill(t(u, "task.submitted.subject"), "title", task.getTitle()), null, body, t(u, "cta.task"), "/app/tasks");
+    }
+
+    public void taskReviewed(Task task, boolean approved) {
+        User u = task.getMentee();
+        String key = approved ? "task.approved" : "task.changes";
+        String body = fill(t(u, key + ".body"), "mentor", esc(task.getMentor().fullName()), "title", esc(task.getTitle()))
+                + quote(task.getFeedback());
+        send(u, fill(t(u, key + ".subject"), "title", task.getTitle()), null, body, t(u, "cta.task"), "/app/tasks");
+    }
+
+    public void taskReminder(Task task) {
+        User u = task.getMentee();
+        String body = fill(t(u, "task.reminder.body"), "mentor", esc(task.getMentor().fullName()),
+                "title", esc(task.getTitle()), "due", due(u, task.getDueDate()));
+        send(u, fill(t(u, "task.reminder.subject"), "title", task.getTitle()), null, body, t(u, "cta.task"), "/app/tasks");
+    }
+
+    public void achievement(Achievement a) {
+        User u = a.getMentee();
+        String body = fill(t(u, "achievement.body"), "mentor", esc(a.getMentor().fullName()), "title", esc(a.getTitle()))
+                + quote(a.getDescription());
+        send(u, fill(t(u, "achievement.subject"), "title", a.getTitle()), null, body, t(u, "cta.open"), "/app/track");
+    }
+
+    public void digest(User u, List<Task> tasks, LocalDate today) {
+        StringBuilder rows = new StringBuilder("<table role=\"presentation\" style=\"width:100%;border-collapse:collapse;margin-top:4px\">");
+        for (Task task : tasks) {
+            boolean overdue = task.getDueDate() != null && task.getDueDate().isBefore(today);
+            String when = overdue ? t(u, "digest.overdue")
+                    : task.getDueDate() == null ? "" : fill(t(u, "digest.due"), "date", date(u, task.getDueDate()));
+            rows.append("<tr><td style=\"padding:11px 0;border-bottom:1px solid #eceef1;font-size:15px;color:#0b0c0f\">")
+                    .append(esc(task.getTitle()))
+                    .append("</td><td style=\"padding:11px 0 11px 12px;border-bottom:1px solid #eceef1;text-align:right;font-size:13px;white-space:nowrap;color:")
+                    .append(overdue ? "#b23b3b" : "#6b717c").append("\">").append(esc(when)).append("</td></tr>");
+        }
+        rows.append("</table>");
+        send(u, t(u, "digest.subject"), esc(t(u, "digest.title")), rows.toString(), t(u, "cta.open"), "/app/tasks");
+    }
+
+    public void reviewDigest(User mentor, long count) {
+        send(mentor, fill(t(mentor, "review.subject"), "count", String.valueOf(count)), null,
+                t(mentor, "review.body"), t(mentor, "cta.open"), "/app/tasks");
+    }
+
+    // ---------------------------------------------------------------------------------------------
+
+    private void send(User to, String subject, String titleHtml, String bodyHtml, String cta, String path) {
+        String title = titleHtml != null ? titleHtml : esc(subject);
+        mail.send(to.getEmail(), subject, layout(title, bodyHtml, cta, appUrl + path, esc(t(to, "footer"))));
+    }
+
+    private String due(User u, LocalDate d) {
+        return d == null ? "" : fill(t(u, "due"), "date", date(u, d));
+    }
+
+    private static String date(User u, LocalDate d) {
+        return d.format(DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag(lang(u))));
+    }
+
+    private static String quote(String text) {
+        if (text == null || text.isBlank()) return "";
+        String t = text.length() > 600 ? text.substring(0, 600) + "…" : text;
+        return "<div style=\"margin-top:16px;padding:12px 14px;background:#f4f5f7;border-radius:12px;color:#3d424b;"
+                + "font-size:14px;line-height:1.55;white-space:pre-wrap\">" + esc(t) + "</div>";
+    }
+
+    private static String layout(String title, String body, String cta, String url, String footer) {
+        return """
+                <div style="background:#eceef1;padding:32px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;color:#0b0c0f">
+                  <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e3e5e9;border-radius:20px;padding:32px 28px">
+                    <div style="font-size:15px;font-weight:700;letter-spacing:-0.02em;margin-bottom:28px">
+                      <span style="display:inline-block;width:10px;height:10px;border-radius:50%%;background:#0b0c0f;margin-right:8px;vertical-align:middle"></span>Outliers
+                    </div>
+                    <h1 style="font-size:21px;line-height:1.3;margin:0 0 12px;letter-spacing:-0.02em;font-weight:650">%s</h1>
+                    <div style="font-size:15px;line-height:1.6;color:#3d424b">%s</div>
+                    <a href="%s" style="display:inline-block;margin-top:26px;background:#0b0c0f;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;font-size:14px">%s</a>
+                  </div>
+                  <p style="max-width:520px;margin:16px auto 0;text-align:center;color:#8a909a;font-size:12px;line-height:1.5">%s</p>
+                </div>
+                """.formatted(title, body, url, cta, footer);
+    }
+
+    private static String lang(User u) {
+        return u.getLanguage() != null && LANGS.contains(u.getLanguage()) ? u.getLanguage() : "en";
+    }
+
+    private static String t(User u, String key) {
+        String v = T.get(lang(u)).get(key);
+        return v != null ? v : T.get("en").getOrDefault(key, key);
+    }
+
+    private static String esc(String s) {
+        return s == null ? "" : HtmlUtils.htmlEscape(s);
+    }
+
+    /** Single-pass {var} substitution, so inserted values are never re-expanded. */
+    static String fill(String template, String... kv) {
+        Map<String, String> vars = new HashMap<>();
+        for (int i = 0; i + 1 < kv.length; i += 2) vars.put(kv[i], kv[i + 1] == null ? "" : kv[i + 1]);
+        Matcher matcher = VAR.matcher(template);
+        StringBuilder sb = new StringBuilder();
+        while (matcher.find()) {
+            matcher.appendReplacement(sb, Matcher.quoteReplacement(vars.getOrDefault(matcher.group(1), matcher.group(0))));
+        }
+        matcher.appendTail(sb);
+        return sb.toString();
+    }
+
+    private static Map<String, String> m(String... kv) {
+        Map<String, String> map = new HashMap<>();
+        for (int i = 0; i + 1 < kv.length; i += 2) map.put(kv[i], kv[i + 1]);
+        return Map.copyOf(map);
+    }
+}
