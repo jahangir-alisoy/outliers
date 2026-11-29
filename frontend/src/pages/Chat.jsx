@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useOutletContext, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ChevronLeft, MessagesSquare, Send } from 'lucide-react'
+import { Check, ChevronLeft, Clock, MessagesSquare, Send, UserPlus } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
 import { api, errorText } from '../lib/api.js'
@@ -239,6 +239,9 @@ function Thread({ otherId, onActivity }) {
         })}
       </div>
 
+      {other && other.connection !== 'ACTIVE' ? (
+        <ConnectFirst other={other} onChange={setOther} />
+      ) : (
       <form
         className="thread-input"
         onSubmit={(e) => {
@@ -259,6 +262,43 @@ function Thread({ otherId, onActivity }) {
           <Send size={18} />
         </button>
       </form>
+      )}
     </>
+  )
+}
+
+function ConnectFirst({ other, onChange }) {
+  const { t } = useI18n()
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+
+  const act = async () => {
+    setBusy(true)
+    try {
+      if (other.connection === 'PENDING_IN') await api(`/connections/${other.connectionId}/accept`, { method: 'POST' })
+      else await api('/connections', { method: 'POST', body: { userId: other.id } })
+      onChange(await api(`/users/${other.id}`))
+    } catch (e) {
+      toast(errorText(t, e), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="thread-locked">
+      <span>{other.connection === 'PENDING_OUT' ? t('chat.waitingAccept', { name: other.firstName }) : t('chat.connectFirst', { name: other.firstName })}</span>
+      {other.connection === 'PENDING_OUT' ? (
+        <span className="chip">
+          <Clock size={12} />
+          {t('people.pending')}
+        </span>
+      ) : (
+        <button type="button" className="btn btn-primary btn-sm" onClick={act} disabled={busy}>
+          {busy ? <Spinner /> : other.connection === 'PENDING_IN' ? <Check size={15} /> : <UserPlus size={15} />}
+          {other.connection === 'PENDING_IN' ? t('people.accept') : t('people.connect')}
+        </button>
+      )}
+    </div>
   )
 }

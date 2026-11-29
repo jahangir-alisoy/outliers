@@ -2879,6 +2879,17 @@ a.sub-file:hover {
   padding: 10px 12px;
   border-top: 1px solid var(--line);
 }
+.thread-locked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 14px;
+}
 .chat-input {
   flex: 1;
   max-height: 140px;
