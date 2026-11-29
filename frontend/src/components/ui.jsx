@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BadgeCheck, File, FileArchive, FileImage, FileText, FileVideo, Moon, Sun } from 'lucide-react'
+import { BadgeCheck, File, FileArchive, FileImage, FileText, FileVideo, Moon, MoreHorizontal, Sun } from 'lucide-react'
 import { LANGS, useI18n } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
 import { useAuth } from '../auth.jsx'
@@ -373,4 +373,64 @@ export function FileIcon({ name, size = 16 }) {
   if (ext === 'zip') return <FileArchive size={size} />
   if (['pdf', 'doc', 'docx', 'odt', 'rtf', 'txt', 'md'].includes(ext)) return <FileText size={size} />
   return <File size={size} />
+}
+
+export function MoreMenu({ items, label, onOpenChange }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+
+  const toggle = (value) => {
+    setOpen(value)
+    onOpenChange?.(value)
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const outside = (e) => {
+      if (!ref.current?.contains(e.target)) toggle(false)
+    }
+    const key = (e) => e.key === 'Escape' && toggle(false)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', key)
+    }
+  }, [open])
+
+  return (
+    <div className="more" ref={ref}>
+      <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => toggle(!open)} aria-label={label} title={label} aria-expanded={open}>
+        <MoreHorizontal size={18} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="more-menu glass"
+            role="menu"
+            initial={{ opacity: 0, scale: 0.95, y: -4 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: -4 }}
+            transition={{ duration: 0.14 }}
+          >
+            {items.map(({ icon: Icon, label: text, danger, onClick }) => (
+              <button
+                key={text}
+                type="button"
+                role="menuitem"
+                className={`menu-item ${danger ? 'danger' : ''}`}
+                onClick={() => {
+                  toggle(false)
+                  onClick()
+                }}
+              >
+                <Icon size={16} />
+                {text}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
 }

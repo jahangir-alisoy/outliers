@@ -23,16 +23,17 @@ const MAX_LINKS = 5
 const MB = 1024 * 1024
 const normalize = (v) => (/^https?:\/\//i.test(v) ? v : `https://${v}`)
 
-export default function Composer({ onPosted }) {
+export default function Composer({ onPosted, post, onSaved }) {
   const { t } = useI18n()
   const { user } = useAuth()
   const toast = useToast()
-  const [text, setText] = useState('')
-  const [vis, setVis] = useState('PUBLIC')
-  const [viewers, setViewers] = useState([])
-  const [group, setGroup] = useState(null)
-  const [files, setFiles] = useState([])
-  const [links, setLinks] = useState([])
+  const editing = !!post
+  const [text, setText] = useState(post?.content || '')
+  const [vis, setVis] = useState(post?.visibility || 'PUBLIC')
+  const [viewers, setViewers] = useState(post?.viewers?.map((v) => v.id) || [])
+  const [group, setGroup] = useState(post?.group || null)
+  const [files, setFiles] = useState(post?.files || [])
+  const [links, setLinks] = useState(post?.links || [])
   const [linkDraft, setLinkDraft] = useState(null)
   const [uploading, setUploading] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -111,19 +112,21 @@ export default function Composer({ onPosted }) {
       return
     }
     setBusy(true)
+    const body = {
+      content: text,
+      visibility: vis,
+      viewerIds: vis === 'CUSTOM' ? viewers : [],
+      groupId: vis === 'GROUP' ? group?.id : null,
+      files: files.map(({ url, name, size }) => ({ url, name, size })),
+      links: pendingLink && !links.includes(normalize(pendingLink)) ? [...links, normalize(pendingLink)] : links,
+    }
     try {
-      const post = await api('/posts', {
-        method: 'POST',
-        body: {
-          content: text,
-          visibility: vis,
-          viewerIds: vis === 'CUSTOM' ? viewers : [],
-          groupId: vis === 'GROUP' ? group?.id : null,
-          files: files.map(({ url, name, size }) => ({ url, name, size })),
-          links: pendingLink && !links.includes(normalize(pendingLink)) ? [...links, normalize(pendingLink)] : links,
-        },
-      })
-      onPosted(post)
+      if (editing) {
+        onSaved(await api(`/posts/${post.id}`, { method: 'PUT', body }))
+        toast(t('feed.updated'))
+        return
+      }
+      onPosted(await api('/posts', { method: 'POST', body }))
       setText('')
       setFiles([])
       setLinks([])
@@ -142,7 +145,7 @@ export default function Composer({ onPosted }) {
   }
 
   return (
-    <div className="composer glass">
+    <div className={editing ? 'composer composer-edit' : 'composer glass'}>
       <div className="composer-main">
         <Avatar user={user} size={40} />
         <AutoTextarea
@@ -283,10 +286,16 @@ export default function Composer({ onPosted }) {
             <ChevronDown size={14} />
           </button>
         </div>
-        <button type="button" className="btn btn-primary btn-sm" onClick={submit} disabled={busy || uploading > 0 || empty}>
-          {busy ? <Spinner /> : <Send size={15} />}
-          <span>{t('feed.post')}</span>
-        </button>
+        {editing ? (
+          <button type="button" className="btn btn-primary btn-sm" onClick={submit} disabled={busy || uploading > 0 || empty}>
+            {busy ? <Spinner /> : t('common.save')}
+          </button>
+        ) : (
+          <button type="button" className="btn btn-primary btn-sm" onClick={submit} disabled={busy || uploading > 0 || empty}>
+            {busy ? <Spinner /> : <Send size={15} />}
+            <span>{t('feed.post')}</span>
+          </button>
+        )}
       </div>
 
       <Modal
