@@ -70,6 +70,16 @@ public class User {
     @Column(nullable = false)
     private int verifyAttempts = 0;
 
+    @Column(length = 100)
+    private String resetCodeHash;
+
+    private Instant resetCodeSentAt;
+    private Instant resetCodeExpiresAt;
+
+    @ColumnDefault("0")
+    @Column(nullable = false)
+    private int resetAttempts = 0;
+
     private Instant createdAt = Instant.now();
 
     public String fullName() {

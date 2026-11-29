@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.HtmlUtils;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -29,6 +31,10 @@ public class Notifier {
                     "verify.subject", "Your Outliers verification code",
                     "verify.body", "Use this code to verify your email address:",
                     "verify.expires", "The code expires in 10 minutes. If you didn't ask for it, you can ignore this email.",
+                    "reset.subject", "Reset your Outliers password",
+                    "reset.body", "Use this code to set a new password:",
+                    "reset.expires", "The code expires in 15 minutes. If you didn't ask to reset your password, you can ignore this email.",
+                    "reset.cta", "Set a new password",
                     "welcome.subject", "Welcome to Outliers",
                     "welcome.title", "Welcome, {name}",
                     "welcome.body", "Your account is ready. Complete your profile and connect with people who push you further.",
@@ -63,6 +69,10 @@ public class Notifier {
                     "verify.subject", "Код подтверждения Outliers",
                     "verify.body", "Введите этот код, чтобы подтвердить email:",
                     "verify.expires", "Код действует 10 минут. Если вы его не запрашивали, просто проигнорируйте письмо.",
+                    "reset.subject", "Сброс пароля Outliers",
+                    "reset.body", "Введите этот код, чтобы задать новый пароль:",
+                    "reset.expires", "Код действует 15 минут. Если вы не запрашивали сброс пароля, просто проигнорируйте письмо.",
+                    "reset.cta", "Задать новый пароль",
                     "welcome.subject", "Добро пожаловать в Outliers",
                     "welcome.title", "Добро пожаловать, {name}",
                     "welcome.body", "Аккаунт готов. Заполните профиль и найдите людей, которые помогут вам расти.",
@@ -97,6 +107,10 @@ public class Notifier {
                     "verify.subject", "Outliers təsdiq kodu",
                     "verify.body", "E-poçt ünvanınızı təsdiqləmək üçün bu koddan istifadə edin:",
                     "verify.expires", "Kod 10 dəqiqə etibarlıdır. Əgər siz istəməmisinizsə, bu məktubu nəzərə almayın.",
+                    "reset.subject", "Outliers şifrəsinin bərpası",
+                    "reset.body", "Yeni şifrə təyin etmək üçün bu koddan istifadə edin:",
+                    "reset.expires", "Kod 15 dəqiqə etibarlıdır. Əgər şifrənin bərpasını istəməmisinizsə, bu məktubu nəzərə almayın.",
+                    "reset.cta", "Yeni şifrə təyin et",
                     "welcome.subject", "Outliers-ə xoş gəlmisiniz",
                     "welcome.title", "Xoş gəlmisiniz, {name}",
                     "welcome.body", "Hesabınız hazırdır. Profilinizi tamamlayın və sizi irəli aparan insanlarla əlaqə qurun.",
@@ -137,10 +151,18 @@ public class Notifier {
     }
 
     public void verificationCode(User u, String code) {
-        String body = esc(t(u, "verify.body"))
+        send(u, t(u, "verify.subject"), null, codeBody(u, "verify", code), t(u, "cta.open"), "/app/settings");
+    }
+
+    public void passwordReset(User u, String code) {
+        send(u, t(u, "reset.subject"), null, codeBody(u, "reset", code), t(u, "reset.cta"),
+                "/forgot?email=" + URLEncoder.encode(u.getEmail(), StandardCharsets.UTF_8));
+    }
+
+    private String codeBody(User u, String key, String code) {
+        return esc(t(u, key + ".body"))
                 + "<div style=\"margin:20px 0 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:32px;font-weight:700;letter-spacing:10px;color:#0b0c0f\">"
-                + code + "</div><div style=\"font-size:13px;color:#6b717c\">" + esc(t(u, "verify.expires")) + "</div>";
-        send(u, t(u, "verify.subject"), null, body, t(u, "cta.open"), "/app/settings");
+                + code + "</div><div style=\"font-size:13px;color:#6b717c\">" + esc(t(u, key + ".expires")) + "</div>";
     }
 
     public void welcome(User u) {
