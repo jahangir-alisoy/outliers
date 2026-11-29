@@ -3,6 +3,7 @@ package com.outliers.web;
 import com.outliers.model.Connection;
 import com.outliers.model.User;
 import com.outliers.repo.ConnectionRepository;
+import com.outliers.repo.MenteeGroupRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
@@ -24,14 +25,16 @@ public class ConnectionController {
     private final CurrentUser current;
     private final UserRepository users;
     private final ConnectionRepository connections;
+    private final MenteeGroupRepository groups;
     private final Access access;
     private final Notifier notifier;
 
     public ConnectionController(CurrentUser current, UserRepository users, ConnectionRepository connections,
-                                Access access, Notifier notifier) {
+                                MenteeGroupRepository groups, Access access, Notifier notifier) {
         this.current = current;
         this.users = users;
         this.connections = connections;
+        this.groups = groups;
         this.access = access;
         this.notifier = notifier;
     }
@@ -97,6 +100,8 @@ public class ConnectionController {
         Long me = current.id();
         Connection c = connections.findById(id).orElseThrow(Access::notFound);
         if (!c.involves(me)) throw Access.forbidden();
+        groups.removeMember(c.getUserA().getId(), c.getUserB().getId());
+        groups.removeMember(c.getUserB().getId(), c.getUserA().getId());
         connections.delete(c);
     }
 
