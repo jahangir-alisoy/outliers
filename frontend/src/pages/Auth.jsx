@@ -8,7 +8,7 @@ import { errorText } from '../lib/api.js'
 import { ease, spring } from '../lib/hooks.js'
 import Background from '../components/Background.jsx'
 import { Logo, LogoMark } from '../components/Logo.jsx'
-import { Field, LangSwitch, Spinner, ThemeToggle } from '../components/ui.jsx'
+import { Field, LangSwitch, PasswordStrength, Spinner, ThemeToggle } from '../components/ui.jsx'
 
 export default function Auth({ mode }) {
   const register = mode === 'register'
@@ -105,7 +105,7 @@ export default function Auth({ mode }) {
         <Field label={t('auth.email')}>
           <input className="input" type="email" required value={f.email} onChange={set('email')} autoComplete="email" inputMode="email" />
         </Field>
-        <Field label={t('auth.password')} hint={register ? t('auth.passwordHint') : undefined}>
+        <Field label={t('auth.password')}>
           <span className="input-wrap">
             <input
               className="input"
@@ -120,6 +120,7 @@ export default function Auth({ mode }) {
               {show ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </span>
+          {register && <PasswordStrength value={f.password} />}
         </Field>
 
         <AnimatePresence>

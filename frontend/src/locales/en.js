@@ -44,7 +44,7 @@ export default {
     createAccount: 'Create your account', registerLead: 'Pick a role. You can fill in your profile later.',
     email: 'Email', password: 'Password', firstName: 'First name', lastName: 'Last name',
     menteeHint: 'I want to grow', mentorHint: 'I guide others', loginCta: 'Log in', registerCta: 'Create account',
-    noAccount: 'No account yet?', haveAccount: 'Already have an account?', passwordHint: 'At least 6 characters',
+    noAccount: 'No account yet?', haveAccount: 'Already have an account?',
   },
   errors: {
     generic: 'Something went wrong. Please try again.', network: 'No connection to the server.',
@@ -124,6 +124,7 @@ export default {
     devHint: 'Email sending isn’t set up on the server, so the code was written to the backend log.',
     confirm: 'Verify', resend: 'Send a new code', resendIn: 'New code in {s}s', done: 'Your email is verified', badge: 'Verified',
   },
+  password: { short: 'Too short', weak: 'Weak', fair: 'Fair', good: 'Good', strong: 'Strong' },
   settings: {
     title: 'Settings', subtitle: 'Your profile, preferences and account.', photos: 'Photos', avatar: 'Profile photo',
     avatarHint: 'Square images work best.', cover: 'Cover image', coverHint: 'Shown at the top of your profile.',
