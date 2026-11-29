@@ -37,6 +37,7 @@ function initial(event) {
       steps: event.steps.map(draft),
       dailyReminder: event.dailyReminder,
       awardAchievement: event.awardAchievement,
+      openToJoin: event.openToJoin,
     }
   }
   const start = isoToday()
@@ -50,6 +51,7 @@ function initial(event) {
     steps: [draft({}, 'first')],
     dailyReminder: true,
     awardAchievement: true,
+    openToJoin: true,
   }
 }
 
@@ -119,6 +121,7 @@ export default function EventForm({ open, event, onClose, onSaved }) {
         .map(({ id, title, description, kind, xp }) => ({ id, title, description, kind, xp })),
       dailyReminder: f.dailyReminder,
       awardAchievement: f.awardAchievement,
+      openToJoin: f.openToJoin,
     }
     try {
       const saved = await api(event ? `/events/${event.id}` : '/events', { method: event ? 'PUT' : 'POST', body })
@@ -245,6 +248,12 @@ export default function EventForm({ open, event, onClose, onSaved }) {
           </div>
         </Field>
         <div>
+          <Toggle
+            label={t('events.open')}
+            hint={ownerIsMentor ? t('events.openHintMentor') : t('events.openHintMentee')}
+            on={f.openToJoin}
+            onChange={(v) => setValue('openToJoin', v)}
+          />
           <Toggle label={t('events.reminder')} hint={t('events.reminderHint')} on={f.dailyReminder} onChange={(v) => setValue('dailyReminder', v)} />
           {ownerIsMentor && (
             <Toggle label={t('events.award')} hint={t('events.awardHint')} on={f.awardAchievement} onChange={(v) => setValue('awardAchievement', v)} />

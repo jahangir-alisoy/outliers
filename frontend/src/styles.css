@@ -4009,6 +4009,56 @@ a.sub-file:hover {
 .event-card .progress {
   margin: 0 0 10px;
 }
+.event-card {
+  position: relative;
+}
+.event-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.event-link:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.event-join-btn {
+  position: relative;
+  z-index: 2;
+}
+.join-section {
+  margin-bottom: 22px;
+}
+.join-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+.event-join {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--field);
+}
+.event-join p {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.event-join .btn {
+  flex-shrink: 0;
+}
+.board-remove {
+  margin: -6px 0 12px -10px;
+}
 .event-top {
   display: flex;
   align-items: flex-start;
@@ -4635,6 +4685,10 @@ a.sub-file:hover {
   }
   .event-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .event-join {
+    flex-direction: column;
+    align-items: stretch;
   }
   .event-hero {
     padding: 18px;

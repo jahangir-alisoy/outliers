@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Activity, ArrowLeft, BellRing, CalendarClock, CalendarX2, Check, ChevronDown, ChevronRight, Crown, Flame, ImagePlus, ListChecks, Medal,
-  MessageSquare, MessageSquarePlus, Pencil, Repeat, Send, Target, Trash2, Trophy, Users, X, Zap,
+  Activity, ArrowLeft, BellRing, CalendarClock, CalendarX2, Check, ChevronDown, ChevronRight, Crown, Flame, ImagePlus, ListChecks, LogOut, Medal,
+  MessageSquare, MessageSquarePlus, Pencil, Plus, Repeat, Send, Target, Trash2, Trophy, UserMinus, UserPlus, Users, X, Zap,
 } from 'lucide-react'
 import { useAuth } from '../auth.jsx'
 import { useI18n } from '../i18n.jsx'
@@ -14,6 +14,7 @@ import { ease } from '../lib/hooks.js'
 import { ACHIEVEMENT_ICONS } from '../lib/icons.js'
 import EventForm from '../components/EventForm.jsx'
 import { AiCoach, AvatarStack, StatusChip } from '../components/EventParts.jsx'
+import MenteePicker from '../components/MenteePicker.jsx'
 import { Attachments, Linkify } from '../components/Media.jsx'
 import Modal from '../components/Modal.jsx'
 import { useToast } from '../components/Toast.jsx'
@@ -37,6 +38,9 @@ export default function EventDetail() {
   const [editing, setEditing] = useState(false)
   const [reminding, setReminding] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const [joining, setJoining] = useState(false)
   const [pending, setPending] = useState(null)
   const [pop, setPop] = useState(null)
 
@@ -74,6 +78,29 @@ export default function EventDetail() {
       toast(errorText(t, e), 'error')
     } finally {
       setPending(null)
+    }
+  }
+
+  const join = async () => {
+    setJoining(true)
+    try {
+      setEvent(await api(`/events/${id}/join`, { method: 'POST' }))
+      toast(t('events.joined'))
+    } catch (e) {
+      toast(errorText(t, e), 'error')
+    } finally {
+      setJoining(false)
+    }
+  }
+
+  const leave = async () => {
+    try {
+      await api(`/events/${id}/participants/${user.id}`, { method: 'DELETE' })
+      toast(t('events.left'))
+      navigate('/app/events')
+    } catch (e) {
+      toast(errorText(t, e), 'error')
+      throw e
     }
   }
 
@@ -117,16 +144,19 @@ export default function EventDetail() {
   const range = event.endDate
     ? `${fmtDate(event.startDate, lang)} – ${fmtDate(event.endDate, lang)}`
     : `${fmtDate(event.startDate, lang)} · ${t('events.ongoing')}`
+  const owner = event.owner.id === user.id
   const menu = [
-    { icon: Pencil, label: t('common.edit'), onClick: () => setEditing(true) },
-    ...(event.owner.id === user.id ? [{ icon: Trash2, label: t('common.delete'), danger: true, onClick: () => setDeleting(true) }] : []),
+    ...(event.canManage ? [{ icon: Pencil, label: t('common.edit'), onClick: () => setEditing(true) }] : []),
+    ...(event.participant && !owner ? [{ icon: LogOut, label: t('events.leave'), danger: true, onClick: () => setLeaving(true) }] : []),
+    ...(owner ? [{ icon: Trash2, label: t('common.delete'), danger: true, onClick: () => setDeleting(true) }] : []),
   ]
+  const hasActions = event.canManage || menu.length > 0
 
   return (
     <>
       {back}
       <section className="event-hero glass">
-        <div className={`event-head ${event.canManage ? 'has-actions' : ''}`}>
+        <div className={`event-head ${hasActions ? 'has-actions' : ''}`}>
           <span className="event-icon lg">
             <Icon size={26} strokeWidth={1.8} />
           </span>
@@ -140,23 +170,38 @@ export default function EventDetail() {
               </span>
               <Link to={`/app/u/${event.owner.id}`} className="chip chip-person chip-link-soft">
                 <Avatar user={event.owner} size={18} />
-                <span className="truncate">{event.owner.id === user.id ? t('events.you') : fullName(event.owner)}</span>
+                <span className="truncate">{owner ? t('events.you') : fullName(event.owner)}</span>
               </Link>
             </div>
           </div>
-          {event.canManage && (
+          {hasActions && (
             <div className="event-actions">
-              {active && (
+              {event.canManage && (
+                <button type="button" className="btn btn-glass btn-sm" onClick={() => setAdding(true)} title={t('events.addPeople')}>
+                  <UserPlus size={15} />
+                  <span className="hide-xs">{t('events.addPeople')}</span>
+                </button>
+              )}
+              {event.canManage && active && (
                 <button type="button" className="btn btn-glass btn-sm" onClick={() => setReminding(true)} title={t('events.remind')}>
                   <BellRing size={15} />
                   <span className="hide-xs">{t('events.remind')}</span>
                 </button>
               )}
-              <MoreMenu items={menu} label={t('common.more')} />
+              {menu.length > 0 && <MoreMenu items={menu} label={t('common.more')} />}
             </div>
           )}
         </div>
         {event.description && <p className="event-desc">{event.description}</p>}
+        {event.canJoin && (
+          <div className="event-join">
+            <p>{t('events.joinHint')}</p>
+            <button type="button" className="btn btn-primary" onClick={join} disabled={joining}>
+              {joining ? <Spinner /> : <Plus size={16} />}
+              {t('events.joinEvent')}
+            </button>
+          </div>
+        )}
         {event.me ? <MyStats event={event} /> : <TeamStats event={event} />}
         {event.me?.completed && (
           <div className="event-done">
@@ -190,10 +235,19 @@ export default function EventDetail() {
 
       {tab === 'steps' && <Steps event={event} pending={pending} pop={pop} onToggle={toggle} onUpdate={() => setTab('updates')} />}
       {tab === 'updates' && <Updates event={event} onChange={load} />}
-      {tab === 'leaderboard' && <Leaderboard event={event} />}
+      {tab === 'leaderboard' && <Leaderboard event={event} onChange={load} />}
 
       <EventForm open={editing} event={event} onClose={() => setEditing(false)} onSaved={setEvent} />
       <RemindForm open={reminding} event={event} onClose={() => setReminding(false)} />
+      <AddPeople open={adding} event={event} onClose={() => setAdding(false)} onSaved={setEvent} />
+      <Confirm
+        open={leaving}
+        onClose={() => setLeaving(false)}
+        onConfirm={leave}
+        title={t('events.leaveTitle')}
+        text={t('events.leaveText')}
+        confirmLabel={t('events.leave')}
+      />
       <Confirm open={deleting} onClose={() => setDeleting(false)} onConfirm={remove} title={t('events.deleteTitle')} text={t('events.deleteText')} />
     </>
   )
@@ -517,10 +571,25 @@ function UpdateCard({ update: u, onDelete }) {
   )
 }
 
-function Leaderboard({ event }) {
+function Leaderboard({ event, onChange }) {
   const { t, lang } = useI18n()
   const { user } = useAuth()
+  const toast = useToast()
   const [open, setOpen] = useState(null)
+  const [removing, setRemoving] = useState(null)
+
+  const remove = async () => {
+    try {
+      await api(`/events/${event.id}/participants/${removing.id}`, { method: 'DELETE' })
+      toast(t('events.removed'))
+      setOpen(null)
+      onChange()
+    } catch (e) {
+      toast(errorText(t, e), 'error')
+      throw e
+    }
+  }
+
   if (event.leaderboard.length === 0) return <Empty compact icon={Trophy} title={t('events.noParticipants')} />
   return (
     <div className="board glass">
@@ -599,13 +668,97 @@ function Leaderboard({ event }) {
                       )
                     })}
                   </ul>
+                  {e.user.id !== event.owner.id && (
+                    <button type="button" className="btn btn-ghost btn-sm btn-danger-ghost board-remove" onClick={() => setRemoving(e.user)}>
+                      <UserMinus size={15} />
+                      {t('events.remove')}
+                    </button>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
           </motion.div>
         )
       })}
+      <Confirm
+        open={!!removing}
+        onClose={() => setRemoving(null)}
+        onConfirm={remove}
+        title={t('events.removeTitle', { name: fullName(removing) })}
+        text={t('events.removeText')}
+        confirmLabel={t('common.remove')}
+      />
     </div>
+  )
+}
+
+function AddPeople({ open, event, onClose, onSaved }) {
+  const { t } = useI18n()
+  const { user } = useAuth()
+  const toast = useToast()
+  const [people, setPeople] = useState(null)
+  const [groups, setGroups] = useState([])
+  const [selected, setSelected] = useState([])
+  const [busy, setBusy] = useState(false)
+  const mentor = user.role === 'MENTOR'
+
+  useEffect(() => {
+    if (!open) return
+    setSelected([])
+    api('/connections')
+      .then((c) => setPeople(c.active.map((x) => x.user).filter((u) => u.role === 'MENTEE')))
+      .catch(() => setPeople([]))
+    if (mentor) {
+      api('/groups')
+        .then(setGroups)
+        .catch(() => setGroups([]))
+    }
+  }, [open, mentor])
+
+  const taken = new Set([event.owner.id, ...event.leaderboard.map((e) => e.user.id)])
+  const candidates = (people || []).filter((p) => !taken.has(p.id))
+
+  const add = async () => {
+    setBusy(true)
+    try {
+      onSaved(await api(`/events/${event.id}/participants`, { method: 'POST', body: { userIds: selected } }))
+      toast(t('events.added'))
+      onClose()
+    } catch (e) {
+      toast(errorText(t, e), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={t('events.addPeople')}
+      footer={
+        <>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={add} disabled={busy || selected.length === 0}>
+            {busy ? <Spinner /> : <UserPlus size={15} />}
+            {t('events.add')}
+          </button>
+        </>
+      }
+    >
+      {people === null ? (
+        <Skeletons n={2} height={56} />
+      ) : candidates.length === 0 ? (
+        <p className="muted small">{t('events.nobodyToAdd')}</p>
+      ) : (
+        <div className="form">
+          <p className="muted small">{t('events.addHint')}</p>
+          <MenteePicker mentees={candidates} groups={groups} selected={selected} onChange={setSelected} />
+        </div>
+      )}
+    </Modal>
   )
 }
 
