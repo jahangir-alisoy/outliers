@@ -14,19 +14,30 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
-    public record TaskRequest(Long menteeId, @NotBlank @Size(max = 200) String title, @Size(max = 4000) String description,
-                              LocalDate dueDate, Task.Priority priority, Long goalId) {}
+    /** menteeIds is used when creating (one, several or all mentees); it is ignored when editing. */
+    public record TaskRequest(List<Long> menteeIds, @NotBlank @Size(max = 200) String title,
+                              @Size(max = 4000) String description, LocalDate dueDate, Task.Priority priority,
+                              Long goalId) {}
 
     public record StatusRequest(@NotNull Task.Status status, @Size(max = 2000) String note) {}
 
@@ -55,28 +66,39 @@ public class TaskController {
         if (me.getRole() == User.Role.MENTEE) list = tasks.findByMentee_IdOrderByCreatedAtDesc(me.getId());
         else if (menteeId != null) list = tasks.findByMentor_IdAndMentee_IdOrderByCreatedAtDesc(me.getId(), menteeId);
         else list = tasks.findByMentor_IdOrderByCreatedAtDesc(me.getId());
-        return list.stream().map(Dtos::task).toList();
+        Map<String, Long> groups = groupSizes(list);
+        return list.stream().map(t -> Dtos.task(t, t.getBatchId() == null ? 1 : groups.getOrDefault(t.getBatchId(), 1L).intValue())).toList();
     }
 
+    /** Creates one task per selected mentee. Tasks sent together share a batch id. */
     @PostMapping
-    public Dtos.TaskDto create(@Valid @RequestBody TaskRequest r) {
+    @Transactional
+    public List<Dtos.TaskDto> create(@Valid @RequestBody TaskRequest r) {
         User me = mentor();
-        if (r.menteeId() == null) throw Access.bad("mentee_required");
-        access.requireMentorOf(me.getId(), r.menteeId());
-        Task t = new Task();
-        t.setMentor(me);
-        t.setMentee(users.findById(r.menteeId()).orElseThrow(Access::notFound));
-        apply(t, r);
-        tasks.save(t);
-        notifier.taskAssigned(t);
-        return Dtos.task(t);
+        List<Long> ids = r.menteeIds() == null ? List.of() : r.menteeIds().stream().filter(Objects::nonNull).distinct().toList();
+        if (ids.isEmpty()) throw Access.bad("mentee_required");
+        if (r.goalId() != null && ids.size() != 1) throw Access.bad("goal_single_mentee");
+        ids.forEach(id -> access.requireMentorOf(me.getId(), id));
+
+        String batchId = ids.size() > 1 ? UUID.randomUUID().toString() : null;
+        List<Task> created = new ArrayList<>();
+        for (Long menteeId : ids) {
+            Task t = new Task();
+            t.setMentor(me);
+            t.setMentee(users.findById(menteeId).orElseThrow(Access::notFound));
+            t.setBatchId(batchId);
+            apply(t, r);
+            created.add(tasks.save(t));
+        }
+        created.forEach(notifier::taskAssigned);
+        return created.stream().map(t -> Dtos.task(t, created.size())).toList();
     }
 
     @PutMapping("/{id}")
     public Dtos.TaskDto update(@PathVariable Long id, @Valid @RequestBody TaskRequest r) {
         Task t = owned(id);
         apply(t, r);
-        return Dtos.task(tasks.save(t));
+        return dto(tasks.save(t));
     }
 
     /**
@@ -106,7 +128,7 @@ public class TaskController {
         if (isMentor && prev == Task.Status.SUBMITTED && r.status() != Task.Status.SUBMITTED) {
             notifier.taskReviewed(t, r.status() == Task.Status.DONE);
         }
-        return Dtos.task(t);
+        return dto(t);
     }
 
     /** Mentor-only: email the mentee a reminder right now. */
@@ -120,12 +142,25 @@ public class TaskController {
         t.setLastReminderAt(Instant.now());
         tasks.save(t);
         notifier.taskReminder(t);
-        return Dtos.task(t);
+        return dto(t);
     }
 
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         tasks.delete(owned(id));
+    }
+
+    private Dtos.TaskDto dto(Task t) {
+        return Dtos.task(t, t.getBatchId() == null ? 1 : (int) tasks.countByBatchId(t.getBatchId()));
+    }
+
+    private Map<String, Long> groupSizes(Collection<Task> list) {
+        Set<String> ids = list.stream().map(Task::getBatchId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Map<String, Long> sizes = new HashMap<>();
+        if (!ids.isEmpty()) {
+            for (Object[] row : tasks.countByBatchIds(ids)) sizes.put((String) row[0], (Long) row[1]);
+        }
+        return sizes;
     }
 
     private User mentor() {

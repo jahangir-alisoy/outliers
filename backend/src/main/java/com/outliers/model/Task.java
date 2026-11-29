@@ -29,6 +29,10 @@ public class Task {
     @ManyToOne(fetch = FetchType.LAZY)
     private Goal goal;
 
+    /** Shared by tasks that were assigned to several mentees at once. */
+    @Column(length = 36)
+    private String batchId;
+
     @Column(nullable = false, length = 200)
     private String title;
 
