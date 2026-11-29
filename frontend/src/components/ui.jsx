@@ -107,6 +107,38 @@ export function OtpInput({ length = 6, onChange, onComplete, disabled }) {
   )
 }
 
+/** 1 (weak) … 4 (strong): length, mixed case, digits and symbols; obvious patterns count as weak. */
+export function passwordScore(pw) {
+  let score = 0
+  if (pw.length >= 8) score++
+  if (pw.length >= 12) score++
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++
+  if (/\d/.test(pw)) score++
+  if (/[^A-Za-z0-9]/.test(pw)) score++
+  if (/^(.)\1+$/.test(pw) || /^(123456|password|qwerty|111111|abc123|654321)/i.test(pw)) score = 0
+  return Math.max(1, Math.min(4, score))
+}
+
+const PW_LEVELS = ['weak', 'weak', 'fair', 'good', 'strong']
+
+export function PasswordStrength({ value }) {
+  const { t } = useI18n()
+  if (!value) return null
+  const short = value.length < 6
+  const score = short ? 1 : passwordScore(value)
+  const level = short ? 'short' : PW_LEVELS[score]
+  return (
+    <div className={`pw-meter pw-${level}`} aria-live="polite">
+      <div className="pw-bars">
+        {[1, 2, 3, 4].map((i) => (
+          <span key={i} className={i <= score ? 'on' : ''} />
+        ))}
+      </div>
+      <span className="pw-label">{t(`password.${level}`)}</span>
+    </div>
+  )
+}
+
 export function Spinner({ size = 16 }) {
   return <span className="spinner" style={{ width: size, height: size }} aria-hidden="true" />
 }

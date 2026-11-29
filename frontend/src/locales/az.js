@@ -44,7 +44,7 @@ export default {
     createAccount: 'Hesab yaradın', registerLead: 'Rolunuzu seçin. Profili sonra doldura bilərsiniz.',
     email: 'E-poçt', password: 'Şifrə', firstName: 'Ad', lastName: 'Soyad',
     menteeHint: 'İnkişaf etmək istəyirəm', mentorHint: 'Başqalarına yol göstərirəm', loginCta: 'Daxil ol', registerCta: 'Hesab yarat',
-    noAccount: 'Hesabınız yoxdur?', haveAccount: 'Artıq hesabınız var?', passwordHint: 'Ən azı 6 simvol',
+    noAccount: 'Hesabınız yoxdur?', haveAccount: 'Artıq hesabınız var?',
   },
   errors: {
     generic: 'Xəta baş verdi. Yenidən cəhd edin.', network: 'Serverlə əlaqə yoxdur.',
@@ -124,6 +124,7 @@ export default {
     devHint: 'Serverdə e-poçt göndərişi qurulmayıb, ona görə kod backend loquna yazılıb.',
     confirm: 'Təsdiqlə', resend: 'Yeni kod göndər', resendIn: '{s} san. sonra yeni kod', done: 'E-poçtunuz təsdiqləndi', badge: 'Təsdiqlənib',
   },
+  password: { short: 'Çox qısa', weak: 'Zəif', fair: 'Orta', good: 'Yaxşı', strong: 'Güclü' },
   settings: {
     title: 'Ayarlar', subtitle: 'Profil, seçimlər və hesab.', photos: 'Şəkillər', avatar: 'Profil şəkli',
     avatarHint: 'Kvadrat şəkil daha yaxşı görünür.', cover: 'Üz qabığı', coverHint: 'Profilin yuxarısında göstərilir.',

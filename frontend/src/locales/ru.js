@@ -44,7 +44,7 @@ export default {
     createAccount: 'Создайте аккаунт', registerLead: 'Выберите роль. Профиль можно заполнить позже.',
     email: 'Email', password: 'Пароль', firstName: 'Имя', lastName: 'Фамилия',
     menteeHint: 'Хочу расти', mentorHint: 'Помогаю другим', loginCta: 'Войти', registerCta: 'Создать аккаунт',
-    noAccount: 'Ещё нет аккаунта?', haveAccount: 'Уже есть аккаунт?', passwordHint: 'Минимум 6 символов',
+    noAccount: 'Ещё нет аккаунта?', haveAccount: 'Уже есть аккаунт?',
   },
   errors: {
     generic: 'Что-то пошло не так. Попробуйте ещё раз.', network: 'Нет соединения с сервером.',
@@ -124,6 +124,7 @@ export default {
     devHint: 'Отправка писем на сервере не настроена, поэтому код записан в лог бэкенда.',
     confirm: 'Подтвердить', resend: 'Отправить новый код', resendIn: 'Новый код через {s} с', done: 'Email подтверждён', badge: 'Подтверждён',
   },
+  password: { short: 'Слишком короткий', weak: 'Слабый', fair: 'Средний', good: 'Хороший', strong: 'Надёжный' },
   settings: {
     title: 'Настройки', subtitle: 'Профиль, предпочтения и аккаунт.', photos: 'Фото', avatar: 'Фото профиля',
     avatarHint: 'Лучше всего — квадратное изображение.', cover: 'Обложка', coverHint: 'Показывается вверху профиля.',

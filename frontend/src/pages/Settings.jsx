@@ -6,7 +6,7 @@ import { useAuth } from '../auth.jsx'
 import { useTheme } from '../theme.jsx'
 import { api, errorText, upload } from '../lib/api.js'
 import { useToast } from '../components/Toast.jsx'
-import { Avatar, Field, LangSwitch, OtpInput, PageHead, Segmented, Spinner, VerifiedBadge } from '../components/ui.jsx'
+import { Avatar, Field, LangSwitch, OtpInput, PageHead, PasswordStrength, Segmented, Spinner, VerifiedBadge } from '../components/ui.jsx'
 import Modal from '../components/Modal.jsx'
 import { SOCIALS } from './Profile.jsx'
 
@@ -244,7 +244,7 @@ export default function Settings() {
               onChange={(e) => setPw((s) => ({ ...s, currentPassword: e.target.value }))}
             />
           </Field>
-          <Field label={t('settings.newPassword')} hint={t('auth.passwordHint')}>
+          <Field label={t('settings.newPassword')}>
             <input
               className="input"
               type="password"
@@ -254,6 +254,7 @@ export default function Settings() {
               value={pw.newPassword}
               onChange={(e) => setPw((s) => ({ ...s, newPassword: e.target.value }))}
             />
+            <PasswordStrength value={pw.newPassword} />
           </Field>
         </div>
         <div className="form-actions">

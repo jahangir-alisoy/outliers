@@ -682,6 +682,46 @@ input[type='date']::-webkit-calendar-picker-indicator {
   font-size: 14px;
   font-weight: 500;
 }
+.pw-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+.pw-short,
+.pw-weak {
+  --pw: var(--bad);
+}
+.pw-fair {
+  --pw: var(--warn);
+}
+.pw-good,
+.pw-strong {
+  --pw: var(--ok);
+}
+.pw-bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.pw-bars span {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-2);
+  transition: background 0.3s var(--ease);
+}
+.pw-bars span.on {
+  background: var(--pw);
+}
+.pw-label {
+  min-width: 64px;
+  text-align: right;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pw);
+}
 .switch {
   position: relative;
   width: 48px;
