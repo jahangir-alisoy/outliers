@@ -1,4 +1,3 @@
-// The mark: a 3×3 grid of dots where one has broken out of line — the outlier.
 const DOTS = []
 for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (!(r === 0 && c === 2)) DOTS.push([9 + c * 7, 9 + r * 7])
 

@@ -27,7 +27,6 @@ export function VerifiedBadge({ size = '1.05em' }) {
   )
 }
 
-/** Full name with the verified badge when the account's email is verified. */
 export function UserName({ user, as: Tag = 'strong', className = '' }) {
   return (
     <Tag className={`user-name ${className}`}>
@@ -37,7 +36,6 @@ export function UserName({ user, as: Tag = 'strong', className = '' }) {
   )
 }
 
-/** Six boxes for a one-time code; supports typing, paste and SMS/email autofill. Remount (key) to clear. */
 export function OtpInput({ length = 6, onChange, onComplete, disabled }) {
   const [digits, setDigits] = useState(() => Array(length).fill(''))
   const refs = useRef([])
@@ -107,7 +105,6 @@ export function OtpInput({ length = 6, onChange, onComplete, disabled }) {
   )
 }
 
-/** 1 (weak) … 4 (strong): length, mixed case, digits and symbols; obvious patterns count as weak. */
 export function passwordScore(pw) {
   let score = 0
   if (pw.length >= 8) score++
@@ -143,7 +140,6 @@ export function Spinner({ size = 16 }) {
   return <span className="spinner" style={{ width: size, height: size }} aria-hidden="true" />
 }
 
-/** Form field. Use as="div" when the control is not a single input (a <label> would forward clicks). */
 export function Field({ label, hint, children, as: Tag = 'label', className = '' }) {
   return (
     <Tag className={`field ${className}`}>
@@ -200,7 +196,6 @@ export function Skeletons({ n = 3, height = 120 }) {
 
 const coarse = () => window.matchMedia('(pointer: coarse)').matches
 
-/** Grows with its content. onSubmit fires on Enter (desktop only; Shift+Enter = new line). */
 export function AutoTextarea({ value, onChange, onSubmit, className = 'textarea', minRows = 1, maxHeight = 240, ...rest }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
@@ -227,7 +222,6 @@ export function AutoTextarea({ value, onChange, onSubmit, className = 'textarea'
   )
 }
 
-/** Segmented control with a sliding glass thumb. `id` must be unique on the page. */
 export function Segmented({ id, value, onChange, options, size, iconOnly }) {
   return (
     <div className={`seg ${size === 'sm' ? 'seg-sm' : ''} ${iconOnly ? 'seg-icons' : ''}`} role="tablist">
@@ -266,7 +260,6 @@ export function Confirm({ open, onClose, onConfirm, title, text, confirmLabel, d
       await onConfirm()
       onClose()
     } catch {
-      /* caller reports errors */
     } finally {
       setBusy(false)
     }
@@ -325,7 +318,6 @@ export function LangSwitch({ id = 'lang' }) {
   const { user, setUser } = useAuth()
   const change = (l) => {
     setLang(l)
-    // Remember it on the account too, so emails arrive in the same language.
     if (user && user.language !== l) api('/me', { method: 'PUT', body: { language: l } }).then(setUser).catch(() => {})
   }
   return (

@@ -56,7 +56,6 @@ public class GoalController {
                 .toList();
     }
 
-    /** Mentees create goals for themselves; mentors create them for a connected mentee. */
     @PostMapping
     public Dtos.GoalDto create(@Valid @RequestBody GoalRequest r) {
         User me = current.get();

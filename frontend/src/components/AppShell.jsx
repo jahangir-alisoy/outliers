@@ -12,7 +12,6 @@ import { Logo } from './Logo.jsx'
 import Modal from './Modal.jsx'
 import { Avatar, UserName } from './ui.jsx'
 
-/** Glass sidebar on desktop, icon rail on tablets, top bar + floating tab bar on phones. Theme and language live in Settings. */
 export default function AppShell() {
   const { user, logout } = useAuth()
   const { t } = useI18n()

@@ -308,7 +308,6 @@ export default function Settings() {
   )
 }
 
-/** Email verification: send a one-time code, then type it in. */
 function VerifyCard({ user, onVerified }) {
   const { t } = useI18n()
   const toast = useToast()
@@ -390,7 +389,6 @@ function VerifyCard({ user, onVerified }) {
   )
 }
 
-/** Permanently delete the account after confirming with the password. */
 function DeleteAccountModal({ open, onClose }) {
   const { t } = useI18n()
   const toast = useToast()

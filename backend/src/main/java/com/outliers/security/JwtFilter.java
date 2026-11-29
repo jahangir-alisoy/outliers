@@ -15,7 +15,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
-/** Reads "Authorization: Bearer <jwt>" and puts the user id (Long) into the security context. */
 public class JwtFilter extends OncePerRequestFilter {
     private final JwtService jwt;
 

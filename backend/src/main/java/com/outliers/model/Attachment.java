@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** A file attached to a submission. The file itself lives in the upload directory. */
 @Embeddable
 @Getter
 @Setter

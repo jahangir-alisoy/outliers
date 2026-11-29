@@ -27,7 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** A mentee's "track": stats, goals with progress, achievements, weekly momentum and an activity timeline. */
 @RestController
 @RequestMapping("/api/track")
 public class TrackController {
@@ -89,7 +88,6 @@ public class TrackController {
                 as.stream().map(Dtos::achievement).toList(), activity(ts, gs, as), weeks(ts), upcoming);
     }
 
-    /** Mentor overview: every active mentee with their stats. */
     @GetMapping("/mentees")
     public List<MenteeCard> mentees() {
         User me = current.get();
@@ -136,7 +134,6 @@ public class TrackController {
         return list.size() > 20 ? List.copyOf(list.subList(0, 20)) : list;
     }
 
-    /** Tasks completed per ISO week, last 8 weeks (oldest first). */
     private static List<Week> weeks(List<Task> ts) {
         ZoneId zone = ZoneId.systemDefault();
         LocalDate monday = LocalDate.now(zone).with(DayOfWeek.MONDAY);

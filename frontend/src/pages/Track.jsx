@@ -368,7 +368,6 @@ function Stat({ icon: Icon, value, label, tone }) {
   )
 }
 
-/** Single series → no legend; the card title names it. Current week labelled, others on hover/focus. */
 function WeekBars({ weeks }) {
   const { t, lang } = useI18n()
   const [hover, setHover] = useState(null)

@@ -9,10 +9,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Created by a mentor for a mentee. The mentee moves it TODO → IN_PROGRESS and submits work for review;
- * only the mentor can approve it (DONE) or send it back with feedback.
- */
 @Entity
 @Table(name = "tasks")
 @Getter
@@ -34,7 +30,6 @@ public class Task {
     @ManyToOne(fetch = FetchType.LAZY)
     private Goal goal;
 
-    /** Shared by tasks that were assigned to several mentees at once. */
     @Column(length = 36)
     private String batchId;
 
@@ -54,7 +49,6 @@ public class Task {
     @Column(nullable = false, length = 16)
     private Status status = Status.TODO;
 
-    /** Latest feedback from the mentor. */
     @Column(length = 2000)
     private String feedback;
 

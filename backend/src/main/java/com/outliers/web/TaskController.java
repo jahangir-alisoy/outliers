@@ -37,7 +37,6 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
-    /** menteeIds is used when creating (one, several or all mentees); it is ignored when editing. */
     public record TaskRequest(List<Long> menteeIds, @NotBlank @Size(max = 200) String title,
                               @Size(max = 4000) String description, LocalDate dueDate, Task.Priority priority,
                               Long goalId) {}
@@ -53,7 +52,6 @@ public class TaskController {
 
     public record ReviewRequest(boolean approved, @Size(max = 2000) String feedback) {}
 
-    /** everyone = also remind the other mentees who received the same task and haven't finished it. */
     public record RemindRequest(@Size(max = 1000) String message, boolean everyone) {}
 
     public record RemindResult(int sent, List<Dtos.TaskDto> tasks) {}
@@ -75,7 +73,6 @@ public class TaskController {
         this.notifier = notifier;
     }
 
-    /** Mentee: tasks assigned to me. Mentor: tasks I assigned (optionally for one mentee). */
     @GetMapping
     public List<Dtos.TaskDto> list(@RequestParam(required = false) Long menteeId) {
         User me = current.get();
@@ -87,7 +84,6 @@ public class TaskController {
         return list.stream().map(t -> Dtos.task(t, t.getBatchId() == null ? 1 : groups.getOrDefault(t.getBatchId(), 1L).intValue())).toList();
     }
 
-    /** Creates one task per selected mentee. Tasks sent together share a batch id. */
     @PostMapping
     @Transactional
     public List<Dtos.TaskDto> create(@Valid @RequestBody TaskRequest r) {
@@ -118,10 +114,6 @@ public class TaskController {
         return dto(tasks.save(t));
     }
 
-    /**
-     * Simple moves: the mentee starts a task (TODO / IN_PROGRESS); the mentor can also reopen or close it.
-     * Submitting goes through /submit and approving through /review.
-     */
     @PatchMapping("/{id}/status")
     public Dtos.TaskDto status(@PathVariable Long id, @Valid @RequestBody StatusRequest r) {
         User me = current.get();
@@ -138,7 +130,6 @@ public class TaskController {
         return dto(tasks.save(t));
     }
 
-    /** Mentee sends work for review: a message, links and/or files (at least one of them). */
     @PostMapping("/{id}/submit")
     @Transactional
     public Dtos.TaskDto submit(@PathVariable Long id, @Valid @RequestBody SubmitRequest r) {
@@ -167,7 +158,6 @@ public class TaskController {
         return dto(t);
     }
 
-    /** Mentor-only: approve the latest submission or send it back with feedback. */
     @PostMapping("/{id}/review")
     @Transactional
     public Dtos.TaskDto review(@PathVariable Long id, @Valid @RequestBody ReviewRequest r) {
@@ -188,10 +178,6 @@ public class TaskController {
         return dto(t);
     }
 
-    /**
-     * Mentor-only: email a reminder (with an optional personal message) to this task's mentee,
-     * or to every mentee who received the same task and hasn't finished it yet.
-     */
     @PostMapping("/{id}/remind")
     @Transactional
     public RemindResult remind(@PathVariable Long id, @Valid @RequestBody RemindRequest r) {

@@ -1,4 +1,3 @@
-# Local PostgreSQL for Outliers:  docker compose up -d
 name: outliers
 
 services:

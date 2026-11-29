@@ -19,7 +19,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Builds localized (en / ru / az) notification emails and hands them to {@link EmailService}. */
 @Service
 public class Notifier {
     public static final Set<String> LANGS = Set.of("en", "ru", "az");
@@ -215,8 +214,6 @@ public class Notifier {
                 t(mentor, "review.body"), t(mentor, "cta.open"), "/app/tasks");
     }
 
-    // ---------------------------------------------------------------------------------------------
-
     private void send(User to, String subject, String titleHtml, String bodyHtml, String cta, String path) {
         String title = titleHtml != null ? titleHtml : esc(subject);
         mail.send(to.getEmail(), subject, layout(title, bodyHtml, cta, appUrl + path, esc(t(to, "footer"))));
@@ -237,7 +234,6 @@ public class Notifier {
                 + "font-size:14px;line-height:1.55;white-space:pre-wrap\">" + esc(t) + "</div>";
     }
 
-    /** Links and files of a submission as a simple list. */
     private String attachments(Submission s) {
         if (s.getLinks().isEmpty() && s.getFiles().isEmpty()) return "";
         StringBuilder sb = new StringBuilder("<ul style=\"margin:14px 0 0;padding-left:18px;font-size:14px;line-height:1.8\">");
@@ -280,7 +276,6 @@ public class Notifier {
         return s == null ? "" : HtmlUtils.htmlEscape(s);
     }
 
-    /** Single-pass {var} substitution, so inserted values are never re-expanded. */
     static String fill(String template, String... kv) {
         Map<String, String> vars = new HashMap<>();
         for (int i = 0; i + 1 < kv.length; i += 2) vars.put(kv[i], kv[i + 1] == null ? "" : kv[i + 1]);

@@ -20,7 +20,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Simple 1:1 messaging. The client polls (no websockets — keeps things simple). */
 @RestController
 @RequestMapping("/api/chat")
 public class ChatController {
@@ -55,7 +54,6 @@ public class ChatController {
         return out;
     }
 
-    /** Last 200 messages, or only those newer than {@code after}. Marks incoming messages as read. */
     @GetMapping("/{userId}")
     public List<Dtos.MessageDto> thread(@PathVariable Long userId, @RequestParam(required = false) Long after) {
         Long me = current.id();

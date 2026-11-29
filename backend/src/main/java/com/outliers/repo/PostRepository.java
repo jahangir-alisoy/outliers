@@ -11,7 +11,6 @@ import java.util.List;
 
 public interface PostRepository extends JpaRepository<Post, Long> {
 
-    /** A post is visible to :me if I wrote it, it is public, I was picked, or I am connected to the author. */
     String VISIBLE = "(p.author.id = :me or p.visibility = :pub"
             + " or (p.visibility = :custom and exists (select v.id from Post p2 join p2.viewers v where p2.id = p.id and v.id = :me))"
             + " or (p.visibility = :conn and exists (select m.id from Mentorship m where m.status = :active and"

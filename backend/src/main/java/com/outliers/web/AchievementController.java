@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Set;
 
-/** Achievements are mentor-only: a mentor awards them to a connected mentee. */
 @RestController
 @RequestMapping("/api/achievements")
 public class AchievementController {

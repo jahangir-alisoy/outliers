@@ -21,9 +21,6 @@ spring:
     multipart:
       max-file-size: 20MB
       max-request-size: 25MB
-  # Gmail SMTP. The address and the App Password are read from the MAIL_USERNAME and
-  # MAIL_APP_PASSWORD environment variables so they never end up in the repository.
-  # Without them the app still works and emails are only written to the log.
   mail:
     host: smtp.gmail.com
     port: 587
@@ -41,12 +38,10 @@ spring:
           writetimeout: 10000
 
 app:
-  # Where the frontend runs; used for links inside emails
   url: http://localhost:3000
   cors-origins: http://localhost:3000
   jwt-secret: outliers-local-development-secret
   jwt-ttl-hours: 168
   upload-dir: uploads
-  # Daily email digest (sec min hour day month weekday)
   reminder-cron: "0 0 9 * * *"
   reminder-zone: Asia/Baku

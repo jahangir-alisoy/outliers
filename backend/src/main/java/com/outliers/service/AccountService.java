@@ -6,7 +6,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/** Permanently deletes a user and everything they own, in foreign-key order. */
 @Service
 public class AccountService {
     private static final List<String> DELETE_STATEMENTS = List.of(
@@ -14,7 +13,6 @@ public class AccountService {
             "delete from submission_files where submission_id in (select s.id from submissions s join tasks t on t.id = s.task_id where t.mentor_id = :id or t.mentee_id = :id)",
             "delete from submissions where task_id in (select id from tasks where mentor_id = :id or mentee_id = :id)",
             "delete from tasks where mentor_id = :id or mentee_id = :id",
-            // goals a mentor created for a mentee stay with the mentee
             "update goals set created_by_id = mentee_id where created_by_id = :id and mentee_id <> :id",
             "update tasks set goal_id = null where goal_id in (select id from goals where mentee_id = :id)",
             "delete from goals where mentee_id = :id",
