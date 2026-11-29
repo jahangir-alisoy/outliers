@@ -10,20 +10,21 @@ import java.util.List;
 public final class Dtos {
     private Dtos() {}
 
-    public record UserLite(Long id, String firstName, String lastName, String role, String headline, String avatarUrl) {}
+    public record UserLite(Long id, String firstName, String lastName, String role, String headline, String avatarUrl,
+                           boolean verified) {}
 
     public record Socials(String linkedin, String github, String instagram, String telegram, String twitter, String website) {}
 
     public record Me(Long id, String email, String firstName, String lastName, String role, String headline, String bio,
                      String location, String avatarUrl, String coverUrl, Socials socials, String language,
-                     boolean emailReminders, Instant createdAt) {}
+                     boolean emailReminders, boolean verified, Instant createdAt) {}
 
     public record Profile(Long id, String firstName, String lastName, String role, String headline, String bio,
                           String location, String avatarUrl, String coverUrl, Socials socials, Instant createdAt,
-                          String connection, Long connectionId) {}
+                          String connection, Long connectionId, boolean verified) {}
 
     public record Person(Long id, String firstName, String lastName, String role, String headline, String avatarUrl,
-                         String location, String connection, Long connectionId) {}
+                         String location, String connection, Long connectionId, boolean verified) {}
 
     public record Connection(Long id, UserLite user, String status, boolean incoming, Instant createdAt) {}
 
@@ -56,7 +57,8 @@ public final class Dtos {
 
     public static UserLite lite(User u) {
         if (u == null) return null;
-        return new UserLite(u.getId(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(), u.getAvatarUrl());
+        return new UserLite(u.getId(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(),
+                u.getAvatarUrl(), u.isEmailVerified());
     }
 
     public static Socials socials(User u) {
@@ -66,17 +68,18 @@ public final class Dtos {
     public static Me me(User u) {
         return new Me(u.getId(), u.getEmail(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(),
                 u.getBio(), u.getLocation(), u.getAvatarUrl(), u.getCoverUrl(), socials(u), u.getLanguage(),
-                u.isEmailReminders(), u.getCreatedAt());
+                u.isEmailReminders(), u.isEmailVerified(), u.getCreatedAt());
     }
 
     public static Profile profile(User u, String connection, Long connectionId) {
         return new Profile(u.getId(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(), u.getBio(),
-                u.getLocation(), u.getAvatarUrl(), u.getCoverUrl(), socials(u), u.getCreatedAt(), connection, connectionId);
+                u.getLocation(), u.getAvatarUrl(), u.getCoverUrl(), socials(u), u.getCreatedAt(), connection, connectionId,
+                u.isEmailVerified());
     }
 
     public static Person person(User u, String connection, Long connectionId) {
         return new Person(u.getId(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(),
-                u.getAvatarUrl(), u.getLocation(), connection, connectionId);
+                u.getAvatarUrl(), u.getLocation(), connection, connectionId, u.isEmailVerified());
     }
 
     public static CommentDto comment(Comment c) {

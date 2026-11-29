@@ -7,7 +7,7 @@ import { api, errorText } from '../lib/api.js'
 import { fullName } from '../lib/format.js'
 import { ease } from '../lib/hooks.js'
 import { useToast } from '../components/Toast.jsx'
-import { Avatar, Confirm, Empty, PageHead, Segmented, Skeletons } from '../components/ui.jsx'
+import { Avatar, Confirm, Empty, PageHead, Segmented, Skeletons, UserName } from '../components/ui.jsx'
 
 export default function People() {
   const { t } = useI18n()
@@ -259,7 +259,7 @@ function PersonRow({ person, index = 0, children }) {
       <Link to={`/app/u/${person.id}`} className="person-id">
         <Avatar user={person} size={46} />
         <span className="person-text">
-          <strong>{fullName(person)}</strong>
+          <UserName user={person} />
           <span className="person-sub">
             <span className="role-chip">{t(`roles.${person.role}`)}</span>
             {person.headline && <span className="truncate">{person.headline}</span>}

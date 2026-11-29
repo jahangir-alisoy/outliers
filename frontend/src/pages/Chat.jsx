@@ -8,7 +8,7 @@ import { api, errorText } from '../lib/api.js'
 import { dayKey, fmtDate, fmtTime, fullName, timeAgo } from '../lib/format.js'
 import { useInterval } from '../lib/hooks.js'
 import { useToast } from '../components/Toast.jsx'
-import { AutoTextarea, Avatar, Empty, Spinner } from '../components/ui.jsx'
+import { AutoTextarea, Avatar, Empty, Spinner, UserName } from '../components/ui.jsx'
 
 export default function Chat() {
   const { id } = useParams()
@@ -61,7 +61,7 @@ export default function Chat() {
               <Avatar user={c.user} size={42} />
               <span className="chat-item-text">
                 <span className="chat-item-top">
-                  <strong className="truncate">{fullName(c.user)}</strong>
+                  <UserName user={c.user} />
                   <span className="meta">{timeAgo(c.last.createdAt, lang)}</span>
                 </span>
                 <span className={`chat-preview ${c.unread ? 'unread' : ''}`}>
@@ -81,7 +81,7 @@ export default function Chat() {
                 <NavLink key={u.id} to={`/app/chat/${u.id}`} className={({ isActive }) => `chat-item ${isActive ? 'active' : ''}`}>
                   <Avatar user={u} size={42} />
                   <span className="chat-item-text">
-                    <strong className="truncate">{fullName(u)}</strong>
+                    <UserName user={u} />
                     <span className="chat-preview">{t(`roles.${u.role}`)}</span>
                   </span>
                 </NavLink>
@@ -201,7 +201,7 @@ function Thread({ otherId, onActivity }) {
           <Link to={`/app/u/${other.id}`} className="thread-who">
             <Avatar user={other} size={38} />
             <span className="thread-who-text">
-              <strong>{fullName(other)}</strong>
+              <UserName user={other} />
               <span className="meta">{t(`roles.${other.role}`)}</span>
             </span>
           </Link>

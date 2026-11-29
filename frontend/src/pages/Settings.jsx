@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react'
-import { Camera, ImagePlus, KeyRound, LogOut, Monitor, Moon, Sun, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Camera, Check, ImagePlus, KeyRound, LogOut, Mail, Monitor, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
 import { useTheme } from '../theme.jsx'
 import { api, errorText, upload } from '../lib/api.js'
 import { useToast } from '../components/Toast.jsx'
-import { Avatar, Field, LangSwitch, PageHead, Segmented, Spinner } from '../components/ui.jsx'
+import { Avatar, Field, LangSwitch, OtpInput, PageHead, Segmented, Spinner, VerifiedBadge } from '../components/ui.jsx'
 import { SOCIALS } from './Profile.jsx'
 
 export default function Settings() {
@@ -92,6 +92,8 @@ export default function Settings() {
   return (
     <>
       <PageHead title={t('settings.title')} subtitle={t('settings.subtitle')} />
+
+      {!user.verified && <VerifyCard user={user} onVerified={setUser} />}
 
       <section className="card glass">
         <h3 className="card-title">{t('settings.photos')}</h3>
@@ -262,7 +264,10 @@ export default function Settings() {
         <div className="pref">
           <span className="pref-text">
             {t('settings.email')}
-            <span className="muted small">{user.email}</span>
+            <span className="muted small row gap-4">
+              {user.email}
+              {user.verified && <VerifiedBadge />}
+            </span>
           </span>
           <button type="button" className="btn btn-glass btn-sm btn-danger-text" onClick={logout}>
             <LogOut size={15} />
@@ -271,5 +276,87 @@ export default function Settings() {
         </div>
       </section>
     </>
+  )
+}
+
+/** Email verification: send a one-time code, then type it in. */
+function VerifyCard({ user, onVerified }) {
+  const { t } = useI18n()
+  const toast = useToast()
+  const [sent, setSent] = useState(null)
+  const [code, setCode] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [now, setNow] = useState(Date.now())
+
+  useEffect(() => {
+    if (!sent) return
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [sent])
+
+  const wait = sent ? Math.max(0, 60 - Math.floor((now - new Date(sent.sentAt).getTime()) / 1000)) : 0
+
+  const send = async () => {
+    setBusy(true)
+    try {
+      setSent(await api('/me/verification', { method: 'POST' }))
+      setNow(Date.now())
+      setCode('')
+      setAttempt((n) => n + 1)
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const confirm = async (value = code) => {
+    if (value.length !== 6) return
+    setBusy(true)
+    try {
+      onVerified(await api('/me/verification/confirm', { method: 'POST', body: { code: value } }))
+      toast(t('verify.done'))
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+      setCode('')
+      setAttempt((n) => n + 1)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="card glass verify-card">
+      <div className="verify-head">
+        <span className="verify-icon">
+          <ShieldCheck size={20} />
+        </span>
+        <div>
+          <h3 className="card-title">{t('verify.title')}</h3>
+          <p className="muted small">{sent ? t('verify.sentTo', { email: user.email }) : t('verify.lead', { email: user.email })}</p>
+        </div>
+      </div>
+      {!sent ? (
+        <button type="button" className="btn btn-primary" onClick={send} disabled={busy}>
+          {busy ? <Spinner /> : <Mail size={16} />}
+          {t('verify.send')}
+        </button>
+      ) : (
+        <div className="verify-step">
+          {!sent.emailed && <p className="notice small">{t('verify.devHint')}</p>}
+          <OtpInput key={attempt} onChange={setCode} onComplete={confirm} disabled={busy} />
+          <div className="row gap-8 wrap">
+            <button type="button" className="btn btn-primary" onClick={() => confirm()} disabled={busy || code.length !== 6}>
+              {busy ? <Spinner /> : <Check size={16} />}
+              {t('verify.confirm')}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={send} disabled={busy || wait > 0}>
+              {wait > 0 ? t('verify.resendIn', { s: wait }) : t('verify.resend')}
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   )
 }

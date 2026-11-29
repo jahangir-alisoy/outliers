@@ -27,6 +27,9 @@ public class Notifier {
 
     private static final Map<String, Map<String, String>> T = Map.of(
             "en", m(
+                    "verify.subject", "Your Outliers verification code",
+                    "verify.body", "Use this code to verify your email address:",
+                    "verify.expires", "The code expires in 10 minutes. If you didn't ask for it, you can ignore this email.",
                     "welcome.subject", "Welcome to Outliers",
                     "welcome.title", "Welcome, {name}",
                     "welcome.body", "Your account is ready. Complete your profile and connect with people who push you further.",
@@ -58,6 +61,9 @@ public class Notifier {
                     "cta.review", "Review submission",
                     "footer", "You receive this email because you have an Outliers account. Reminders can be turned off in Settings."),
             "ru", m(
+                    "verify.subject", "Код подтверждения Outliers",
+                    "verify.body", "Введите этот код, чтобы подтвердить email:",
+                    "verify.expires", "Код действует 10 минут. Если вы его не запрашивали, просто проигнорируйте письмо.",
                     "welcome.subject", "Добро пожаловать в Outliers",
                     "welcome.title", "Добро пожаловать, {name}",
                     "welcome.body", "Аккаунт готов. Заполните профиль и найдите людей, которые помогут вам расти.",
@@ -89,6 +95,9 @@ public class Notifier {
                     "cta.review", "Проверить работу",
                     "footer", "Вы получили это письмо, потому что у вас есть аккаунт Outliers. Напоминания можно отключить в настройках."),
             "az", m(
+                    "verify.subject", "Outliers təsdiq kodu",
+                    "verify.body", "E-poçt ünvanınızı təsdiqləmək üçün bu koddan istifadə edin:",
+                    "verify.expires", "Kod 10 dəqiqə etibarlıdır. Əgər siz istəməmisinizsə, bu məktubu nəzərə almayın.",
                     "welcome.subject", "Outliers-ə xoş gəlmisiniz",
                     "welcome.title", "Xoş gəlmisiniz, {name}",
                     "welcome.body", "Hesabınız hazırdır. Profilinizi tamamlayın və sizi irəli aparan insanlarla əlaqə qurun.",
@@ -126,6 +135,13 @@ public class Notifier {
     public Notifier(EmailService mail, @Value("${app.url}") String appUrl) {
         this.mail = mail;
         this.appUrl = appUrl.endsWith("/") ? appUrl.substring(0, appUrl.length() - 1) : appUrl;
+    }
+
+    public void verificationCode(User u, String code) {
+        String body = esc(t(u, "verify.body"))
+                + "<div style=\"margin:20px 0 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:32px;font-weight:700;letter-spacing:10px;color:#0b0c0f\">"
+                + code + "</div><div style=\"font-size:13px;color:#6b717c\">" + esc(t(u, "verify.expires")) + "</div>";
+        send(u, t(u, "verify.subject"), null, body, t(u, "cta.open"), "/app/settings");
     }
 
     public void welcome(User u) {
