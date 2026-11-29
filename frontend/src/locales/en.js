@@ -46,6 +46,12 @@ export default {
     menteeHint: 'I want to grow', mentorHint: 'I guide others', loginCta: 'Log in', registerCta: 'Create account',
     noAccount: 'No account yet?', haveAccount: 'Already have an account?',
   },
+  forgot: {
+    link: 'Forgot password?', title: 'Reset your password', lead: 'Enter the email you signed up with and we’ll send you a 6-digit code.',
+    send: 'Send code', checkTitle: 'Check your email', checkLead: 'If an account exists for {email}, we sent it a 6-digit code. It expires in 15 minutes.',
+    code: 'Code from the email', newPassword: 'New password', save: 'Set new password', otherEmail: 'Use a different email',
+    back: 'Back to log in', done: 'Your password has been updated',
+  },
   errors: {
     no_group: 'Choose a group.', name_required: 'Give it a name.', generic: 'Something went wrong. Please try again.', network: 'No connection to the server.',
     email_taken: 'This email is already registered.', invalid_credentials: 'Wrong email or password.',

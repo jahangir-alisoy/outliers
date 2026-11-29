@@ -4,6 +4,7 @@ import AppShell from './components/AppShell.jsx'
 import { LogoMark } from './components/Logo.jsx'
 import Landing from './pages/Landing.jsx'
 import Auth from './pages/Auth.jsx'
+import Forgot from './pages/Forgot.jsx'
 import Feed from './pages/Feed.jsx'
 import Tasks from './pages/Tasks.jsx'
 import Track from './pages/Track.jsx'
@@ -28,6 +29,7 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={user ? <Navigate to="/app" replace /> : <Auth mode="login" />} />
       <Route path="/register" element={user ? <Navigate to="/app" replace /> : <Auth mode="register" />} />
+      <Route path="/forgot" element={user ? <Navigate to="/app" replace /> : <Forgot />} />
       <Route path="/app" element={user ? <AppShell /> : <Navigate to="/login" replace />}>
         <Route index element={<Feed />} />
         <Route path="tasks" element={<Tasks />} />

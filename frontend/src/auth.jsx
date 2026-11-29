@@ -47,7 +47,14 @@ export function AuthProvider({ children }) {
     async (body) => finish(await api('/auth/register', { method: 'POST', body })),
     [finish],
   )
+  const resetPassword = useCallback(
+    async (body) => finish(await api('/auth/reset', { method: 'POST', body })),
+    [finish],
+  )
 
-  const value = useMemo(() => ({ user, ready, setUser, login, register, logout }), [user, ready, login, register, logout])
+  const value = useMemo(
+    () => ({ user, ready, setUser, login, register, resetPassword, logout }),
+    [user, ready, login, register, resetPassword, logout],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -46,6 +46,12 @@ export default {
     menteeHint: 'İnkişaf etmək istəyirəm', mentorHint: 'Başqalarına yol göstərirəm', loginCta: 'Daxil ol', registerCta: 'Hesab yarat',
     noAccount: 'Hesabınız yoxdur?', haveAccount: 'Artıq hesabınız var?',
   },
+  forgot: {
+    link: 'Şifrəni unutmusunuz?', title: 'Şifrənin bərpası', lead: 'Qeydiyyatdan keçdiyiniz e-poçtu yazın, sizə 6 rəqəmli kod göndərək.',
+    send: 'Kodu göndər', checkTitle: 'E-poçtunuzu yoxlayın', checkLead: '{email} ünvanı ilə hesab varsa, ona 6 rəqəmli kod göndərdik. Kod 15 dəqiqə etibarlıdır.',
+    code: 'Məktubdakı kod', newPassword: 'Yeni şifrə', save: 'Yeni şifrəni saxla', otherEmail: 'Başqa e-poçt yazın',
+    back: 'Girişə qayıt', done: 'Şifrəniz yeniləndi',
+  },
   errors: {
     no_group: 'Qrup seçin.', name_required: 'Ad yazın.', generic: 'Xəta baş verdi. Yenidən cəhd edin.', network: 'Serverlə əlaqə yoxdur.',
     email_taken: 'Bu e-poçt artıq qeydiyyatdan keçib.', invalid_credentials: 'E-poçt və ya şifrə yanlışdır.',
