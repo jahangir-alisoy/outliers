@@ -28,7 +28,6 @@ export function dayKey(d) {
   return `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`
 }
 
-/** Whole days from today until a yyyy-mm-dd date (negative = past). */
 export function daysUntil(date) {
   if (!date) return null
   const d = parse(date)
@@ -56,7 +55,6 @@ const KNOWN_SITES = [
   [/(^|\.)loom\.com$/, 'Loom'],
 ]
 
-/** "Google Drive · drive.google.com/file/d/1a2b…" — readable label for a submitted link. */
 export function linkLabel(url) {
   try {
     const u = new URL(url)
@@ -76,10 +74,6 @@ const BASES = {
   instagram: 'https://instagram.com/',
 }
 
-/**
- * Accepts a full URL ("https://github.com/name"), a domain path ("github.com/name"),
- * a username ("name") or a handle ("@name") and returns the profile link.
- */
 export function socialHref(kind, value) {
   const v = (value || '').trim()
   if (!v || v === '@') return null

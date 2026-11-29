@@ -10,7 +10,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 
-/** Permission checks shared by controllers, plus small error helpers. */
 @Component
 public class Access {
     public record ConnState(String state, Long id) {}
@@ -33,7 +32,6 @@ public class Access {
         if (!isMentorOf(mentorId, menteeId)) throw forbidden();
     }
 
-    /** A mentee's track (goals, tasks, achievements) is visible to the mentee and their active mentors. */
     public void requireTrackAccess(User viewer, Long menteeId) {
         if (viewer.getId().equals(menteeId)) return;
         if (viewer.getRole() == User.Role.MENTOR && isMentorOf(viewer.getId(), menteeId)) return;
@@ -57,7 +55,6 @@ public class Access {
         return mentorships.findByMentor_IdAndMentee_Id(mentor.getId(), mentee.getId());
     }
 
-    /** SELF, NA (same role), NONE, PENDING_OUT, PENDING_IN or ACTIVE — from the point of view of {@code me}. */
     public ConnState state(User me, User other, Mentorship m) {
         if (me.getId().equals(other.getId())) return new ConnState("SELF", null);
         if (me.getRole() == other.getRole()) return new ConnState("NA", null);

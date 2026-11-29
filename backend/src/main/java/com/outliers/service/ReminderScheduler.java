@@ -17,11 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Daily email reminders:
- *  - mentees get a digest of open tasks that are overdue or due within 2 days
- *  - mentors get a note about submissions waiting for their review
- */
 @Component
 public class ReminderScheduler {
     private static final Logger log = LoggerFactory.getLogger(ReminderScheduler.class);

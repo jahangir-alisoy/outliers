@@ -147,7 +147,7 @@ function Thread({ otherId, onActivity }) {
         onActivity()
       })
       .catch(() => setMsgs([]))
-  }, [otherId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [otherId])
 
   useInterval(() => {
     if (msgs === null) return
@@ -166,7 +166,7 @@ function Thread({ otherId, onActivity }) {
     if (!el || !msgs) return
     el.scrollTo({ top: el.scrollHeight, behavior: first.current ? 'auto' : 'smooth' })
     first.current = false
-  }, [msgs?.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [msgs?.length])
 
   const send = async () => {
     const content = text.trim()

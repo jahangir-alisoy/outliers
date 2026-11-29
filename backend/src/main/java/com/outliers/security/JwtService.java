@@ -22,7 +22,6 @@ public class JwtService {
 
     public JwtService(@Value("${app.jwt-secret}") String secret,
                       @Value("${app.jwt-ttl-hours:168}") long ttlHours) throws NoSuchAlgorithmException {
-        // Hash the secret so any length works and always yields a 256-bit HMAC key.
         byte[] digest = MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.UTF_8));
         this.key = Keys.hmacShaKeyFor(digest);
         this.ttlHours = ttlHours;

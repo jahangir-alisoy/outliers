@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Stores uploaded images and files on disk and serves them under /uploads/**. */
 @Service
 public class StorageService {
     private static final Map<String, String> TYPES = Map.of(
@@ -27,7 +26,6 @@ public class StorageService {
             "image/webp", "webp",
             "image/gif", "gif");
 
-    /** Files mentees can attach to a submission. No html/svg/scripts, so nothing can run in the browser. */
     private static final Set<String> FILE_TYPES = Set.of(
             "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf", "txt", "md", "csv",
             "zip", "png", "jpg", "jpeg", "webp", "gif");

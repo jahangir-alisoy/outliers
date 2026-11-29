@@ -33,7 +33,6 @@ export function AuthProvider({ children }) {
     (res) => {
       token.set(res.token)
       setUser(res.user)
-      // Use the language saved on the account unless this browser already picked one.
       if (!read('outliers.lang') && res.user.language) setLang(res.user.language)
       return res.user
     },

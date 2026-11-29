@@ -39,7 +39,6 @@ export function ThemeProvider({ children }) {
     [systemDark],
   )
 
-  /** Toggle light/dark with a circular reveal from the click point (View Transitions where supported). */
   const toggle = useCallback(
     (event) => {
       const next = resolved === 'dark' ? 'light' : 'dark'

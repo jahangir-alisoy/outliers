@@ -198,7 +198,6 @@ export default function Landing() {
   )
 }
 
-/** A composed preview built from the app's own components. */
 function HeroVisual() {
   const { t } = useI18n()
   const weeks = [2, 3, 1, 4, 3, 5, 4, 6]

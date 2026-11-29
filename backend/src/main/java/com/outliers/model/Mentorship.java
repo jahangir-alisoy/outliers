@@ -6,7 +6,6 @@ import lombok.Setter;
 
 import java.time.Instant;
 
-/** A mentor-mentee connection. Created as PENDING by either side, becomes ACTIVE when the other side accepts. */
 @Entity
 @Table(name = "mentorships", uniqueConstraints = @UniqueConstraint(columnNames = {"mentor_id", "mentee_id"}))
 @Getter

@@ -40,7 +40,7 @@ export default function Feed() {
       setPosts([])
       toast(errorText(t, e), 'error')
     })
-  }, [load]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [load])
 
   const loadMore = async () => {
     setLoadingMore(true)

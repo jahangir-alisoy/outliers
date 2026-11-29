@@ -20,7 +20,6 @@ export const setUnauthorizedHandler = (fn) => {
   onUnauthorized = fn
 }
 
-/** fetch wrapper: JSON in/out, bearer token, errors as ApiError with the backend's message code. */
 export async function api(path, { method = 'GET', body, form } = {}) {
   const headers = {}
   const t = token.get()

@@ -17,7 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
-/** Every error leaves the API as {"message": "<code>"}; the frontend translates the code. */
 @RestControllerAdvice
 public class ErrorHandler {
     private static final Logger log = LoggerFactory.getLogger(ErrorHandler.class);

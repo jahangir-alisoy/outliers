@@ -202,7 +202,6 @@ export default function People() {
   )
 }
 
-/** Connect / pending / accept for the other role; message for connections and people with the same role. */
 function DirectoryActions({ person, onConnect, onAccept }) {
   const { t } = useI18n()
   switch (person.connection) {

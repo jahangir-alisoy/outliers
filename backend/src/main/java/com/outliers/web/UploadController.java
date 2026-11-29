@@ -21,14 +21,12 @@ public class UploadController {
         this.storage = storage;
     }
 
-    /** Images for posts. Returns {"url": "/uploads/..."}. */
     @PostMapping("/image")
     public Map<String, String> image(@RequestParam("file") MultipartFile file) {
         current.id();
         return Map.of("url", storage.saveImage(file));
     }
 
-    /** Documents, images and archives for task submissions. */
     @PostMapping("/file")
     public Dtos.FileDto file(@RequestParam("file") MultipartFile file) {
         current.id();

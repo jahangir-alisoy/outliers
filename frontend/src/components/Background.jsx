@@ -1,4 +1,3 @@
-/** Soft drifting light behind the glass — gives the translucent surfaces something to refract. */
 export default function Background() {
   return (
     <div className="bg" aria-hidden="true">

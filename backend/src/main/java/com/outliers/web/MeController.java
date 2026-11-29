@@ -26,7 +26,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/me")
 public class MeController {
-    /** Partial update: null = keep, "" = clear. */
     public record UpdateRequest(@Size(max = 60) String firstName, @Size(max = 60) String lastName,
                                 @Size(max = 120) String headline, @Size(max = 2000) String bio,
                                 @Size(max = 80) String location, @Size(max = 200) String linkedin,
@@ -122,7 +121,6 @@ public class MeController {
         return Map.of("ok", true);
     }
 
-    /** Permanently deletes the account and all of its data. Requires the current password. */
     @PostMapping("/delete")
     public Map<String, Boolean> deleteAccount(@Valid @RequestBody DeleteRequest r) {
         User u = current.get();
@@ -131,7 +129,6 @@ public class MeController {
         return Map.of("deleted", true);
     }
 
-    /** Emails a 6-digit code to verify the account's email address. */
     @PostMapping("/verification")
     public VerificationService.Sent sendVerificationCode() {
         return verification.send(current.get());
@@ -142,7 +139,6 @@ public class MeController {
         return Dtos.me(verification.confirm(current.get(), r.code()));
     }
 
-    /** Badge counts for the navigation. */
     @GetMapping("/summary")
     public Map<String, Long> summary() {
         User u = current.get();

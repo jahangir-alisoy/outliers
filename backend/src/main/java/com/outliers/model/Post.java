@@ -15,7 +15,6 @@ import java.util.Set;
 @Getter
 @Setter
 public class Post {
-    /** PUBLIC: everyone · CONNECTIONS: my mentors / mentees · CUSTOM: selected people · PRIVATE: only me */
     public enum Visibility { PUBLIC, CONNECTIONS, CUSTOM, PRIVATE }
 
     @Id

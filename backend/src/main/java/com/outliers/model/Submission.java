@@ -8,7 +8,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-/** What a mentee sends for review: a message, links and files. The mentor's answer is stored on it too. */
 @Entity
 @Table(name = "submissions")
 @Getter

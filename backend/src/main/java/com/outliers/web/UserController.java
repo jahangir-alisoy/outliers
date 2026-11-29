@@ -28,7 +28,6 @@ public class UserController {
         this.access = access;
     }
 
-    /** People directory (everyone, or one role), with my connection state to each person. */
     @GetMapping
     public List<Dtos.Person> list(@RequestParam(required = false) User.Role role, @RequestParam(required = false) String q) {
         User me = current.get();

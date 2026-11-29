@@ -60,7 +60,6 @@ public class ConnectionController {
         Optional<Mentorship> existing = access.between(me, other);
         if (existing.isPresent()) {
             Mentorship m = existing.get();
-            // They already asked me: connecting back simply accepts.
             if (m.getStatus() == Mentorship.Status.PENDING && !m.getRequestedBy().getId().equals(me.getId())) {
                 m.setStatus(Mentorship.Status.ACTIVE);
                 mentorships.save(m);
@@ -92,7 +91,6 @@ public class ConnectionController {
         return dto(m, me.getId());
     }
 
-    /** Decline, cancel or remove — either side may do it. */
     @DeleteMapping("/{id}")
     public void remove(@PathVariable Long id) {
         Long me = current.id();

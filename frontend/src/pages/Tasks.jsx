@@ -30,7 +30,7 @@ export default function Tasks() {
   const [tab, setTab] = useState('active')
   const [menteeFilter, setMenteeFilter] = useState('')
   const [mentees, setMentees] = useState([])
-  const [form, setForm] = useState(null) // null | {} (new) | task (edit)
+  const [form, setForm] = useState(null)
   const [detailId, setDetailId] = useState(null)
   const [submitting, setSubmitting] = useState(null)
   const [reviewing, setReviewing] = useState(null)
@@ -44,7 +44,7 @@ export default function Tasks() {
         setTasks([])
         toast(errorText(t, e), 'error')
       })
-  }, [mentor, menteeFilter]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mentor, menteeFilter])
 
   useEffect(() => {
     load()
@@ -345,7 +345,6 @@ function FileIcon({ name, size = 16 }) {
   return <File size={size} />
 }
 
-/** One round of review: what the mentee sent and what the mentor answered. */
 function SubmissionView({ s, n }) {
   const { t, lang } = useI18n()
   return (
@@ -475,7 +474,6 @@ function TaskDetail({ task, mentor, onClose, onEdit, onDelete, ...handlers }) {
   )
 }
 
-/** Mentee: send a message, links and files for review. */
 function SubmitModal({ task, onClose, onDone }) {
   const { t } = useI18n()
   const toast = useToast()
@@ -652,7 +650,6 @@ function SubmitModal({ task, onClose, onDone }) {
   )
 }
 
-/** Mentor: see what was submitted, then approve or send back with feedback. */
 function ReviewModal({ task, onClose, onDone }) {
   const { t } = useI18n()
   const toast = useToast()
@@ -715,7 +712,6 @@ function ReviewModal({ task, onClose, onDone }) {
   )
 }
 
-/** Mentor: email a reminder with a personal message to this mentee, or everyone who got the same task. */
 function RemindModal({ task, onClose, onDone }) {
   const { t, lang } = useI18n()
   const toast = useToast()
@@ -819,9 +815,8 @@ function TaskForm({ open, task, mentees, onClose, onSaved }) {
       setF(BLANK)
       setSelected(mentees.length === 1 ? [mentees[0].id] : [])
     }
-  }, [open, task]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, task])
 
-  // A goal belongs to one mentee, so it can only be linked when exactly one is selected.
   const single = selected.length === 1 ? selected[0] : null
 
   useEffect(() => {
@@ -832,7 +827,7 @@ function TaskForm({ open, task, mentees, onClose, onSaved }) {
     api(`/goals?menteeId=${single}`)
       .then((g) => setGoals(g.filter((x) => x.status === 'ACTIVE' || String(x.id) === f.goalId)))
       .catch(() => setGoals([]))
-  }, [open, single]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, single])
 
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
   const all = mentees.length > 0 && selected.length === mentees.length

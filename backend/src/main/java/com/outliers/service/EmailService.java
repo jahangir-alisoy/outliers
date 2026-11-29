@@ -10,10 +10,6 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-/**
- * Sends HTML mail through Google SMTP (MAIL_USERNAME + MAIL_APP_PASSWORD).
- * When MAIL_USERNAME is empty, mails are only logged, so local development works without credentials.
- */
 @Service
 public class EmailService {
     private static final Logger log = LoggerFactory.getLogger(EmailService.class);

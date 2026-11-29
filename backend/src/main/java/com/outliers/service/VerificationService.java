@@ -13,7 +13,6 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 
-/** Email verification with a 6-digit one-time code (valid 10 minutes, 5 attempts, resend after 60 seconds). */
 @Service
 public class VerificationService {
     private static final Logger log = LoggerFactory.getLogger(VerificationService.class);

@@ -12,7 +12,6 @@ export function useMedia(query) {
   return match
 }
 
-/** setInterval that always calls the latest callback and skips ticks while the tab is hidden. */
 export function useInterval(fn, ms) {
   const ref = useRef(fn)
   ref.current = fn

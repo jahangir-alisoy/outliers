@@ -1,4 +1,3 @@
-// localStorage can throw (private mode, blocked storage) — never let that break the app.
 export function read(key) {
   try {
     return localStorage.getItem(key)
@@ -12,6 +11,5 @@ export function write(key, value) {
     if (value === null || value === undefined) localStorage.removeItem(key)
     else localStorage.setItem(key, value)
   } catch {
-    /* ignore */
   }
 }

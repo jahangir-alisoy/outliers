@@ -60,7 +60,6 @@ public class User {
     @Column(nullable = false)
     private boolean emailVerified = false;
 
-    /** BCrypt hash of the pending one-time code. */
     @Column(length = 100)
     private String verifyCodeHash;
 

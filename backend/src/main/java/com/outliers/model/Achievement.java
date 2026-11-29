@@ -6,7 +6,6 @@ import lombok.Setter;
 
 import java.time.Instant;
 
-/** Awarded by a mentor to a mentee. */
 @Entity
 @Table(name = "achievements")
 @Getter

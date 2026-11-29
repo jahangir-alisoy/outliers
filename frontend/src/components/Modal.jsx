@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useDragControls } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useMedia } from '../lib/hooks.js'
 
-/** Centered glass dialog on desktop, draggable bottom sheet on phones. */
 export default function Modal({ open, onClose, title, children, footer, size = 'md' }) {
   const mobile = useMedia('(max-width: 640px)')
   const drag = useDragControls()

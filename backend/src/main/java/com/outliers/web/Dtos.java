@@ -6,7 +6,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
-/** API response shapes. Entities never leave the server directly. */
 public final class Dtos {
     private Dtos() {}
 
@@ -53,8 +52,6 @@ public final class Dtos {
 
     public record Conversation(UserLite user, MessageDto last, long unread) {}
 
-    // ---------------------------------------------------------------------------------------------
-
     public static UserLite lite(User u) {
         if (u == null) return null;
         return new UserLite(u.getId(), u.getFirstName(), u.getLastName(), u.getRole().name(), u.getHeadline(),
@@ -90,7 +87,6 @@ public final class Dtos {
         return task(t, 1);
     }
 
-    /** @param groupSize how many mentees received the same task (1 for a personal task) */
     public static TaskDto task(Task t, int groupSize) {
         Goal g = t.getGoal();
         return new TaskDto(t.getId(), lite(t.getMentor()), lite(t.getMentee()), g != null ? g.getId() : null,
