@@ -122,6 +122,11 @@ export default function Auth({ mode }) {
           </span>
           {register && <PasswordStrength value={f.password} />}
         </Field>
+        {!register && (
+          <Link to="/forgot" state={{ email: f.email }} className="auth-forgot">
+            {t('forgot.link')}
+          </Link>
+        )}
 
         <AnimatePresence>
           {error && (
