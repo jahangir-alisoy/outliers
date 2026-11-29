@@ -2,12 +2,10 @@ package com.outliers.web;
 
 import com.outliers.model.Achievement;
 import com.outliers.model.Goal;
-import com.outliers.model.Mentorship;
 import com.outliers.model.Task;
 import com.outliers.model.User;
 import com.outliers.repo.AchievementRepository;
 import com.outliers.repo.GoalRepository;
-import com.outliers.repo.MentorshipRepository;
 import com.outliers.repo.TaskRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
@@ -48,17 +46,15 @@ public class TrackController {
     private final TaskRepository tasks;
     private final GoalRepository goals;
     private final AchievementRepository achievements;
-    private final MentorshipRepository mentorships;
     private final Access access;
 
     public TrackController(CurrentUser current, UserRepository users, TaskRepository tasks, GoalRepository goals,
-                           AchievementRepository achievements, MentorshipRepository mentorships, Access access) {
+                           AchievementRepository achievements, Access access) {
         this.current = current;
         this.users = users;
         this.tasks = tasks;
         this.goals = goals;
         this.achievements = achievements;
-        this.mentorships = mentorships;
         this.access = access;
     }
 
@@ -92,8 +88,7 @@ public class TrackController {
     public List<MenteeCard> mentees() {
         User me = current.get();
         if (me.getRole() != User.Role.MENTOR) throw Access.forbidden();
-        return mentorships.findByMentor_IdAndStatus(me.getId(), Mentorship.Status.ACTIVE).stream().map(m -> {
-            User mentee = m.getMentee();
+        return access.mentees(me.getId()).stream().map(mentee -> {
             List<Task> ts = tasks.findByMentee_IdOrderByCreatedAtDesc(mentee.getId());
             List<Goal> gs = goals.findByMentee_IdOrderByCreatedAtDesc(mentee.getId());
             int count = achievements.findByMentee_IdOrderByCreatedAtDesc(mentee.getId()).size();

@@ -25,7 +25,7 @@ public final class Dtos {
     public record Person(Long id, String firstName, String lastName, String role, String headline, String avatarUrl,
                          String location, String connection, Long connectionId, boolean verified) {}
 
-    public record Connection(Long id, UserLite user, String status, boolean incoming, Instant createdAt) {}
+    public record ConnectionDto(Long id, UserLite user, String status, boolean incoming, Instant createdAt) {}
 
     public record PostDto(Long id, UserLite author, String content, String imageUrl, String visibility,
                           List<UserLite> viewers, int likes, boolean liked, long comments, Instant createdAt, boolean mine) {}

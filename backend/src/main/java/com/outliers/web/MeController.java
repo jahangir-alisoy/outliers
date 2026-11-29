@@ -1,9 +1,9 @@
 package com.outliers.web;
 
-import com.outliers.model.Mentorship;
+import com.outliers.model.Connection;
 import com.outliers.model.Task;
 import com.outliers.model.User;
-import com.outliers.repo.MentorshipRepository;
+import com.outliers.repo.ConnectionRepository;
 import com.outliers.repo.MessageRepository;
 import com.outliers.repo.TaskRepository;
 import com.outliers.repo.UserRepository;
@@ -43,20 +43,20 @@ public class MeController {
     private final StorageService storage;
     private final PasswordEncoder encoder;
     private final MessageRepository messages;
-    private final MentorshipRepository mentorships;
+    private final ConnectionRepository connections;
     private final TaskRepository tasks;
     private final VerificationService verification;
     private final AccountService accounts;
 
     public MeController(CurrentUser current, UserRepository users, StorageService storage, PasswordEncoder encoder,
-                        MessageRepository messages, MentorshipRepository mentorships, TaskRepository tasks,
+                        MessageRepository messages, ConnectionRepository connections, TaskRepository tasks,
                         VerificationService verification, AccountService accounts) {
         this.current = current;
         this.users = users;
         this.storage = storage;
         this.encoder = encoder;
         this.messages = messages;
-        this.mentorships = mentorships;
+        this.connections = connections;
         this.tasks = tasks;
         this.verification = verification;
         this.accounts = accounts;
@@ -147,7 +147,7 @@ public class MeController {
                 : tasks.countByMentor_IdAndStatus(u.getId(), Task.Status.SUBMITTED);
         return Map.of(
                 "unreadMessages", messages.countByRecipient_IdAndReadAtIsNull(u.getId()),
-                "pendingRequests", mentorships.countIncoming(u.getId(), Mentorship.Status.PENDING),
+                "pendingRequests", connections.countIncoming(u.getId(), Connection.Status.PENDING),
                 "openTasks", openTasks);
     }
 }

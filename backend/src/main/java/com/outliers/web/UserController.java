@@ -1,8 +1,8 @@
 package com.outliers.web;
 
-import com.outliers.model.Mentorship;
+import com.outliers.model.Connection;
 import com.outliers.model.User;
-import com.outliers.repo.MentorshipRepository;
+import com.outliers.repo.ConnectionRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
@@ -18,21 +18,21 @@ import java.util.Map;
 public class UserController {
     private final CurrentUser current;
     private final UserRepository users;
-    private final MentorshipRepository mentorships;
+    private final ConnectionRepository connections;
     private final Access access;
 
-    public UserController(CurrentUser current, UserRepository users, MentorshipRepository mentorships, Access access) {
+    public UserController(CurrentUser current, UserRepository users, ConnectionRepository connections, Access access) {
         this.current = current;
         this.users = users;
-        this.mentorships = mentorships;
+        this.connections = connections;
         this.access = access;
     }
 
     @GetMapping
     public List<Dtos.Person> list(@RequestParam(required = false) User.Role role, @RequestParam(required = false) String q) {
         User me = current.get();
-        Map<Long, Mentorship> links = new HashMap<>();
-        for (Mentorship m : mentorships.findInvolving(me.getId())) links.put(Access.otherId(m, me.getId()), m);
+        Map<Long, Connection> links = new HashMap<>();
+        for (Connection c : connections.findInvolving(me.getId())) links.put(c.other(me.getId()).getId(), c);
         String needle = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
         List<User> people = role != null
                 ? users.findTop200ByRoleAndIdNotOrderByCreatedAtDesc(role, me.getId())
@@ -50,7 +50,7 @@ public class UserController {
     public Dtos.Profile get(@PathVariable Long id) {
         User me = current.get();
         User u = users.findById(id).orElseThrow(Access::notFound);
-        Access.ConnState st = access.state(me, u, access.between(me, u).orElse(null));
+        Access.ConnState st = access.state(me, u, access.between(me.getId(), u.getId()).orElse(null));
         return Dtos.profile(u, st.state(), st.id());
     }
 

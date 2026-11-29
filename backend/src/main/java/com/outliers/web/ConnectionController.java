@@ -1,8 +1,8 @@
 package com.outliers.web;
 
-import com.outliers.model.Mentorship;
+import com.outliers.model.Connection;
 import com.outliers.model.User;
-import com.outliers.repo.MentorshipRepository;
+import com.outliers.repo.ConnectionRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
@@ -23,89 +23,85 @@ public class ConnectionController {
 
     private final CurrentUser current;
     private final UserRepository users;
-    private final MentorshipRepository mentorships;
+    private final ConnectionRepository connections;
     private final Access access;
     private final Notifier notifier;
 
-    public ConnectionController(CurrentUser current, UserRepository users, MentorshipRepository mentorships,
+    public ConnectionController(CurrentUser current, UserRepository users, ConnectionRepository connections,
                                 Access access, Notifier notifier) {
         this.current = current;
         this.users = users;
-        this.mentorships = mentorships;
+        this.connections = connections;
         this.access = access;
         this.notifier = notifier;
     }
 
     @GetMapping
-    public Map<String, List<Dtos.Connection>> list() {
+    public Map<String, List<Dtos.ConnectionDto>> list() {
         Long me = current.id();
-        List<Dtos.Connection> active = new ArrayList<>();
-        List<Dtos.Connection> incoming = new ArrayList<>();
-        List<Dtos.Connection> outgoing = new ArrayList<>();
-        for (Mentorship m : mentorships.findInvolving(me)) {
-            Dtos.Connection c = dto(m, me);
-            if (m.getStatus() == Mentorship.Status.ACTIVE) active.add(c);
-            else if (c.incoming()) incoming.add(c);
-            else outgoing.add(c);
+        List<Dtos.ConnectionDto> active = new ArrayList<>();
+        List<Dtos.ConnectionDto> incoming = new ArrayList<>();
+        List<Dtos.ConnectionDto> outgoing = new ArrayList<>();
+        for (Connection c : connections.findInvolving(me)) {
+            Dtos.ConnectionDto dto = dto(c, me);
+            if (c.getStatus() == Connection.Status.ACTIVE) active.add(dto);
+            else if (dto.incoming()) incoming.add(dto);
+            else outgoing.add(dto);
         }
         return Map.of("active", active, "incoming", incoming, "outgoing", outgoing);
     }
 
     @PostMapping
-    public Dtos.Connection create(@Valid @RequestBody CreateRequest r) {
+    public Dtos.ConnectionDto create(@Valid @RequestBody CreateRequest r) {
         User me = current.get();
         User other = users.findById(r.userId()).orElseThrow(Access::notFound);
-        if (other.getId().equals(me.getId()) || other.getRole() == me.getRole()) throw Access.bad("same_role");
+        if (other.getId().equals(me.getId())) throw Access.bad("bad_request");
 
-        Optional<Mentorship> existing = access.between(me, other);
+        Optional<Connection> existing = access.between(me.getId(), other.getId());
         if (existing.isPresent()) {
-            Mentorship m = existing.get();
-            if (m.getStatus() == Mentorship.Status.PENDING && !m.getRequestedBy().getId().equals(me.getId())) {
-                m.setStatus(Mentorship.Status.ACTIVE);
-                mentorships.save(m);
+            Connection c = existing.get();
+            if (c.getStatus() == Connection.Status.PENDING && !c.getRequestedBy().getId().equals(me.getId())) {
+                c.setStatus(Connection.Status.ACTIVE);
+                connections.save(c);
                 notifier.connectionAccepted(other, me);
-                return dto(m, me.getId());
+                return dto(c, me.getId());
             }
             throw Access.conflict("already_exists");
         }
 
-        Mentorship m = new Mentorship();
-        m.setMentor(me.getRole() == User.Role.MENTOR ? me : other);
-        m.setMentee(me.getRole() == User.Role.MENTEE ? me : other);
-        m.setRequestedBy(me);
-        mentorships.save(m);
+        Connection c = new Connection();
+        boolean meFirst = me.getId() < other.getId();
+        c.setUserA(meFirst ? me : other);
+        c.setUserB(meFirst ? other : me);
+        c.setRequestedBy(me);
+        connections.save(c);
         notifier.connectionRequest(other, me);
-        return dto(m, me.getId());
+        return dto(c, me.getId());
     }
 
     @PostMapping("/{id}/accept")
-    public Dtos.Connection accept(@PathVariable Long id) {
+    public Dtos.ConnectionDto accept(@PathVariable Long id) {
         User me = current.get();
-        Mentorship m = mentorships.findById(id).orElseThrow(Access::notFound);
-        if (!involves(m, me.getId()) || m.getRequestedBy().getId().equals(me.getId())) throw Access.forbidden();
-        if (m.getStatus() != Mentorship.Status.ACTIVE) {
-            m.setStatus(Mentorship.Status.ACTIVE);
-            mentorships.save(m);
-            notifier.connectionAccepted(m.getRequestedBy(), me);
+        Connection c = connections.findById(id).orElseThrow(Access::notFound);
+        if (!c.involves(me.getId()) || c.getRequestedBy().getId().equals(me.getId())) throw Access.forbidden();
+        if (c.getStatus() != Connection.Status.ACTIVE) {
+            c.setStatus(Connection.Status.ACTIVE);
+            connections.save(c);
+            notifier.connectionAccepted(c.getRequestedBy(), me);
         }
-        return dto(m, me.getId());
+        return dto(c, me.getId());
     }
 
     @DeleteMapping("/{id}")
     public void remove(@PathVariable Long id) {
         Long me = current.id();
-        Mentorship m = mentorships.findById(id).orElseThrow(Access::notFound);
-        if (!involves(m, me)) throw Access.forbidden();
-        mentorships.delete(m);
+        Connection c = connections.findById(id).orElseThrow(Access::notFound);
+        if (!c.involves(me)) throw Access.forbidden();
+        connections.delete(c);
     }
 
-    private static boolean involves(Mentorship m, Long id) {
-        return m.getMentor().getId().equals(id) || m.getMentee().getId().equals(id);
-    }
-
-    private static Dtos.Connection dto(Mentorship m, Long me) {
-        User other = m.getMentor().getId().equals(me) ? m.getMentee() : m.getMentor();
-        return new Dtos.Connection(m.getId(), Dtos.lite(other), m.getStatus().name(),
-                !m.getRequestedBy().getId().equals(me), m.getCreatedAt());
+    private static Dtos.ConnectionDto dto(Connection c, Long me) {
+        return new Dtos.ConnectionDto(c.getId(), Dtos.lite(c.other(me)), c.getStatus().name(),
+                !c.getRequestedBy().getId().equals(me), c.getCreatedAt());
     }
 }
