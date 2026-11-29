@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CalendarCheck, GraduationCap, Home, ListChecks, LogOut, MessagesSquare, Settings, TrendingUp, UserRound, Users } from 'lucide-react'
@@ -10,7 +10,7 @@ import { fullName } from '../lib/format.js'
 import Background from './Background.jsx'
 import { Logo } from './Logo.jsx'
 import Modal from './Modal.jsx'
-import { Avatar, UserName } from './ui.jsx'
+import { Avatar, Skeletons, UserName } from './ui.jsx'
 
 export default function AppShell() {
   const { user, logout } = useAuth()
@@ -85,7 +85,9 @@ export default function AppShell() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease }}
         >
-          <Outlet context={{ summary, reloadSummary: loadSummary }} />
+          <Suspense fallback={<Skeletons n={3} />}>
+            <Outlet context={{ summary, reloadSummary: loadSummary }} />
+          </Suspense>
         </motion.div>
       </main>
 
