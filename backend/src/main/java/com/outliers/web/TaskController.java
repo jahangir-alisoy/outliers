@@ -1,5 +1,9 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.BadRequestException;
+import com.outliers.handler.exception.ForbiddenException;
+import com.outliers.handler.exception.NotFoundException;
+import com.outliers.handler.exception.TooManyRequestsException;
 import com.outliers.model.Attachment;
 import com.outliers.model.Goal;
 import com.outliers.model.Submission;
@@ -11,6 +15,7 @@ import com.outliers.repository.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
 import com.outliers.service.Notifier;
+import com.outliers.util.enums.ErrorCode;
 import com.outliers.util.enums.Role;
 import com.outliers.util.enums.SubmissionOutcome;
 import com.outliers.util.enums.TaskPriority;
@@ -20,10 +25,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -90,8 +93,8 @@ public class TaskController {
     public List<Dtos.TaskDto> create(@Valid @RequestBody TaskRequest r) {
         User me = mentor();
         List<Long> ids = r.menteeIds() == null ? List.of() : r.menteeIds().stream().filter(Objects::nonNull).distinct().toList();
-        if (ids.isEmpty()) throw Access.bad("mentee_required");
-        if (r.goalId() != null && ids.size() != 1) throw Access.bad("goal_single_mentee");
+        if (ids.isEmpty()) throw new BadRequestException(ErrorCode.MENTEE_REQUIRED);
+        if (r.goalId() != null && ids.size() != 1) throw new BadRequestException(ErrorCode.GOAL_SINGLE_MENTEE);
         ids.forEach(id -> access.requireMentorOf(me.getId(), id));
 
         String batchId = ids.size() > 1 ? UUID.randomUUID().toString() : null;
@@ -99,7 +102,7 @@ public class TaskController {
         for (Long menteeId : ids) {
             Task t = new Task();
             t.setMentor(me);
-            t.setMentee(users.findById(menteeId).orElseThrow(Access::notFound));
+            t.setMentee(users.findById(menteeId).orElseThrow(NotFoundException::new));
             t.setBatchId(batchId);
             apply(t, r);
             created.add(tasks.save(t));
@@ -121,10 +124,10 @@ public class TaskController {
         Task t = find(id);
         boolean isMentor = t.getMentor().getId().equals(me.getId());
         boolean isMentee = t.getMentee().getId().equals(me.getId());
-        if (!isMentor && !isMentee) throw Access.forbidden();
-        if (r.status() == TaskStatus.SUBMITTED) throw Access.bad("bad_request");
+        if (!isMentor && !isMentee) throw new ForbiddenException();
+        if (r.status() == TaskStatus.SUBMITTED) throw new BadRequestException();
         TaskStatus prev = t.getStatus();
-        if (!isMentor && (r.status() == TaskStatus.DONE || prev == TaskStatus.DONE)) throw Access.forbidden();
+        if (!isMentor && (r.status() == TaskStatus.DONE || prev == TaskStatus.DONE)) throw new ForbiddenException();
 
         t.setStatus(r.status());
         t.setCompletedAt(r.status() == TaskStatus.DONE ? (prev == TaskStatus.DONE ? t.getCompletedAt() : Instant.now()) : null);
@@ -136,13 +139,13 @@ public class TaskController {
     public Dtos.TaskDto submit(@PathVariable Long id, @Valid @RequestBody SubmitRequest r) {
         User me = current.get();
         Task t = find(id);
-        if (!t.getMentee().getId().equals(me.getId())) throw Access.forbidden();
-        if (t.getStatus() == TaskStatus.SUBMITTED || t.getStatus() == TaskStatus.DONE) throw Access.bad("bad_request");
+        if (!t.getMentee().getId().equals(me.getId())) throw new ForbiddenException();
+        if (t.getStatus() == TaskStatus.SUBMITTED || t.getStatus() == TaskStatus.DONE) throw new BadRequestException();
 
         String note = Access.clean(r.note());
         List<String> links = Inputs.links(r.links());
         List<Attachment> files = Inputs.files(r.files());
-        if (note == null && links.isEmpty() && files.isEmpty()) throw Access.bad("empty_submission");
+        if (note == null && links.isEmpty() && files.isEmpty()) throw new BadRequestException(ErrorCode.EMPTY_SUBMISSION);
 
         Submission s = new Submission();
         s.setTask(t);
@@ -161,7 +164,7 @@ public class TaskController {
     @Transactional
     public Dtos.TaskDto review(@PathVariable Long id, @Valid @RequestBody ReviewRequest r) {
         Task t = owned(id);
-        if (t.getStatus() != TaskStatus.SUBMITTED) throw Access.bad("bad_request");
+        if (t.getStatus() != TaskStatus.SUBMITTED) throw new BadRequestException();
         String feedback = Access.clean(r.feedback());
         if (!t.getSubmissions().isEmpty()) {
             Submission latest = t.getSubmissions().get(t.getSubmissions().size() - 1);
@@ -187,12 +190,12 @@ public class TaskController {
                         .toList()
                 : List.of(task);
         List<Task> open = targets.stream().filter(t -> t.getStatus() != TaskStatus.DONE).toList();
-        if (open.isEmpty()) throw Access.bad("nothing_to_remind");
+        if (open.isEmpty()) throw new BadRequestException(ErrorCode.NOTHING_TO_REMIND);
 
         Instant now = Instant.now();
         Instant cutoff = now.minus(5, ChronoUnit.MINUTES);
         List<Task> due = open.stream().filter(t -> t.getLastReminderAt() == null || t.getLastReminderAt().isBefore(cutoff)).toList();
-        if (due.isEmpty()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too_soon");
+        if (due.isEmpty()) throw new TooManyRequestsException(ErrorCode.TOO_SOON);
 
         String message = Access.clean(r.message());
         for (Task t : due) {
@@ -223,17 +226,17 @@ public class TaskController {
 
     private User mentor() {
         User me = current.get();
-        if (me.getRole() != Role.MENTOR) throw Access.forbidden();
+        if (me.getRole() != Role.MENTOR) throw new ForbiddenException();
         return me;
     }
 
     private Task find(Long id) {
-        return tasks.findById(id).orElseThrow(Access::notFound);
+        return tasks.findById(id).orElseThrow(NotFoundException::new);
     }
 
     private Task owned(Long id) {
         Task t = find(id);
-        if (!t.getMentor().getId().equals(current.id())) throw Access.forbidden();
+        if (!t.getMentor().getId().equals(current.id())) throw new ForbiddenException();
         return t;
     }
 
@@ -243,8 +246,8 @@ public class TaskController {
         t.setDueDate(r.dueDate());
         t.setPriority(r.priority() == null ? TaskPriority.MEDIUM : r.priority());
         if (r.goalId() != null) {
-            Goal g = goals.findById(r.goalId()).orElseThrow(Access::notFound);
-            if (!g.getMentee().getId().equals(t.getMentee().getId())) throw Access.bad("goal_mismatch");
+            Goal g = goals.findById(r.goalId()).orElseThrow(NotFoundException::new);
+            if (!g.getMentee().getId().equals(t.getMentee().getId())) throw new BadRequestException(ErrorCode.GOAL_MISMATCH);
             t.setGoal(g);
         } else {
             t.setGoal(null);

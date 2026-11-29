@@ -1,7 +1,8 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.BadRequestException;
+import com.outliers.handler.exception.NotFoundException;
 import com.outliers.model.Goal;
-import com.outliers.model.Post;
 import com.outliers.model.Task;
 import com.outliers.model.User;
 import com.outliers.repository.GoalRepository;
@@ -10,6 +11,7 @@ import com.outliers.repository.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
 import com.outliers.service.MilestoneService;
+import com.outliers.util.enums.ErrorCode;
 import com.outliers.util.enums.GoalStatus;
 import com.outliers.util.enums.PostKind;
 import com.outliers.util.enums.Role;
@@ -68,10 +70,10 @@ public class GoalController {
     public Dtos.GoalDto create(@Valid @RequestBody GoalRequest r) {
         User me = current.get();
         Long menteeId = me.getRole() == Role.MENTEE ? me.getId() : r.menteeId();
-        if (menteeId == null) throw Access.bad("mentee_required");
+        if (menteeId == null) throw new BadRequestException(ErrorCode.MENTEE_REQUIRED);
         access.requireTrackAccess(me, menteeId);
         Goal g = new Goal();
-        g.setMentee(me.getId().equals(menteeId) ? me : users.findById(menteeId).orElseThrow(Access::notFound));
+        g.setMentee(me.getId().equals(menteeId) ? me : users.findById(menteeId).orElseThrow(NotFoundException::new));
         g.setCreatedBy(me);
         apply(g, r);
         return Dtos.goal(goals.save(g), List.of());
@@ -111,7 +113,7 @@ public class GoalController {
     }
 
     private Goal editable(Long id) {
-        Goal g = goals.findById(id).orElseThrow(Access::notFound);
+        Goal g = goals.findById(id).orElseThrow(NotFoundException::new);
         access.requireTrackAccess(current.get(), g.getMentee().getId());
         return g;
     }

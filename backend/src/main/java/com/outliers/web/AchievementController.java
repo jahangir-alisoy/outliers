@@ -1,7 +1,8 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.ForbiddenException;
+import com.outliers.handler.exception.NotFoundException;
 import com.outliers.model.Achievement;
-import com.outliers.model.Post;
 import com.outliers.model.User;
 import com.outliers.repository.AchievementRepository;
 import com.outliers.repository.UserRepository;
@@ -59,10 +60,10 @@ public class AchievementController {
     @Transactional
     public Dtos.AchievementDto award(@Valid @RequestBody AwardRequest r) {
         User me = current.get();
-        if (me.getRole() != Role.MENTOR) throw Access.forbidden();
+        if (me.getRole() != Role.MENTOR) throw new ForbiddenException();
         access.requireMentorOf(me.getId(), r.menteeId());
         Achievement a = new Achievement();
-        a.setMentee(users.findById(r.menteeId()).orElseThrow(Access::notFound));
+        a.setMentee(users.findById(r.menteeId()).orElseThrow(NotFoundException::new));
         a.setMentor(me);
         a.setTitle(r.title().trim());
         a.setDescription(Access.clean(r.description()));
@@ -76,8 +77,8 @@ public class AchievementController {
     @DeleteMapping("/{id}")
     @Transactional
     public void delete(@PathVariable Long id) {
-        Achievement a = achievements.findById(id).orElseThrow(Access::notFound);
-        if (!a.getMentor().getId().equals(current.id())) throw Access.forbidden();
+        Achievement a = achievements.findById(id).orElseThrow(NotFoundException::new);
+        if (!a.getMentor().getId().equals(current.id())) throw new ForbiddenException();
         milestones.remove(PostKind.ACHIEVEMENT, a.getId());
         achievements.delete(a);
     }

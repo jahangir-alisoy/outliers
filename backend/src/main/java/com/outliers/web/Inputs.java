@@ -1,8 +1,9 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.BadRequestException;
 import com.outliers.model.Attachment;
-import com.outliers.service.Access;
 import com.outliers.service.StorageService;
+import com.outliers.util.enums.ErrorCode;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.MediaType;
@@ -20,9 +21,9 @@ public final class Inputs {
         String v = raw.trim();
         if (!v.matches("(?i)^https?://.*")) v = "https://" + v;
         try {
-            if (URI.create(v).getHost() == null) throw Access.bad("bad_link");
+            if (URI.create(v).getHost() == null) throw new BadRequestException(ErrorCode.BAD_LINK);
         } catch (IllegalArgumentException e) {
-            throw Access.bad("bad_link");
+            throw new BadRequestException(ErrorCode.BAD_LINK);
         }
         return v;
     }

@@ -1,5 +1,9 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.BadRequestException;
+import com.outliers.handler.exception.ConflictException;
+import com.outliers.handler.exception.ForbiddenException;
+import com.outliers.handler.exception.NotFoundException;
 import com.outliers.model.Connection;
 import com.outliers.model.User;
 import com.outliers.repository.ConnectionRepository;
@@ -9,6 +13,7 @@ import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
 import com.outliers.service.Notifier;
 import com.outliers.util.enums.ConnectionStatus;
+import com.outliers.util.enums.ErrorCode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.web.bind.annotation.*;
@@ -58,8 +63,8 @@ public class ConnectionController {
     @PostMapping
     public Dtos.ConnectionDto create(@Valid @RequestBody CreateRequest r) {
         User me = current.get();
-        User other = users.findById(r.userId()).orElseThrow(Access::notFound);
-        if (other.getId().equals(me.getId())) throw Access.bad("bad_request");
+        User other = users.findById(r.userId()).orElseThrow(NotFoundException::new);
+        if (other.getId().equals(me.getId())) throw new BadRequestException();
 
         Optional<Connection> existing = access.between(me.getId(), other.getId());
         if (existing.isPresent()) {
@@ -70,7 +75,7 @@ public class ConnectionController {
                 notifier.connectionAccepted(other, me);
                 return dto(c, me.getId());
             }
-            throw Access.conflict("already_exists");
+            throw new ConflictException(ErrorCode.ALREADY_EXISTS);
         }
 
         Connection c = new Connection();
@@ -86,8 +91,8 @@ public class ConnectionController {
     @PostMapping("/{id}/accept")
     public Dtos.ConnectionDto accept(@PathVariable Long id) {
         User me = current.get();
-        Connection c = connections.findById(id).orElseThrow(Access::notFound);
-        if (!c.involves(me.getId()) || c.getRequestedBy().getId().equals(me.getId())) throw Access.forbidden();
+        Connection c = connections.findById(id).orElseThrow(NotFoundException::new);
+        if (!c.involves(me.getId()) || c.getRequestedBy().getId().equals(me.getId())) throw new ForbiddenException();
         if (c.getStatus() != ConnectionStatus.ACTIVE) {
             c.setStatus(ConnectionStatus.ACTIVE);
             connections.save(c);
@@ -99,8 +104,8 @@ public class ConnectionController {
     @DeleteMapping("/{id}")
     public void remove(@PathVariable Long id) {
         Long me = current.id();
-        Connection c = connections.findById(id).orElseThrow(Access::notFound);
-        if (!c.involves(me)) throw Access.forbidden();
+        Connection c = connections.findById(id).orElseThrow(NotFoundException::new);
+        if (!c.involves(me)) throw new ForbiddenException();
         groups.removeMember(c.getUserA().getId(), c.getUserB().getId());
         groups.removeMember(c.getUserB().getId(), c.getUserA().getId());
         connections.delete(c);

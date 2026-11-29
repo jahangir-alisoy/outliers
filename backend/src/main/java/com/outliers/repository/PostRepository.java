@@ -1,6 +1,5 @@
 package com.outliers.repository;
 
-import com.outliers.model.Connection;
 import com.outliers.model.Post;
 import com.outliers.util.enums.ConnectionStatus;
 import com.outliers.util.enums.PostKind;

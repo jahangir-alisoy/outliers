@@ -1,5 +1,8 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.BadRequestException;
+import com.outliers.handler.exception.ForbiddenException;
+import com.outliers.handler.exception.NotFoundException;
 import com.outliers.model.Achievement;
 import com.outliers.model.Goal;
 import com.outliers.model.Task;
@@ -10,6 +13,7 @@ import com.outliers.repository.TaskRepository;
 import com.outliers.repository.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.util.enums.ErrorCode;
 import com.outliers.util.enums.GoalStatus;
 import com.outliers.util.enums.Role;
 import com.outliers.util.enums.TaskStatus;
@@ -66,8 +70,8 @@ public class TrackController {
         User me = current.get();
         Long id = menteeId != null ? menteeId : me.getId();
         access.requireTrackAccess(me, id);
-        User mentee = users.findById(id).orElseThrow(Access::notFound);
-        if (mentee.getRole() != Role.MENTEE) throw Access.bad("not_mentee");
+        User mentee = users.findById(id).orElseThrow(NotFoundException::new);
+        if (mentee.getRole() != Role.MENTEE) throw new BadRequestException(ErrorCode.NOT_MENTEE);
 
         List<Task> ts = tasks.findByMentee_IdOrderByCreatedAtDesc(id);
         List<Goal> gs = goals.findByMentee_IdOrderByCreatedAtDesc(id);
@@ -90,7 +94,7 @@ public class TrackController {
     @GetMapping("/mentees")
     public List<MenteeCard> mentees() {
         User me = current.get();
-        if (me.getRole() != Role.MENTOR) throw Access.forbidden();
+        if (me.getRole() != Role.MENTOR) throw new ForbiddenException();
         return access.mentees(me.getId()).stream().map(mentee -> {
             List<Task> ts = tasks.findByMentee_IdOrderByCreatedAtDesc(mentee.getId());
             List<Goal> gs = goals.findByMentee_IdOrderByCreatedAtDesc(mentee.getId());

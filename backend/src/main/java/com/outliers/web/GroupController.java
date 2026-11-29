@@ -1,5 +1,8 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.BadRequestException;
+import com.outliers.handler.exception.ForbiddenException;
+import com.outliers.handler.exception.NotFoundException;
 import com.outliers.model.MenteeGroup;
 import com.outliers.model.User;
 import com.outliers.repository.MenteeGroupRepository;
@@ -7,6 +10,7 @@ import com.outliers.repository.PostRepository;
 import com.outliers.repository.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.util.enums.ErrorCode;
 import com.outliers.util.enums.Role;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
@@ -50,7 +54,7 @@ public class GroupController {
     @Transactional
     public Dtos.GroupDto create(@Valid @RequestBody GroupRequest r) {
         User me = current.get();
-        if (me.getRole() != Role.MENTOR) throw Access.forbidden();
+        if (me.getRole() != Role.MENTOR) throw new ForbiddenException();
         MenteeGroup g = new MenteeGroup();
         g.setOwner(me);
         apply(g, r, me);
@@ -75,18 +79,18 @@ public class GroupController {
     }
 
     private MenteeGroup owned(Long id, User me) {
-        MenteeGroup g = groups.findById(id).orElseThrow(Access::notFound);
-        if (!g.getOwner().getId().equals(me.getId())) throw Access.forbidden();
+        MenteeGroup g = groups.findById(id).orElseThrow(NotFoundException::new);
+        if (!g.getOwner().getId().equals(me.getId())) throw new ForbiddenException();
         return g;
     }
 
     private void apply(MenteeGroup g, GroupRequest r, User me) {
         String name = Access.clean(r.name());
-        if (name == null) throw Access.bad("name_required");
+        if (name == null) throw new BadRequestException(ErrorCode.NAME_REQUIRED);
         Set<User> members = new LinkedHashSet<>();
         for (Long id : r.memberIds() == null ? List.<Long>of() : r.memberIds()) {
-            if (!access.isMentorOf(me.getId(), id)) throw Access.forbidden();
-            members.add(users.findById(id).orElseThrow(Access::notFound));
+            if (!access.isMentorOf(me.getId(), id)) throw new ForbiddenException();
+            members.add(users.findById(id).orElseThrow(NotFoundException::new));
         }
         g.setName(name);
         g.getMembers().clear();

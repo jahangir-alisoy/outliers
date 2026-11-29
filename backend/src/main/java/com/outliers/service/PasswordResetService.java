@@ -1,13 +1,14 @@
 package com.outliers.service;
 
+import com.outliers.handler.exception.BadRequestException;
+import com.outliers.handler.exception.TooManyRequestsException;
 import com.outliers.model.User;
 import com.outliers.repository.UserRepository;
+import com.outliers.util.enums.ErrorCode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -53,17 +54,17 @@ public class PasswordResetService {
     }
 
     public User reset(String email, String code, String password) {
-        User u = users.findByEmailIgnoreCase(email.trim()).orElseThrow(() -> Access.bad("wrong_code"));
+        User u = users.findByEmailIgnoreCase(email.trim()).orElseThrow(() -> new BadRequestException(ErrorCode.WRONG_CODE));
         if (u.getResetCodeHash() == null || u.getResetCodeExpiresAt() == null || u.getResetCodeExpiresAt().isBefore(Instant.now())) {
-            throw Access.bad("code_expired");
+            throw new BadRequestException(ErrorCode.CODE_EXPIRED);
         }
         if (u.getResetAttempts() >= MAX_ATTEMPTS) {
-            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too_many_attempts");
+            throw new TooManyRequestsException(ErrorCode.TOO_MANY_ATTEMPTS);
         }
         if (code == null || !encoder.matches(code.trim(), u.getResetCodeHash())) {
             u.setResetAttempts(u.getResetAttempts() + 1);
             users.save(u);
-            throw Access.bad("wrong_code");
+            throw new BadRequestException(ErrorCode.WRONG_CODE);
         }
         u.setPasswordHash(encoder.encode(password));
         u.setEmailVerified(true);

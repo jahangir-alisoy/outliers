@@ -1,18 +1,20 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.BadRequestException;
+import com.outliers.handler.exception.ForbiddenException;
+import com.outliers.handler.exception.NotFoundException;
 import com.outliers.model.Message;
 import com.outliers.model.User;
 import com.outliers.repository.MessageRepository;
 import com.outliers.repository.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.util.enums.ErrorCode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -75,9 +77,9 @@ public class ChatController {
     @PostMapping("/{userId}")
     public Dtos.MessageDto send(@PathVariable Long userId, @Valid @RequestBody SendRequest r) {
         User me = current.get();
-        if (userId.equals(me.getId())) throw Access.bad("bad_request");
-        User to = users.findById(userId).orElseThrow(Access::notFound);
-        if (!access.connected(me.getId(), to.getId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "not_connected");
+        if (userId.equals(me.getId())) throw new BadRequestException();
+        User to = users.findById(userId).orElseThrow(NotFoundException::new);
+        if (!access.connected(me.getId(), to.getId())) throw new ForbiddenException(ErrorCode.NOT_CONNECTED);
         Message m = new Message();
         m.setSender(me);
         m.setRecipient(to);

@@ -1,6 +1,6 @@
 package com.outliers.security;
 
-import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,8 +16,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -25,7 +25,9 @@ import java.util.List;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService,
+                                                   @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver)
+            throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -36,16 +38,12 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**", "/api/files/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
-                        .authenticationEntryPoint((req, res, ex) -> write(res, 401, "unauthorized"))
-                        .accessDeniedHandler((req, res, ex) -> write(res, 403, "forbidden")))
+                        .authenticationEntryPoint((request, response, exception) ->
+                                exceptionResolver.resolveException(request, response, null, exception))
+                        .accessDeniedHandler((request, response, exception) ->
+                                exceptionResolver.resolveException(request, response, null, exception)))
                 .addFilterBefore(new JwtFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
         return http.build();
-    }
-
-    private static void write(HttpServletResponse res, int status, String code) throws IOException {
-        res.setStatus(status);
-        res.setContentType("application/json");
-        res.getWriter().write("{\"message\":\"" + code + "\"}");
     }
 
     @Bean

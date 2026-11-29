@@ -1,5 +1,8 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.BadRequestException;
+import com.outliers.handler.exception.ForbiddenException;
+import com.outliers.handler.exception.NotFoundException;
 import com.outliers.model.Attachment;
 import com.outliers.model.Comment;
 import com.outliers.model.MenteeGroup;
@@ -11,6 +14,7 @@ import com.outliers.repository.PostRepository;
 import com.outliers.repository.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.util.enums.ErrorCode;
 import com.outliers.util.enums.PostKind;
 import com.outliers.util.enums.PostVisibility;
 import com.outliers.web.Inputs.FileRef;
@@ -89,7 +93,7 @@ public class PostController {
     public Dtos.PostDto update(@PathVariable Long id, @Valid @RequestBody CreateRequest r) {
         User me = current.get();
         Post post = find(id);
-        if (!post.getAuthor().getId().equals(me.getId())) throw Access.forbidden();
+        if (!post.getAuthor().getId().equals(me.getId())) throw new ForbiddenException();
         apply(post, r, me);
         post.setEditedAt(Instant.now());
         posts.save(post);
@@ -101,7 +105,7 @@ public class PostController {
         List<Attachment> files = Inputs.files(r.files());
         List<String> links = Inputs.links(r.links());
         if (content.isEmpty() && files.isEmpty() && links.isEmpty() && post.getKind() == PostKind.POST) {
-            throw Access.bad("empty_post");
+            throw new BadRequestException(ErrorCode.EMPTY_POST);
         }
 
         post.setContent(content);
@@ -113,13 +117,13 @@ public class PostController {
         post.getViewers().clear();
         post.setGroup(null);
         if (r.visibility() == PostVisibility.CUSTOM) {
-            if (r.viewerIds() == null || r.viewerIds().isEmpty()) throw Access.bad("no_viewers");
+            if (r.viewerIds() == null || r.viewerIds().isEmpty()) throw new BadRequestException(ErrorCode.NO_VIEWERS);
             post.getViewers().addAll(users.findAllById(r.viewerIds()));
         }
         if (r.visibility() == PostVisibility.GROUP) {
             MenteeGroup g = r.groupId() == null ? null : groups.findById(r.groupId()).orElse(null);
-            if (g == null) throw Access.bad("no_group");
-            if (!Access.inGroup(g, me.getId())) throw Access.forbidden();
+            if (g == null) throw new BadRequestException(ErrorCode.NO_GROUP);
+            if (!Access.inGroup(g, me.getId())) throw new ForbiddenException();
             post.setGroup(g);
         }
     }
@@ -128,7 +132,7 @@ public class PostController {
     @Transactional
     public void delete(@PathVariable Long id) {
         Post post = find(id);
-        if (!post.getAuthor().getId().equals(current.id())) throw Access.forbidden();
+        if (!post.getAuthor().getId().equals(current.id())) throw new ForbiddenException();
         comments.deleteRepliesOfPost(id);
         comments.deleteByPost(id);
         posts.delete(post);
@@ -172,7 +176,7 @@ public class PostController {
         Long me = current.id();
         visible(id, me);
         Comment c = comment(id, commentId);
-        if (!c.getAuthor().getId().equals(me)) throw Access.forbidden();
+        if (!c.getAuthor().getId().equals(me)) throw new ForbiddenException();
         c.setContent(r.content().trim());
         c.setEditedAt(Instant.now());
         return Dtos.comment(comments.save(c));
@@ -183,24 +187,24 @@ public class PostController {
     public void deleteComment(@PathVariable Long id, @PathVariable Long commentId) {
         Long me = current.id();
         Comment c = comment(id, commentId);
-        if (!c.getAuthor().getId().equals(me) && !c.getPost().getAuthor().getId().equals(me)) throw Access.forbidden();
+        if (!c.getAuthor().getId().equals(me) && !c.getPost().getAuthor().getId().equals(me)) throw new ForbiddenException();
         comments.deleteReplies(c.getId());
         comments.delete(c);
     }
 
     private Comment comment(Long postId, Long commentId) {
-        Comment c = comments.findById(commentId).orElseThrow(Access::notFound);
-        if (!c.getPost().getId().equals(postId)) throw Access.notFound();
+        Comment c = comments.findById(commentId).orElseThrow(NotFoundException::new);
+        if (!c.getPost().getId().equals(postId)) throw new NotFoundException();
         return c;
     }
 
     private Post find(Long id) {
-        return posts.findById(id).orElseThrow(Access::notFound);
+        return posts.findById(id).orElseThrow(NotFoundException::new);
     }
 
     private Post visible(Long id, Long me) {
         Post p = find(id);
-        if (!access.canView(p, me)) throw Access.notFound();
+        if (!access.canView(p, me)) throw new NotFoundException();
         return p;
     }
 

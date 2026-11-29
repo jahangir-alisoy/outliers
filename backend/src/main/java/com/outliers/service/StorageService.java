@@ -1,9 +1,12 @@
 package com.outliers.service;
 
+import com.outliers.handler.exception.BadRequestException;
+import com.outliers.handler.exception.PayloadTooLargeException;
+import com.outliers.handler.exception.StorageException;
 import com.outliers.model.Attachment;
+import com.outliers.util.enums.ErrorCode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,7 +14,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -60,9 +62,9 @@ public class StorageService {
 
     @Transactional
     public String saveImage(MultipartFile file) {
-        if (file == null || file.isEmpty()) throw Access.bad("empty_file");
+        if (file == null || file.isEmpty()) throw new BadRequestException(ErrorCode.EMPTY_FILE);
         String ext = TYPES.get(file.getContentType());
-        if (ext == null) throw Access.bad("unsupported_type");
+        if (ext == null) throw new BadRequestException(ErrorCode.UNSUPPORTED_TYPE);
         if (file.getSize() > MAX_FILE) throw tooLarge();
         String name = cleanName(file.getOriginalFilename(), "image." + ext);
         return PREFIX + store(file, ext, name, MediaTypeFactory.getMediaType("x." + ext).map(MediaType::toString).orElse("image/" + ext));
@@ -70,11 +72,11 @@ public class StorageService {
 
     @Transactional
     public Attachment saveFile(MultipartFile file) {
-        if (file == null || file.isEmpty()) throw Access.bad("empty_file");
+        if (file == null || file.isEmpty()) throw new BadRequestException(ErrorCode.EMPTY_FILE);
         String name = cleanName(file.getOriginalFilename(), "file");
         int dot = name.lastIndexOf('.');
         String ext = dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
-        if (!FILE_TYPES.contains(ext)) throw Access.bad("unsupported_file");
+        if (!FILE_TYPES.contains(ext)) throw new BadRequestException(ErrorCode.UNSUPPORTED_FILE);
         if (!VIDEO_TYPES.contains(ext) && file.getSize() > MAX_FILE) throw tooLarge();
         String type = MediaTypeFactory.getMediaType(name).map(MediaType::toString).orElse("application/octet-stream");
         return new Attachment(PREFIX + store(file, ext, name, type), name, file.getSize(), type);
@@ -122,7 +124,7 @@ public class StorageService {
                         id, idx++, n == CHUNK ? buf : Arrays.copyOf(buf, n));
             }
         } catch (IOException e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "upload_failed");
+            throw new StorageException(e);
         }
         return id;
     }
@@ -134,7 +136,7 @@ public class StorageService {
         return name.length() > 200 ? name.substring(name.length() - 200) : name;
     }
 
-    private static ResponseStatusException tooLarge() {
-        return new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "file_too_large");
+    private static PayloadTooLargeException tooLarge() {
+        return new PayloadTooLargeException();
     }
 }

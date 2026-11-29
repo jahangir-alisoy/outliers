@@ -1,12 +1,11 @@
 package com.outliers.security;
 
+import com.outliers.handler.exception.UnauthorizedException;
 import com.outliers.model.User;
 import com.outliers.repository.UserRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class CurrentUser {
@@ -19,10 +18,10 @@ public class CurrentUser {
     public Long id() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof Long id) return id;
-        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "unauthorized");
+        throw new UnauthorizedException();
     }
 
     public User get() {
-        return users.findById(id()).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "unauthorized"));
+        return users.findById(id()).orElseThrow(UnauthorizedException::new);
     }
 }

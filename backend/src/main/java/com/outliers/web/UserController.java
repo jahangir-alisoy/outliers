@@ -1,5 +1,6 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.NotFoundException;
 import com.outliers.model.Connection;
 import com.outliers.model.User;
 import com.outliers.repository.ConnectionRepository;
@@ -50,7 +51,7 @@ public class UserController {
     @GetMapping("/{id}")
     public Dtos.Profile get(@PathVariable Long id) {
         User me = current.get();
-        User u = users.findById(id).orElseThrow(Access::notFound);
+        User u = users.findById(id).orElseThrow(NotFoundException::new);
         Access.ConnState st = access.state(me, u, access.between(me.getId(), u.getId()).orElse(null));
         return Dtos.profile(u, st.state(), st.id());
     }

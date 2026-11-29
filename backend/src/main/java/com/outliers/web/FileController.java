@@ -1,6 +1,6 @@
 package com.outliers.web;
 
-import com.outliers.service.Access;
+import com.outliers.handler.exception.NotFoundException;
 import com.outliers.service.StorageService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -24,7 +24,7 @@ public class FileController {
 
     @GetMapping(StorageService.PREFIX + "{id}")
     public void file(@PathVariable String id, HttpServletRequest req, HttpServletResponse res) throws IOException {
-        StorageService.Meta f = storage.meta(id).orElseThrow(Access::notFound);
+        StorageService.Meta f = storage.meta(id).orElseThrow(NotFoundException::new);
         long size = f.size();
         long start = 0;
         long end = size - 1;

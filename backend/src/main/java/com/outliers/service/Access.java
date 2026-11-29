@@ -1,5 +1,6 @@
 package com.outliers.service;
 
+import com.outliers.handler.exception.ForbiddenException;
 import com.outliers.model.Connection;
 import com.outliers.model.MenteeGroup;
 import com.outliers.model.Post;
@@ -8,9 +9,7 @@ import com.outliers.repository.ConnectionRepository;
 import com.outliers.repository.UserRepository;
 import com.outliers.util.enums.ConnectionStatus;
 import com.outliers.util.enums.Role;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -50,13 +49,13 @@ public class Access {
     }
 
     public void requireMentorOf(Long mentorId, Long menteeId) {
-        if (!isMentorOf(mentorId, menteeId)) throw forbidden();
+        if (!isMentorOf(mentorId, menteeId)) throw new ForbiddenException();
     }
 
     public void requireTrackAccess(User viewer, Long menteeId) {
         if (viewer.getId().equals(menteeId)) return;
         if (viewer.getRole() == Role.MENTOR && isMentorOf(viewer.getId(), menteeId)) return;
-        throw forbidden();
+        throw new ForbiddenException();
     }
 
     public boolean canView(Post p, Long me) {
@@ -85,21 +84,5 @@ public class Access {
         if (s == null) return null;
         String t = s.trim();
         return t.isEmpty() ? null : t;
-    }
-
-    public static ResponseStatusException forbidden() {
-        return new ResponseStatusException(HttpStatus.FORBIDDEN, "forbidden");
-    }
-
-    public static ResponseStatusException notFound() {
-        return new ResponseStatusException(HttpStatus.NOT_FOUND, "not_found");
-    }
-
-    public static ResponseStatusException bad(String code) {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, code);
-    }
-
-    public static ResponseStatusException conflict(String code) {
-        return new ResponseStatusException(HttpStatus.CONFLICT, code);
     }
 }

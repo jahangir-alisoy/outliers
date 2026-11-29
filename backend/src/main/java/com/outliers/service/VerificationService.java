@@ -1,13 +1,14 @@
 package com.outliers.service;
 
+import com.outliers.handler.exception.BadRequestException;
+import com.outliers.handler.exception.TooManyRequestsException;
 import com.outliers.model.User;
 import com.outliers.repository.UserRepository;
+import com.outliers.util.enums.ErrorCode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -36,10 +37,10 @@ public class VerificationService {
     }
 
     public Sent send(User u) {
-        if (u.isEmailVerified()) throw Access.bad("already_verified");
+        if (u.isEmailVerified()) throw new BadRequestException(ErrorCode.ALREADY_VERIFIED);
         Instant now = Instant.now();
         if (u.getVerifyCodeSentAt() != null && u.getVerifyCodeSentAt().isAfter(now.minus(RESEND_AFTER))) {
-            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too_soon");
+            throw new TooManyRequestsException(ErrorCode.TOO_SOON);
         }
         String code = String.format("%06d", random.nextInt(1_000_000));
         u.setVerifyCodeHash(encoder.encode(code));
@@ -55,15 +56,15 @@ public class VerificationService {
     public User confirm(User u, String code) {
         if (u.isEmailVerified()) return u;
         if (u.getVerifyCodeHash() == null || u.getVerifyCodeExpiresAt() == null || u.getVerifyCodeExpiresAt().isBefore(Instant.now())) {
-            throw Access.bad("code_expired");
+            throw new BadRequestException(ErrorCode.CODE_EXPIRED);
         }
         if (u.getVerifyAttempts() >= MAX_ATTEMPTS) {
-            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too_many_attempts");
+            throw new TooManyRequestsException(ErrorCode.TOO_MANY_ATTEMPTS);
         }
         if (code == null || !encoder.matches(code.trim(), u.getVerifyCodeHash())) {
             u.setVerifyAttempts(u.getVerifyAttempts() + 1);
             users.save(u);
-            throw Access.bad("wrong_code");
+            throw new BadRequestException(ErrorCode.WRONG_CODE);
         }
         u.setEmailVerified(true);
         u.setVerifyCodeHash(null);

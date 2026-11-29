@@ -1,7 +1,6 @@
 package com.outliers.web;
 
-import com.outliers.model.Connection;
-import com.outliers.model.Task;
+import com.outliers.handler.exception.BadRequestException;
 import com.outliers.model.User;
 import com.outliers.repository.ConnectionRepository;
 import com.outliers.repository.MessageRepository;
@@ -14,6 +13,7 @@ import com.outliers.service.Notifier;
 import com.outliers.service.StorageService;
 import com.outliers.service.VerificationService;
 import com.outliers.util.enums.ConnectionStatus;
+import com.outliers.util.enums.ErrorCode;
 import com.outliers.util.enums.Role;
 import com.outliers.util.enums.TaskStatus;
 import jakarta.validation.Valid;
@@ -118,7 +118,7 @@ public class MeController {
     @PutMapping("/password")
     public Map<String, Boolean> password(@Valid @RequestBody PasswordRequest r) {
         User u = current.get();
-        if (!encoder.matches(r.currentPassword(), u.getPasswordHash())) throw Access.bad("wrong_password");
+        if (!encoder.matches(r.currentPassword(), u.getPasswordHash())) throw new BadRequestException(ErrorCode.WRONG_PASSWORD);
         u.setPasswordHash(encoder.encode(r.newPassword()));
         users.save(u);
         return Map.of("ok", true);
@@ -127,7 +127,7 @@ public class MeController {
     @PostMapping("/delete")
     public Map<String, Boolean> deleteAccount(@Valid @RequestBody DeleteRequest r) {
         User u = current.get();
-        if (!encoder.matches(r.password(), u.getPasswordHash())) throw Access.bad("wrong_password");
+        if (!encoder.matches(r.password(), u.getPasswordHash())) throw new BadRequestException(ErrorCode.WRONG_PASSWORD);
         accounts.delete(u.getId());
         return Map.of("deleted", true);
     }

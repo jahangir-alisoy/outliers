@@ -1,21 +1,21 @@
 package com.outliers.web;
 
+import com.outliers.handler.exception.ConflictException;
+import com.outliers.handler.exception.UnauthorizedException;
 import com.outliers.model.User;
 import com.outliers.repository.UserRepository;
 import com.outliers.security.JwtService;
-import com.outliers.service.Access;
 import com.outliers.service.Notifier;
 import com.outliers.service.PasswordResetService;
+import com.outliers.util.enums.ErrorCode;
 import com.outliers.util.enums.Role;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Locale;
 import java.util.Map;
@@ -57,7 +57,7 @@ public class AuthController {
     @PostMapping("/register")
     public AuthResponse register(@Valid @RequestBody RegisterRequest r) {
         String email = r.email().trim().toLowerCase(Locale.ROOT);
-        if (users.existsByEmailIgnoreCase(email)) throw Access.conflict("email_taken");
+        if (users.existsByEmailIgnoreCase(email)) throw new ConflictException(ErrorCode.EMAIL_TAKEN);
         User u = new User();
         u.setEmail(email);
         u.setPasswordHash(encoder.encode(r.password()));
@@ -74,7 +74,7 @@ public class AuthController {
     public AuthResponse login(@Valid @RequestBody LoginRequest r) {
         User u = users.findByEmailIgnoreCase(r.email().trim())
                 .filter(x -> encoder.matches(r.password(), x.getPasswordHash()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid_credentials"));
+                .orElseThrow(() -> new UnauthorizedException(ErrorCode.INVALID_CREDENTIALS));
         return new AuthResponse(jwt.issue(u), Dtos.me(u));
     }
 
