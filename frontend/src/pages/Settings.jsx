@@ -4,7 +4,7 @@ import { ArrowUpRight, Camera, Check, ImagePlus, KeyRound, LogOut, Mail, Monitor
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
 import { useTheme } from '../theme.jsx'
-import { api, errorText, upload } from '../lib/api.js'
+import { api, errorText, fileUrl, upload } from '../lib/api.js'
 import { socialHref } from '../lib/format.js'
 import { useToast } from '../components/Toast.jsx'
 import { Avatar, Field, LangSwitch, OtpInput, PageHead, PasswordStrength, Segmented, Spinner, VerifiedBadge } from '../components/ui.jsx'
@@ -129,7 +129,7 @@ export default function Settings() {
         <div className="cover-edit">
           <div
             className={`cover cover-preview ${user.coverUrl ? 'has-image' : ''}`}
-            style={user.coverUrl ? { backgroundImage: `url(${user.coverUrl})` } : undefined}
+            style={user.coverUrl ? { backgroundImage: `url(${fileUrl(user.coverUrl)})` } : undefined}
           >
             <button type="button" className="btn btn-glass btn-sm cover-btn" onClick={() => coverRef.current?.click()}>
               {uploading === 'cover' ? <Spinner size={14} /> : <ImagePlus size={15} />}

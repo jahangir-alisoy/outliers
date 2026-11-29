@@ -1,13 +1,13 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 spring:
   application:
     name: outliers
   datasource:
-    url: jdbc:postgresql://localhost:5432/outliers
-    username: outliers
-    password: outliers
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:outliers}
+    username: ${DB_USER:outliers}
+    password: ${DB_PASSWORD:outliers}
   jpa:
     open-in-view: true
     hibernate:
@@ -39,9 +39,10 @@ spring:
           writetimeout: 10000
 
 app:
-  url: http://localhost:3000
-  cors-origins: http://localhost:3000
-  jwt-secret: outliers-local-development-secret
+  url: ${APP_URL:http://localhost:3000}
+  api-url: ${API_URL:${RENDER_EXTERNAL_URL:${app.url}}}
+  cors-origins: ${CORS_ORIGINS:${app.url}}
+  jwt-secret: ${JWT_SECRET:outliers-local-development-secret}
   jwt-ttl-hours: 168
   reminder-cron: "0 0 9 * * *"
   cleanup-cron: "0 30 4 * * *"
