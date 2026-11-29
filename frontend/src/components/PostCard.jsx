@@ -1,26 +1,26 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Heart, Layers, MessageCircle, Send, Trash2, UserCheck, X } from 'lucide-react'
+import { Heart, Layers, MessageCircle, Pencil, Trash2, UserCheck } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
-import { useAuth } from '../auth.jsx'
 import { api, errorText } from '../lib/api.js'
 import { fullName, timeAgo } from '../lib/format.js'
 import { ease } from '../lib/hooks.js'
 import { useToast } from './Toast.jsx'
-import { Avatar, Confirm, UserName } from './ui.jsx'
-import { VIS_ICONS, visibilityLabel } from './Composer.jsx'
+import { Avatar, Confirm, MoreMenu, Spinner, UserName } from './ui.jsx'
+import Composer, { VIS_ICONS, visibilityLabel } from './Composer.jsx'
+import Comments from './Comments.jsx'
+import Modal from './Modal.jsx'
 import { Attachments, Linkify } from './Media.jsx'
 
 export default function PostCard({ post, onChange, onDelete }) {
   const { t, lang } = useI18n()
-  const { user } = useAuth()
   const toast = useToast()
   const [open, setOpen] = useState(false)
   const [comments, setComments] = useState(null)
-  const [text, setText] = useState('')
-  const [sending, setSending] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const VisIcon = VIS_ICONS[post.visibility]
 
   const like = async () => {
@@ -42,32 +42,6 @@ export default function PostCard({ post, onChange, onDelete }) {
     }
   }
 
-  const addComment = async (e) => {
-    e.preventDefault()
-    if (!text.trim()) return
-    setSending(true)
-    try {
-      const c = await api(`/posts/${post.id}/comments`, { method: 'POST', body: { content: text } })
-      setComments((s) => [...(s || []), c])
-      setText('')
-      onChange({ ...post, comments: post.comments + 1 })
-    } catch (ex) {
-      toast(errorText(t, ex), 'error')
-    } finally {
-      setSending(false)
-    }
-  }
-
-  const removeComment = async (id) => {
-    try {
-      await api(`/posts/${post.id}/comments/${id}`, { method: 'DELETE' })
-      setComments((s) => s.filter((c) => c.id !== id))
-      onChange({ ...post, comments: Math.max(0, post.comments - 1) })
-    } catch (ex) {
-      toast(errorText(t, ex), 'error')
-    }
-  }
-
   const remove = async () => {
     try {
       await api(`/posts/${post.id}`, { method: 'DELETE' })
@@ -82,7 +56,7 @@ export default function PostCard({ post, onChange, onDelete }) {
   return (
     <motion.article
       layout="position"
-      className="post glass"
+      className={`post glass ${menuOpen ? 'menu-open' : ''}`}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.18 } }}
@@ -95,6 +69,7 @@ export default function PostCard({ post, onChange, onDelete }) {
             <UserName user={post.author} />
             <span className="meta">
               {t(`roles.${post.author.role}`)} · {timeAgo(post.createdAt, lang)}
+              {post.editedAt && ` · ${t('feed.edited')}`}
             </span>
           </span>
         </Link>
@@ -114,9 +89,14 @@ export default function PostCard({ post, onChange, onDelete }) {
             </span>
           )}
           {post.mine && (
-            <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => setConfirm(true)} aria-label={t('common.delete')}>
-              <Trash2 size={16} />
-            </button>
+            <MoreMenu
+              label={t('common.more')}
+              onOpenChange={setMenuOpen}
+              items={[
+                { icon: Pencil, label: t('common.edit'), onClick: () => setEditing(true) },
+                { icon: Trash2, label: t('common.delete'), danger: true, onClick: () => setConfirm(true) },
+              ]}
+            />
           )}
         </div>
       </header>
@@ -164,46 +144,34 @@ export default function PostCard({ post, onChange, onDelete }) {
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.28, ease }}
           >
-            <div className="comments-inner">
-              {comments !== null && comments.length === 0 && <p className="muted small">{t('feed.noComments')}</p>}
-              {comments?.map((c) => (
-                <div key={c.id} className="comment">
-                  <Link to={`/app/u/${c.author.id}`}>
-                    <Avatar user={c.author} size={28} />
-                  </Link>
-                  <div className="comment-bubble">
-                    <div className="comment-head">
-                      <UserName user={c.author} />
-                      <span className="meta">{timeAgo(c.createdAt, lang)}</span>
-                    </div>
-                    <p>{c.content}</p>
-                  </div>
-                  {(c.author.id === user.id || post.mine) && (
-                    <button type="button" className="btn btn-ghost btn-icon btn-xs" onClick={() => removeComment(c.id)} aria-label={t('common.delete')}>
-                      <X size={13} />
-                    </button>
-                  )}
-                </div>
-              ))}
-              <form className="comment-form" onSubmit={addComment}>
-                <Avatar user={user} size={28} />
-                <input
-                  className="input input-sm"
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  placeholder={t('feed.writeComment')}
-                  maxLength={2000}
-                />
-                <button type="submit" className="btn btn-primary btn-icon btn-sm" disabled={!text.trim() || sending} aria-label={t('common.send')}>
-                  <Send size={14} />
-                </button>
-              </form>
-            </div>
+            {comments === null ? (
+              <div className="comments-inner comments-loading">
+                <Spinner />
+              </div>
+            ) : (
+              <Comments
+                post={post}
+                comments={comments}
+                setComments={setComments}
+                onCount={(d) => onChange({ ...post, comments: Math.max(0, post.comments + d) })}
+              />
+            )}
           </motion.div>
         )}
       </AnimatePresence>
 
       <Confirm open={confirm} onClose={() => setConfirm(false)} onConfirm={remove} title={t('feed.deleteTitle')} />
+      <Modal open={editing} onClose={() => setEditing(false)} title={t('feed.editPost')}>
+        {editing && (
+          <Composer
+            post={post}
+            onSaved={(p) => {
+              onChange(p)
+              setEditing(false)
+            }}
+          />
+        )}
+      </Modal>
     </motion.article>
   )
 }

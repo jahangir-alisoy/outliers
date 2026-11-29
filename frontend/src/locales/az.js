@@ -1,6 +1,6 @@
 export default {
   common: {
-    save: 'Yadda saxla', saving: 'Saxlanılır…', cancel: 'Ləğv et', delete: 'Sil', edit: 'Redaktə et', back: 'Geri', done: 'Hazır',
+    more: 'Daha çox', save: 'Yadda saxla', saving: 'Saxlanılır…', cancel: 'Ləğv et', delete: 'Sil', edit: 'Redaktə et', back: 'Geri', done: 'Hazır',
     send: 'Göndər', close: 'Bağla', create: 'Yarat', remove: 'Çıxar', saved: 'Yadda saxlanıldı', loadMore: 'Daha çox',
     change: 'Dəyiş', upload: 'Yüklə', cannotUndo: 'Bu əməliyyatı geri qaytarmaq olmaz.',
   },
@@ -58,7 +58,7 @@ export default {
     unauthorized: 'Yenidən daxil olun.', conflict: 'Mövcud məlumatlarla ziddiyyət var.', goal_single_mentee: 'Məqsədi yalnız bir menti seçiləndə bağlamaq olar.', empty_submission: 'Mesaj, link və ya fayl əlavə edin.', unsupported_file: 'Bu fayl növü dəstəklənmir.', bad_link: 'Linklərdən biri yanlışdır.', not_connected: 'Mesaj yazmaq üçün əvvəlcə əlaqə qurun.', nothing_to_remind: 'Hamı artıq bu tapşırığı bitirib.', wrong_code: 'Kod yanlışdır.', code_expired: 'Kodun vaxtı bitib. Yenisini göndərin.', too_many_attempts: 'Çox cəhd edildi. Yeni kod göndərin.', already_verified: 'E-poçtunuz artıq təsdiqlənib.',
   },
   feed: {
-    title: 'Lent', subtitle: 'Ətrafınızdan inkişaf, fikir və suallar.',
+    editPost: 'Postu redaktə et', updated: 'Post yeniləndi', edited: 'redaktə olunub', reply: 'Cavab ver', replyTo: '{name} üçün cavab…', deleteComment: 'Şərh silinsin?', title: 'Lent', subtitle: 'Ətrafınızdan inkişaf, fikir və suallar.',
     placeholder: 'İnkişafınızı, fikrinizi və ya sualınızı paylaşın…', post: 'Paylaş', posted: 'Paylaşıldı', deleted: 'Paylaşım silindi',
     everything: 'Hamısı', mine: 'Mənim', empty: 'Hələ heç nə yoxdur', emptyHint: 'İlk paylaşımı yazın — yalnız özünüz üçün də ola bilər.',
     addMedia: 'Foto və ya video', addFile: 'Fayl', addLink: 'Link', linkPh: 'Linki yapışdırın', maxFiles: 'Bir postda ən çox {n} fayl.', groups: 'Qruplarınız', whoCanSee: 'Bunu kim görə bilər?', selected: '{n} nəfər seçilib', noConnections: 'Hələ əlaqə yoxdur',

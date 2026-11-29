@@ -1,6 +1,6 @@
 export default {
   common: {
-    save: 'Save', saving: 'Saving…', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', back: 'Back', done: 'Done',
+    more: 'More', save: 'Save', saving: 'Saving…', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', back: 'Back', done: 'Done',
     send: 'Send', close: 'Close', create: 'Create', remove: 'Remove', saved: 'Saved', loadMore: 'Load more',
     change: 'Change', upload: 'Upload', cannotUndo: 'This cannot be undone.',
   },
@@ -58,7 +58,7 @@ export default {
     unauthorized: 'Please log in again.', conflict: 'This conflicts with existing data.', goal_single_mentee: 'A goal can only be linked when one mentee is selected.', empty_submission: 'Add a message, a link or a file.', unsupported_file: 'This file type is not supported.', bad_link: 'One of the links is not valid.', not_connected: 'Connect first to send messages.', nothing_to_remind: 'Everyone has already finished this task.', wrong_code: 'That code is not correct.', code_expired: 'The code has expired. Send a new one.', too_many_attempts: 'Too many attempts. Send a new code.', already_verified: 'Your email is already verified.',
   },
   feed: {
-    title: 'Feed', subtitle: 'Progress, thoughts and questions from your circle.',
+    editPost: 'Edit post', updated: 'Post updated', edited: 'edited', reply: 'Reply', replyTo: 'Reply to {name}…', deleteComment: 'Delete this comment?', title: 'Feed', subtitle: 'Progress, thoughts and questions from your circle.',
     placeholder: 'Share progress, a thought or a question…', post: 'Post', posted: 'Posted', deleted: 'Post deleted',
     everything: 'Everything', mine: 'My posts', empty: 'Nothing here yet', emptyHint: 'Write the first post — it can be just for you.',
     addMedia: 'Photo or video', addFile: 'File', addLink: 'Link', linkPh: 'Paste a link', maxFiles: 'Up to {n} files per post.', groups: 'Your groups', whoCanSee: 'Who can see this?', selected: '{n} selected', noConnections: 'No connections yet',
