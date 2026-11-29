@@ -1,21 +1,42 @@
 const LOCALES = { en: 'en-GB', ru: 'ru-RU', az: 'az' }
 const loc = (lang) => LOCALES[lang] || 'en-GB'
 
+const AZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr']
+const AZ_MONTHS_SHORT = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avq', 'sen', 'okt', 'noy', 'dek']
+const AZ_UNITS = { minute: 'dəq', hour: 'saat', day: 'gün' }
+
 const parse = (d) => (typeof d === 'string' && d.length === 10 ? new Date(`${d}T00:00:00`) : new Date(d))
+
+function relative(lang, value, unit) {
+  if (lang !== 'az') return new Intl.RelativeTimeFormat(loc(lang), { numeric: 'auto', style: 'short' }).format(value, unit)
+  if (unit === 'second') return 'indicə'
+  if (unit === 'day' && Math.abs(value) === 1) return value < 0 ? 'dünən' : 'sabah'
+  return `${Math.abs(value)} ${AZ_UNITS[unit]} ${value < 0 ? 'əvvəl' : 'sonra'}`
+}
+
+function azDate(date, opts) {
+  const medium = opts.dateStyle === 'medium'
+  const parts = []
+  if (opts.day || medium) parts.push(date.getDate())
+  if (opts.month === 'long') parts.push(AZ_MONTHS[date.getMonth()])
+  else if (opts.month || medium) parts.push(AZ_MONTHS_SHORT[date.getMonth()])
+  if (opts.year || medium) parts.push(date.getFullYear())
+  return parts.join(' ')
+}
 
 export function timeAgo(iso, lang) {
   const diff = (new Date(iso).getTime() - Date.now()) / 1000
   const abs = Math.abs(diff)
-  const rtf = new Intl.RelativeTimeFormat(loc(lang), { numeric: 'auto', style: 'short' })
-  if (abs < 45) return rtf.format(0, 'second')
-  if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute')
-  if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour')
-  if (abs < 604800) return rtf.format(Math.round(diff / 86400), 'day')
+  if (abs < 45) return relative(lang, 0, 'second')
+  if (abs < 3600) return relative(lang, Math.round(diff / 60), 'minute')
+  if (abs < 86400) return relative(lang, Math.round(diff / 3600), 'hour')
+  if (abs < 604800) return relative(lang, Math.round(diff / 86400), 'day')
   return fmtDate(iso, lang)
 }
 
 export function fmtDate(d, lang, opts = { day: 'numeric', month: 'short' }) {
   if (!d) return ''
+  if (lang === 'az') return azDate(parse(d), opts)
   return new Intl.DateTimeFormat(loc(lang), opts).format(parse(d))
 }
 
