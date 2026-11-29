@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.util.enums.SubmissionOutcome;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,8 +14,6 @@ import java.util.List;
 @Getter
 @Setter
 public class Submission {
-    public enum Outcome { APPROVED, CHANGES_REQUESTED }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -38,7 +37,7 @@ public class Submission {
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private Outcome outcome;
+    private SubmissionOutcome outcome;
 
     @Column(length = 2000)
     private String feedback;

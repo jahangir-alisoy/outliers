@@ -1,5 +1,7 @@
 package com.outliers.model;
 
+import com.outliers.util.enums.TaskPriority;
+import com.outliers.util.enums.TaskStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,9 +16,6 @@ import java.util.List;
 @Getter
 @Setter
 public class Task {
-    public enum Status { TODO, IN_PROGRESS, SUBMITTED, DONE }
-    public enum Priority { LOW, MEDIUM, HIGH }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -43,11 +42,11 @@ public class Task {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
-    private Priority priority = Priority.MEDIUM;
+    private TaskPriority priority = TaskPriority.MEDIUM;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
-    private Status status = Status.TODO;
+    private TaskStatus status = TaskStatus.TODO;
 
     @Column(length = 2000)
     private String feedback;

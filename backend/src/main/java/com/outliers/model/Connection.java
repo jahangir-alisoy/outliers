@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.util.enums.ConnectionStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,8 +12,6 @@ import java.time.Instant;
 @Getter
 @Setter
 public class Connection {
-    public enum Status { PENDING, ACTIVE }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -30,7 +29,7 @@ public class Connection {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
-    private Status status = Status.PENDING;
+    private ConnectionStatus status = ConnectionStatus.PENDING;
 
     private Instant createdAt = Instant.now();
 

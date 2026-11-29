@@ -1,6 +1,7 @@
 package com.outliers.repo;
 
 import com.outliers.model.User;
+import com.outliers.util.enums.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -11,7 +12,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmailIgnoreCase(String email);
 
-    List<User> findTop200ByRoleAndIdNotOrderByCreatedAtDesc(User.Role role, Long id);
+    List<User> findTop200ByRoleAndIdNotOrderByCreatedAtDesc(Role role, Long id);
 
     List<User> findTop200ByIdNotOrderByCreatedAtDesc(Long id);
 }

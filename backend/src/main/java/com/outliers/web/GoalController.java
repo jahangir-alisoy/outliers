@@ -10,6 +10,9 @@ import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
 import com.outliers.service.MilestoneService;
+import com.outliers.util.enums.GoalStatus;
+import com.outliers.util.enums.PostKind;
+import com.outliers.util.enums.Role;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -29,7 +32,7 @@ public class GoalController {
     public record GoalRequest(Long menteeId, @NotBlank @Size(max = 200) String title, @Size(max = 2000) String description,
                               LocalDate targetDate) {}
 
-    public record StatusRequest(@NotNull Goal.Status status) {}
+    public record StatusRequest(@NotNull GoalStatus status) {}
 
     private final CurrentUser current;
     private final UserRepository users;
@@ -64,7 +67,7 @@ public class GoalController {
     @PostMapping
     public Dtos.GoalDto create(@Valid @RequestBody GoalRequest r) {
         User me = current.get();
-        Long menteeId = me.getRole() == User.Role.MENTEE ? me.getId() : r.menteeId();
+        Long menteeId = me.getRole() == Role.MENTEE ? me.getId() : r.menteeId();
         if (menteeId == null) throw Access.bad("mentee_required");
         access.requireTrackAccess(me, menteeId);
         Goal g = new Goal();
@@ -80,7 +83,7 @@ public class GoalController {
         Goal g = editable(id);
         apply(g, r);
         goals.save(g);
-        milestones.rename(Post.Kind.GOAL, g.getId(), g.getTitle());
+        milestones.rename(PostKind.GOAL, g.getId(), g.getTitle());
         return Dtos.goal(g, tasks.findByGoal_Id(id));
     }
 
@@ -89,10 +92,10 @@ public class GoalController {
     public Dtos.GoalDto status(@PathVariable Long id, @Valid @RequestBody StatusRequest r) {
         Goal g = editable(id);
         g.setStatus(r.status());
-        g.setAchievedAt(r.status() == Goal.Status.ACHIEVED ? Instant.now() : null);
+        g.setAchievedAt(r.status() == GoalStatus.ACHIEVED ? Instant.now() : null);
         goals.save(g);
-        if (r.status() == Goal.Status.ACHIEVED) milestones.goalAchieved(g);
-        else milestones.remove(Post.Kind.GOAL, g.getId());
+        if (r.status() == GoalStatus.ACHIEVED) milestones.goalAchieved(g);
+        else milestones.remove(PostKind.GOAL, g.getId());
         return Dtos.goal(g, tasks.findByGoal_Id(id));
     }
 
@@ -103,7 +106,7 @@ public class GoalController {
         List<Task> linked = tasks.findByGoal_Id(id);
         linked.forEach(t -> t.setGoal(null));
         tasks.saveAll(linked);
-        milestones.remove(Post.Kind.GOAL, g.getId());
+        milestones.remove(PostKind.GOAL, g.getId());
         goals.delete(g);
     }
 

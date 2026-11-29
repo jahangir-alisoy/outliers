@@ -6,6 +6,7 @@ import com.outliers.security.JwtService;
 import com.outliers.service.Access;
 import com.outliers.service.Notifier;
 import com.outliers.service.PasswordResetService;
+import com.outliers.util.enums.Role;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -26,7 +27,7 @@ public class AuthController {
                                   @NotBlank @Size(min = 6, max = 100) String password,
                                   @NotBlank @Size(max = 60) String firstName,
                                   @NotBlank @Size(max = 60) String lastName,
-                                  @NotNull User.Role role,
+                                  @NotNull Role role,
                                   String language) {}
 
     public record LoginRequest(@NotBlank String email, @NotBlank String password) {}

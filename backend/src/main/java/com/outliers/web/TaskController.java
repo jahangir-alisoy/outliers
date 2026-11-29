@@ -10,8 +10,12 @@ import com.outliers.repo.TaskRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
-import com.outliers.web.Inputs.FileRef;
 import com.outliers.service.Notifier;
+import com.outliers.util.enums.Role;
+import com.outliers.util.enums.SubmissionOutcome;
+import com.outliers.util.enums.TaskPriority;
+import com.outliers.util.enums.TaskStatus;
+import com.outliers.web.Inputs.FileRef;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -38,10 +42,10 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/tasks")
 public class TaskController {
     public record TaskRequest(List<Long> menteeIds, @NotBlank @Size(max = 200) String title,
-                              @Size(max = 4000) String description, LocalDate dueDate, Task.Priority priority,
+                              @Size(max = 4000) String description, LocalDate dueDate, TaskPriority priority,
                               Long goalId) {}
 
-    public record StatusRequest(@NotNull Task.Status status) {}
+    public record StatusRequest(@NotNull TaskStatus status) {}
 
     public record SubmitRequest(@Size(max = 4000) String note,
                                 @Size(max = 10) List<@NotBlank @Size(max = 1000) String> links,
@@ -74,7 +78,7 @@ public class TaskController {
     public List<Dtos.TaskDto> list(@RequestParam(required = false) Long menteeId) {
         User me = current.get();
         List<Task> list;
-        if (me.getRole() == User.Role.MENTEE) list = tasks.findByMentee_IdOrderByCreatedAtDesc(me.getId());
+        if (me.getRole() == Role.MENTEE) list = tasks.findByMentee_IdOrderByCreatedAtDesc(me.getId());
         else if (menteeId != null) list = tasks.findByMentor_IdAndMentee_IdOrderByCreatedAtDesc(me.getId(), menteeId);
         else list = tasks.findByMentor_IdOrderByCreatedAtDesc(me.getId());
         Map<String, Long> groups = groupSizes(list);
@@ -118,12 +122,12 @@ public class TaskController {
         boolean isMentor = t.getMentor().getId().equals(me.getId());
         boolean isMentee = t.getMentee().getId().equals(me.getId());
         if (!isMentor && !isMentee) throw Access.forbidden();
-        if (r.status() == Task.Status.SUBMITTED) throw Access.bad("bad_request");
-        Task.Status prev = t.getStatus();
-        if (!isMentor && (r.status() == Task.Status.DONE || prev == Task.Status.DONE)) throw Access.forbidden();
+        if (r.status() == TaskStatus.SUBMITTED) throw Access.bad("bad_request");
+        TaskStatus prev = t.getStatus();
+        if (!isMentor && (r.status() == TaskStatus.DONE || prev == TaskStatus.DONE)) throw Access.forbidden();
 
         t.setStatus(r.status());
-        t.setCompletedAt(r.status() == Task.Status.DONE ? (prev == Task.Status.DONE ? t.getCompletedAt() : Instant.now()) : null);
+        t.setCompletedAt(r.status() == TaskStatus.DONE ? (prev == TaskStatus.DONE ? t.getCompletedAt() : Instant.now()) : null);
         return dto(tasks.save(t));
     }
 
@@ -133,7 +137,7 @@ public class TaskController {
         User me = current.get();
         Task t = find(id);
         if (!t.getMentee().getId().equals(me.getId())) throw Access.forbidden();
-        if (t.getStatus() == Task.Status.SUBMITTED || t.getStatus() == Task.Status.DONE) throw Access.bad("bad_request");
+        if (t.getStatus() == TaskStatus.SUBMITTED || t.getStatus() == TaskStatus.DONE) throw Access.bad("bad_request");
 
         String note = Access.clean(r.note());
         List<String> links = Inputs.links(r.links());
@@ -146,7 +150,7 @@ public class TaskController {
         s.getLinks().addAll(links);
         s.getFiles().addAll(files);
         t.getSubmissions().add(s);
-        t.setStatus(Task.Status.SUBMITTED);
+        t.setStatus(TaskStatus.SUBMITTED);
         t.setCompletedAt(null);
         tasks.save(t);
         notifier.taskSubmitted(t, s);
@@ -157,16 +161,16 @@ public class TaskController {
     @Transactional
     public Dtos.TaskDto review(@PathVariable Long id, @Valid @RequestBody ReviewRequest r) {
         Task t = owned(id);
-        if (t.getStatus() != Task.Status.SUBMITTED) throw Access.bad("bad_request");
+        if (t.getStatus() != TaskStatus.SUBMITTED) throw Access.bad("bad_request");
         String feedback = Access.clean(r.feedback());
         if (!t.getSubmissions().isEmpty()) {
             Submission latest = t.getSubmissions().get(t.getSubmissions().size() - 1);
-            latest.setOutcome(r.approved() ? Submission.Outcome.APPROVED : Submission.Outcome.CHANGES_REQUESTED);
+            latest.setOutcome(r.approved() ? SubmissionOutcome.APPROVED : SubmissionOutcome.CHANGES_REQUESTED);
             latest.setFeedback(feedback);
             latest.setReviewedAt(Instant.now());
         }
         if (feedback != null) t.setFeedback(feedback);
-        t.setStatus(r.approved() ? Task.Status.DONE : Task.Status.IN_PROGRESS);
+        t.setStatus(r.approved() ? TaskStatus.DONE : TaskStatus.IN_PROGRESS);
         t.setCompletedAt(r.approved() ? Instant.now() : null);
         tasks.save(t);
         notifier.taskReviewed(t, r.approved(), feedback);
@@ -182,7 +186,7 @@ public class TaskController {
                         .filter(t -> t.getMentor().getId().equals(task.getMentor().getId()))
                         .toList()
                 : List.of(task);
-        List<Task> open = targets.stream().filter(t -> t.getStatus() != Task.Status.DONE).toList();
+        List<Task> open = targets.stream().filter(t -> t.getStatus() != TaskStatus.DONE).toList();
         if (open.isEmpty()) throw Access.bad("nothing_to_remind");
 
         Instant now = Instant.now();
@@ -219,7 +223,7 @@ public class TaskController {
 
     private User mentor() {
         User me = current.get();
-        if (me.getRole() != User.Role.MENTOR) throw Access.forbidden();
+        if (me.getRole() != Role.MENTOR) throw Access.forbidden();
         return me;
     }
 
@@ -237,7 +241,7 @@ public class TaskController {
         t.setTitle(r.title().trim());
         t.setDescription(Access.clean(r.description()));
         t.setDueDate(r.dueDate());
-        t.setPriority(r.priority() == null ? Task.Priority.MEDIUM : r.priority());
+        t.setPriority(r.priority() == null ? TaskPriority.MEDIUM : r.priority());
         if (r.goalId() != null) {
             Goal g = goals.findById(r.goalId()).orElseThrow(Access::notFound);
             if (!g.getMentee().getId().equals(t.getMentee().getId())) throw Access.bad("goal_mismatch");

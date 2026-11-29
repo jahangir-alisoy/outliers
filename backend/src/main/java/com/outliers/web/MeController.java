@@ -8,11 +8,14 @@ import com.outliers.repo.MessageRepository;
 import com.outliers.repo.TaskRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
-import com.outliers.service.AccountService;
 import com.outliers.service.Access;
+import com.outliers.service.AccountService;
 import com.outliers.service.Notifier;
 import com.outliers.service.StorageService;
 import com.outliers.service.VerificationService;
+import com.outliers.util.enums.ConnectionStatus;
+import com.outliers.util.enums.Role;
+import com.outliers.util.enums.TaskStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -142,12 +145,12 @@ public class MeController {
     @GetMapping("/summary")
     public Map<String, Long> summary() {
         User u = current.get();
-        long openTasks = u.getRole() == User.Role.MENTEE
-                ? tasks.countByMentee_IdAndStatusIn(u.getId(), List.of(Task.Status.TODO, Task.Status.IN_PROGRESS))
-                : tasks.countByMentor_IdAndStatus(u.getId(), Task.Status.SUBMITTED);
+        long openTasks = u.getRole() == Role.MENTEE
+                ? tasks.countByMentee_IdAndStatusIn(u.getId(), List.of(TaskStatus.TODO, TaskStatus.IN_PROGRESS))
+                : tasks.countByMentor_IdAndStatus(u.getId(), TaskStatus.SUBMITTED);
         return Map.of(
                 "unreadMessages", messages.countByRecipient_IdAndReadAtIsNull(u.getId()),
-                "pendingRequests", connections.countIncoming(u.getId(), Connection.Status.PENDING),
+                "pendingRequests", connections.countIncoming(u.getId(), ConnectionStatus.PENDING),
                 "openTasks", openTasks);
     }
 }

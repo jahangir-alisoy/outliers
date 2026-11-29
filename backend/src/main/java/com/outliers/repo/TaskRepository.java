@@ -1,6 +1,7 @@
 package com.outliers.repo;
 
 import com.outliers.model.Task;
+import com.outliers.util.enums.TaskStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,11 +26,11 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     @Query("select t.batchId, count(t) from Task t where t.batchId in :ids group by t.batchId")
     List<Object[]> countByBatchIds(@Param("ids") Collection<String> ids);
 
-    List<Task> findByStatusInAndDueDateLessThanEqual(Collection<Task.Status> statuses, LocalDate date);
+    List<Task> findByStatusInAndDueDateLessThanEqual(Collection<TaskStatus> statuses, LocalDate date);
 
-    List<Task> findByStatus(Task.Status status);
+    List<Task> findByStatus(TaskStatus status);
 
-    long countByMentee_IdAndStatusIn(Long menteeId, Collection<Task.Status> statuses);
+    long countByMentee_IdAndStatusIn(Long menteeId, Collection<TaskStatus> statuses);
 
-    long countByMentor_IdAndStatus(Long mentorId, Task.Status status);
+    long countByMentor_IdAndStatus(Long mentorId, TaskStatus status);
 }

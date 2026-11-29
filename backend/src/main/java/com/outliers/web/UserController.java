@@ -6,6 +6,7 @@ import com.outliers.repo.ConnectionRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.util.enums.Role;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -29,7 +30,7 @@ public class UserController {
     }
 
     @GetMapping
-    public List<Dtos.Person> list(@RequestParam(required = false) User.Role role, @RequestParam(required = false) String q) {
+    public List<Dtos.Person> list(@RequestParam(required = false) Role role, @RequestParam(required = false) String q) {
         User me = current.get();
         Map<Long, Connection> links = new HashMap<>();
         for (Connection c : connections.findInvolving(me.getId())) links.put(c.other(me.getId()).getId(), c);

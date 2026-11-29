@@ -8,6 +8,7 @@ import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
 import com.outliers.service.Notifier;
+import com.outliers.util.enums.ConnectionStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.web.bind.annotation.*;
@@ -47,7 +48,7 @@ public class ConnectionController {
         List<Dtos.ConnectionDto> outgoing = new ArrayList<>();
         for (Connection c : connections.findInvolving(me)) {
             Dtos.ConnectionDto dto = dto(c, me);
-            if (c.getStatus() == Connection.Status.ACTIVE) active.add(dto);
+            if (c.getStatus() == ConnectionStatus.ACTIVE) active.add(dto);
             else if (dto.incoming()) incoming.add(dto);
             else outgoing.add(dto);
         }
@@ -63,8 +64,8 @@ public class ConnectionController {
         Optional<Connection> existing = access.between(me.getId(), other.getId());
         if (existing.isPresent()) {
             Connection c = existing.get();
-            if (c.getStatus() == Connection.Status.PENDING && !c.getRequestedBy().getId().equals(me.getId())) {
-                c.setStatus(Connection.Status.ACTIVE);
+            if (c.getStatus() == ConnectionStatus.PENDING && !c.getRequestedBy().getId().equals(me.getId())) {
+                c.setStatus(ConnectionStatus.ACTIVE);
                 connections.save(c);
                 notifier.connectionAccepted(other, me);
                 return dto(c, me.getId());
@@ -87,8 +88,8 @@ public class ConnectionController {
         User me = current.get();
         Connection c = connections.findById(id).orElseThrow(Access::notFound);
         if (!c.involves(me.getId()) || c.getRequestedBy().getId().equals(me.getId())) throw Access.forbidden();
-        if (c.getStatus() != Connection.Status.ACTIVE) {
-            c.setStatus(Connection.Status.ACTIVE);
+        if (c.getStatus() != ConnectionStatus.ACTIVE) {
+            c.setStatus(ConnectionStatus.ACTIVE);
             connections.save(c);
             notifier.connectionAccepted(c.getRequestedBy(), me);
         }

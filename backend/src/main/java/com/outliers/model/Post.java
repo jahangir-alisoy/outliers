@@ -1,9 +1,11 @@
 package com.outliers.model;
 
+import com.outliers.util.enums.PostKind;
+import com.outliers.util.enums.PostVisibility;
 import jakarta.persistence.*;
 import lombok.Getter;
-import org.hibernate.annotations.ColumnDefault;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -16,10 +18,6 @@ import java.util.Set;
 @Getter
 @Setter
 public class Post {
-    public enum Visibility { PUBLIC, CONNECTIONS, GROUP, CUSTOM, PRIVATE }
-
-    public enum Kind { POST, GOAL, ACHIEVEMENT }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -43,7 +41,7 @@ public class Post {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
-    private Visibility visibility = Visibility.PUBLIC;
+    private PostVisibility visibility = PostVisibility.PUBLIC;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private MenteeGroup group;
@@ -51,7 +49,7 @@ public class Post {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     @ColumnDefault("'POST'")
-    private Kind kind = Kind.POST;
+    private PostKind kind = PostKind.POST;
 
     private Long sourceId;
 

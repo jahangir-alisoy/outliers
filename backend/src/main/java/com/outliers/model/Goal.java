@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.util.enums.GoalStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,8 +13,6 @@ import java.time.LocalDate;
 @Getter
 @Setter
 public class Goal {
-    public enum Status { ACTIVE, ACHIEVED }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -34,7 +33,7 @@ public class Goal {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
-    private Status status = Status.ACTIVE;
+    private GoalStatus status = GoalStatus.ACTIVE;
 
     private Instant createdAt = Instant.now();
     private Instant achievedAt;

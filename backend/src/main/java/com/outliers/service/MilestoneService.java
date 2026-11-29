@@ -5,6 +5,8 @@ import com.outliers.model.Goal;
 import com.outliers.model.Post;
 import com.outliers.repo.CommentRepository;
 import com.outliers.repo.PostRepository;
+import com.outliers.util.enums.PostKind;
+import com.outliers.util.enums.PostVisibility;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,15 +22,15 @@ public class MilestoneService {
 
     @Transactional
     public void goalAchieved(Goal g) {
-        if (!posts.findByKindAndSourceId(Post.Kind.GOAL, g.getId()).isEmpty()) return;
-        Post p = milestone(Post.Kind.GOAL, g.getId(), g.getTitle());
+        if (!posts.findByKindAndSourceId(PostKind.GOAL, g.getId()).isEmpty()) return;
+        Post p = milestone(PostKind.GOAL, g.getId(), g.getTitle());
         p.setAuthor(g.getMentee());
         posts.save(p);
     }
 
     @Transactional
     public void achievementAwarded(Achievement a) {
-        Post p = milestone(Post.Kind.ACHIEVEMENT, a.getId(), a.getTitle());
+        Post p = milestone(PostKind.ACHIEVEMENT, a.getId(), a.getTitle());
         p.setAuthor(a.getMentee());
         p.setHighlightIcon(a.getIcon());
         p.setHighlightBy(a.getMentor());
@@ -36,12 +38,12 @@ public class MilestoneService {
     }
 
     @Transactional
-    public void rename(Post.Kind kind, Long sourceId, String title) {
+    public void rename(PostKind kind, Long sourceId, String title) {
         for (Post p : posts.findByKindAndSourceId(kind, sourceId)) p.setHighlightTitle(title);
     }
 
     @Transactional
-    public void remove(Post.Kind kind, Long sourceId) {
+    public void remove(PostKind kind, Long sourceId) {
         for (Post p : posts.findByKindAndSourceId(kind, sourceId)) {
             comments.deleteRepliesOfPost(p.getId());
             comments.deleteByPost(p.getId());
@@ -49,13 +51,13 @@ public class MilestoneService {
         }
     }
 
-    private static Post milestone(Post.Kind kind, Long sourceId, String title) {
+    private static Post milestone(PostKind kind, Long sourceId, String title) {
         Post p = new Post();
         p.setKind(kind);
         p.setSourceId(sourceId);
         p.setHighlightTitle(title);
         p.setContent("");
-        p.setVisibility(Post.Visibility.PUBLIC);
+        p.setVisibility(PostVisibility.PUBLIC);
         return p;
     }
 }

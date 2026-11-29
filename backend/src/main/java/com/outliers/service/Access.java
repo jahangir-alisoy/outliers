@@ -6,6 +6,8 @@ import com.outliers.model.Post;
 import com.outliers.model.User;
 import com.outliers.repo.ConnectionRepository;
 import com.outliers.repo.UserRepository;
+import com.outliers.util.enums.ConnectionStatus;
+import com.outliers.util.enums.Role;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -30,20 +32,20 @@ public class Access {
     }
 
     public boolean connected(Long a, Long b) {
-        return between(a, b).map(c -> c.getStatus() == Connection.Status.ACTIVE).orElse(false);
+        return between(a, b).map(c -> c.getStatus() == ConnectionStatus.ACTIVE).orElse(false);
     }
 
     public boolean isMentorOf(Long mentorId, Long menteeId) {
         return connected(mentorId, menteeId)
-                && users.findById(mentorId).map(u -> u.getRole() == User.Role.MENTOR).orElse(false)
-                && users.findById(menteeId).map(u -> u.getRole() == User.Role.MENTEE).orElse(false);
+                && users.findById(mentorId).map(u -> u.getRole() == Role.MENTOR).orElse(false)
+                && users.findById(menteeId).map(u -> u.getRole() == Role.MENTEE).orElse(false);
     }
 
     public List<User> mentees(Long mentorId) {
         return connections.findInvolving(mentorId).stream()
-                .filter(c -> c.getStatus() == Connection.Status.ACTIVE)
+                .filter(c -> c.getStatus() == ConnectionStatus.ACTIVE)
                 .map(c -> c.other(mentorId))
-                .filter(u -> u.getRole() == User.Role.MENTEE)
+                .filter(u -> u.getRole() == Role.MENTEE)
                 .toList();
     }
 
@@ -53,7 +55,7 @@ public class Access {
 
     public void requireTrackAccess(User viewer, Long menteeId) {
         if (viewer.getId().equals(menteeId)) return;
-        if (viewer.getRole() == User.Role.MENTOR && isMentorOf(viewer.getId(), menteeId)) return;
+        if (viewer.getRole() == Role.MENTOR && isMentorOf(viewer.getId(), menteeId)) return;
         throw forbidden();
     }
 
@@ -75,7 +77,7 @@ public class Access {
     public ConnState state(User me, User other, Connection c) {
         if (me.getId().equals(other.getId())) return new ConnState("SELF", null);
         if (c == null) return new ConnState("NONE", null);
-        if (c.getStatus() == Connection.Status.ACTIVE) return new ConnState("ACTIVE", c.getId());
+        if (c.getStatus() == ConnectionStatus.ACTIVE) return new ConnState("ACTIVE", c.getId());
         return new ConnState(c.getRequestedBy().getId().equals(me.getId()) ? "PENDING_OUT" : "PENDING_IN", c.getId());
     }
 

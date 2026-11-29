@@ -3,6 +3,7 @@ package com.outliers.service;
 import com.outliers.model.Task;
 import com.outliers.model.User;
 import com.outliers.repo.TaskRepository;
+import com.outliers.util.enums.TaskStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,7 +39,7 @@ public class ReminderScheduler {
 
         Map<Long, User> mentees = new LinkedHashMap<>();
         Map<Long, List<Task>> due = new LinkedHashMap<>();
-        for (Task t : tasks.findByStatusInAndDueDateLessThanEqual(List.of(Task.Status.TODO, Task.Status.IN_PROGRESS), today.plusDays(2))) {
+        for (Task t : tasks.findByStatusInAndDueDateLessThanEqual(List.of(TaskStatus.TODO, TaskStatus.IN_PROGRESS), today.plusDays(2))) {
             mentees.putIfAbsent(t.getMentee().getId(), t.getMentee());
             due.computeIfAbsent(t.getMentee().getId(), k -> new ArrayList<>()).add(t);
         }
@@ -49,7 +50,7 @@ public class ReminderScheduler {
 
         Map<Long, User> mentors = new LinkedHashMap<>();
         Map<Long, Long> review = new LinkedHashMap<>();
-        for (Task t : tasks.findByStatus(Task.Status.SUBMITTED)) {
+        for (Task t : tasks.findByStatus(TaskStatus.SUBMITTED)) {
             mentors.putIfAbsent(t.getMentor().getId(), t.getMentor());
             review.merge(t.getMentor().getId(), 1L, Long::sum);
         }

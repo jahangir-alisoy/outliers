@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.util.enums.Role;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,8 +13,6 @@ import java.time.Instant;
 @Getter
 @Setter
 public class User {
-    public enum Role { MENTEE, MENTOR }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

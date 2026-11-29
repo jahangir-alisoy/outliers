@@ -9,6 +9,8 @@ import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
 import com.outliers.service.MilestoneService;
 import com.outliers.service.Notifier;
+import com.outliers.util.enums.PostKind;
+import com.outliers.util.enums.Role;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -57,7 +59,7 @@ public class AchievementController {
     @Transactional
     public Dtos.AchievementDto award(@Valid @RequestBody AwardRequest r) {
         User me = current.get();
-        if (me.getRole() != User.Role.MENTOR) throw Access.forbidden();
+        if (me.getRole() != Role.MENTOR) throw Access.forbidden();
         access.requireMentorOf(me.getId(), r.menteeId());
         Achievement a = new Achievement();
         a.setMentee(users.findById(r.menteeId()).orElseThrow(Access::notFound));
@@ -76,7 +78,7 @@ public class AchievementController {
     public void delete(@PathVariable Long id) {
         Achievement a = achievements.findById(id).orElseThrow(Access::notFound);
         if (!a.getMentor().getId().equals(current.id())) throw Access.forbidden();
-        milestones.remove(Post.Kind.ACHIEVEMENT, a.getId());
+        milestones.remove(PostKind.ACHIEVEMENT, a.getId());
         achievements.delete(a);
     }
 }

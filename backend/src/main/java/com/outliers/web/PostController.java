@@ -11,6 +11,8 @@ import com.outliers.repo.PostRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.util.enums.PostKind;
+import com.outliers.util.enums.PostVisibility;
 import com.outliers.web.Inputs.FileRef;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -29,7 +31,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/posts")
 public class PostController {
-    public record CreateRequest(@Size(max = 5000) String content, @NotNull Post.Visibility visibility,
+    public record CreateRequest(@Size(max = 5000) String content, @NotNull PostVisibility visibility,
                                 List<Long> viewerIds, Long groupId,
                                 @Size(max = 10) List<@Valid FileRef> files,
                                 @Size(max = 5) List<@NotBlank @Size(max = 1000) String> links) {}
@@ -98,7 +100,7 @@ public class PostController {
         String content = r.content() == null ? "" : r.content().trim();
         List<Attachment> files = Inputs.files(r.files());
         List<String> links = Inputs.links(r.links());
-        if (content.isEmpty() && files.isEmpty() && links.isEmpty() && post.getKind() == Post.Kind.POST) {
+        if (content.isEmpty() && files.isEmpty() && links.isEmpty() && post.getKind() == PostKind.POST) {
             throw Access.bad("empty_post");
         }
 
@@ -110,11 +112,11 @@ public class PostController {
         post.setVisibility(r.visibility());
         post.getViewers().clear();
         post.setGroup(null);
-        if (r.visibility() == Post.Visibility.CUSTOM) {
+        if (r.visibility() == PostVisibility.CUSTOM) {
             if (r.viewerIds() == null || r.viewerIds().isEmpty()) throw Access.bad("no_viewers");
             post.getViewers().addAll(users.findAllById(r.viewerIds()));
         }
-        if (r.visibility() == Post.Visibility.GROUP) {
+        if (r.visibility() == PostVisibility.GROUP) {
             MenteeGroup g = r.groupId() == null ? null : groups.findById(r.groupId()).orElse(null);
             if (g == null) throw Access.bad("no_group");
             if (!Access.inGroup(g, me.getId())) throw Access.forbidden();
@@ -211,7 +213,7 @@ public class PostController {
                 mine ? p.getViewers().stream().map(Dtos::lite).toList() : List.of(),
                 p.getLikes().size(), p.getLikes().stream().anyMatch(u -> u.getId().equals(me)),
                 commentCount, p.getCreatedAt(), p.getEditedAt(), mine, p.getKind().name(),
-                p.getKind() == Post.Kind.POST ? null
+                p.getKind() == PostKind.POST ? null
                         : new Dtos.Highlight(p.getHighlightTitle(), p.getHighlightIcon(), Dtos.lite(p.getHighlightBy())));
     }
 }

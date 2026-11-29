@@ -7,6 +7,7 @@ import com.outliers.repo.PostRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.util.enums.Role;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,7 +40,7 @@ public class GroupController {
     @GetMapping
     public List<Dtos.GroupDto> list() {
         User me = current.get();
-        List<MenteeGroup> list = me.getRole() == User.Role.MENTOR
+        List<MenteeGroup> list = me.getRole() == Role.MENTOR
                 ? groups.findByOwner_IdOrderByNameAsc(me.getId())
                 : groups.findWithMember(me.getId());
         return list.stream().map(Dtos::group).toList();
@@ -49,7 +50,7 @@ public class GroupController {
     @Transactional
     public Dtos.GroupDto create(@Valid @RequestBody GroupRequest r) {
         User me = current.get();
-        if (me.getRole() != User.Role.MENTOR) throw Access.forbidden();
+        if (me.getRole() != Role.MENTOR) throw Access.forbidden();
         MenteeGroup g = new MenteeGroup();
         g.setOwner(me);
         apply(g, r, me);

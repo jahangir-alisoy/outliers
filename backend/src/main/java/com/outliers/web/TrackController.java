@@ -10,6 +10,9 @@ import com.outliers.repo.TaskRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.util.enums.GoalStatus;
+import com.outliers.util.enums.Role;
+import com.outliers.util.enums.TaskStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -64,7 +67,7 @@ public class TrackController {
         Long id = menteeId != null ? menteeId : me.getId();
         access.requireTrackAccess(me, id);
         User mentee = users.findById(id).orElseThrow(Access::notFound);
-        if (mentee.getRole() != User.Role.MENTEE) throw Access.bad("not_mentee");
+        if (mentee.getRole() != Role.MENTEE) throw Access.bad("not_mentee");
 
         List<Task> ts = tasks.findByMentee_IdOrderByCreatedAtDesc(id);
         List<Goal> gs = goals.findByMentee_IdOrderByCreatedAtDesc(id);
@@ -74,7 +77,7 @@ public class TrackController {
                 .collect(Collectors.groupingBy(t -> t.getGoal().getId()));
         List<Dtos.GoalDto> goalDtos = gs.stream().map(g -> Dtos.goal(g, byGoal.getOrDefault(g.getId(), List.of()))).toList();
         List<Dtos.TaskDto> upcoming = ts.stream()
-                .filter(t -> t.getStatus() != Task.Status.DONE)
+                .filter(t -> t.getStatus() != TaskStatus.DONE)
                 .sorted(Comparator.comparing(Task::getDueDate, Comparator.nullsLast(Comparator.<LocalDate>naturalOrder())))
                 .limit(5)
                 .map(Dtos::task)
@@ -87,7 +90,7 @@ public class TrackController {
     @GetMapping("/mentees")
     public List<MenteeCard> mentees() {
         User me = current.get();
-        if (me.getRole() != User.Role.MENTOR) throw Access.forbidden();
+        if (me.getRole() != Role.MENTOR) throw Access.forbidden();
         return access.mentees(me.getId()).stream().map(mentee -> {
             List<Task> ts = tasks.findByMentee_IdOrderByCreatedAtDesc(mentee.getId());
             List<Goal> gs = goals.findByMentee_IdOrderByCreatedAtDesc(mentee.getId());
@@ -106,9 +109,9 @@ public class TrackController {
                 case TODO -> todo++;
                 case SUBMITTED -> submitted++;
             }
-            if (t.getStatus() != Task.Status.DONE && t.getDueDate() != null && t.getDueDate().isBefore(today)) overdue++;
+            if (t.getStatus() != TaskStatus.DONE && t.getDueDate() != null && t.getDueDate().isBefore(today)) overdue++;
         }
-        int achieved = (int) gs.stream().filter(g -> g.getStatus() == Goal.Status.ACHIEVED).count();
+        int achieved = (int) gs.stream().filter(g -> g.getStatus() == GoalStatus.ACHIEVED).count();
         int completion = ts.isEmpty() ? 0 : Math.round(done * 100f / ts.size());
         return new Stats(ts.size(), done, inProgress, todo, submitted, overdue, gs.size() - achieved, achieved,
                 achievementCount, completion);

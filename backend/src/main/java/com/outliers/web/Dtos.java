@@ -1,6 +1,8 @@
 package com.outliers.web;
 
 import com.outliers.model.*;
+import com.outliers.util.enums.GoalStatus;
+import com.outliers.util.enums.TaskStatus;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -124,8 +126,8 @@ public final class Dtos {
 
     public static GoalDto goal(Goal g, List<Task> goalTasks) {
         int total = goalTasks.size();
-        int done = (int) goalTasks.stream().filter(t -> t.getStatus() == Task.Status.DONE).count();
-        int progress = g.getStatus() == Goal.Status.ACHIEVED ? 100 : total == 0 ? 0 : Math.round(done * 100f / total);
+        int done = (int) goalTasks.stream().filter(t -> t.getStatus() == TaskStatus.DONE).count();
+        int progress = g.getStatus() == GoalStatus.ACHIEVED ? 100 : total == 0 ? 0 : Math.round(done * 100f / total);
         return new GoalDto(g.getId(), g.getMentee().getId(), lite(g.getCreatedBy()), g.getTitle(), g.getDescription(),
                 g.getTargetDate(), g.getStatus().name(), total, done, progress, g.getCreatedAt(), g.getAchievedAt());
     }

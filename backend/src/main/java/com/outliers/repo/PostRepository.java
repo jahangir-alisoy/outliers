@@ -2,6 +2,9 @@ package com.outliers.repo;
 
 import com.outliers.model.Connection;
 import com.outliers.model.Post;
+import com.outliers.util.enums.ConnectionStatus;
+import com.outliers.util.enums.PostKind;
+import com.outliers.util.enums.PostVisibility;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -22,24 +25,24 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query("select p from Post p where " + VISIBLE + " order by p.createdAt desc, p.id desc")
     List<Post> feedQuery(@Param("me") Long me,
-                         @Param("pub") Post.Visibility pub,
-                         @Param("custom") Post.Visibility custom,
-                         @Param("conn") Post.Visibility conn,
-                         @Param("grp") Post.Visibility grp,
-                         @Param("active") Connection.Status active,
+                         @Param("pub") PostVisibility pub,
+                         @Param("custom") PostVisibility custom,
+                         @Param("conn") PostVisibility conn,
+                         @Param("grp") PostVisibility grp,
+                         @Param("active") ConnectionStatus active,
                          Pageable pageable);
 
     @Query("select p from Post p where p.author.id = :author and " + VISIBLE + " order by p.createdAt desc, p.id desc")
     List<Post> authorQuery(@Param("me") Long me,
                            @Param("author") Long author,
-                           @Param("pub") Post.Visibility pub,
-                           @Param("custom") Post.Visibility custom,
-                           @Param("conn") Post.Visibility conn,
-                           @Param("grp") Post.Visibility grp,
-                           @Param("active") Connection.Status active,
+                           @Param("pub") PostVisibility pub,
+                           @Param("custom") PostVisibility custom,
+                           @Param("conn") PostVisibility conn,
+                           @Param("grp") PostVisibility grp,
+                           @Param("active") ConnectionStatus active,
                            Pageable pageable);
 
-    List<Post> findByKindAndSourceId(Post.Kind kind, Long sourceId);
+    List<Post> findByKindAndSourceId(PostKind kind, Long sourceId);
 
     @Modifying
     @Transactional
@@ -47,12 +50,12 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     void detachGroup(@Param("groupId") Long groupId);
 
     default List<Post> feed(Long me, Pageable pageable) {
-        return feedQuery(me, Post.Visibility.PUBLIC, Post.Visibility.CUSTOM, Post.Visibility.CONNECTIONS,
-                Post.Visibility.GROUP, Connection.Status.ACTIVE, pageable);
+        return feedQuery(me, PostVisibility.PUBLIC, PostVisibility.CUSTOM, PostVisibility.CONNECTIONS,
+                PostVisibility.GROUP, ConnectionStatus.ACTIVE, pageable);
     }
 
     default List<Post> byAuthor(Long me, Long author, Pageable pageable) {
-        return authorQuery(me, author, Post.Visibility.PUBLIC, Post.Visibility.CUSTOM, Post.Visibility.CONNECTIONS,
-                Post.Visibility.GROUP, Connection.Status.ACTIVE, pageable);
+        return authorQuery(me, author, PostVisibility.PUBLIC, PostVisibility.CUSTOM, PostVisibility.CONNECTIONS,
+                PostVisibility.GROUP, ConnectionStatus.ACTIVE, pageable);
     }
 }
