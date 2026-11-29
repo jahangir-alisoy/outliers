@@ -2,6 +2,8 @@ package com.outliers.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,7 +30,9 @@ public class StorageService {
 
     private static final Set<String> FILE_TYPES = Set.of(
             "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf", "txt", "md", "csv",
-            "zip", "png", "jpg", "jpeg", "webp", "gif");
+            "zip", "png", "jpg", "jpeg", "webp", "gif", "mp4", "webm", "mov", "m4v");
+    private static final Set<String> VIDEO_TYPES = Set.of("mp4", "webm", "mov", "m4v");
+    private static final long MAX_FILE = 20L * 1024 * 1024;
 
     private final Path root;
 
@@ -45,6 +49,7 @@ public class StorageService {
         if (file == null || file.isEmpty()) throw Access.bad("empty_file");
         String ext = TYPES.get(file.getContentType());
         if (ext == null) throw Access.bad("unsupported_type");
+        if (file.getSize() > MAX_FILE) throw tooLarge();
         return store(file, ext);
     }
 
@@ -55,8 +60,14 @@ public class StorageService {
         int dot = original.lastIndexOf('.');
         String ext = dot < 0 ? "" : original.substring(dot + 1).toLowerCase(Locale.ROOT);
         if (!FILE_TYPES.contains(ext)) throw Access.bad("unsupported_file");
+        if (!VIDEO_TYPES.contains(ext) && file.getSize() > MAX_FILE) throw tooLarge();
         String name = original.length() > 200 ? original.substring(original.length() - 200) : original;
-        return new Attachment(store(file, ext), name, file.getSize(), file.getContentType());
+        String type = MediaTypeFactory.getMediaType(name).map(MediaType::toString).orElse("application/octet-stream");
+        return new Attachment(store(file, ext), name, file.getSize(), type);
+    }
+
+    private static ResponseStatusException tooLarge() {
+        return new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "file_too_large");
     }
 
     private String store(MultipartFile file, String ext) {

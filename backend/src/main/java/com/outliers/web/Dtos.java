@@ -30,8 +30,11 @@ public final class Dtos {
 
     public record GroupDto(Long id, String name, UserLite owner, List<UserLite> members, Instant createdAt) {}
 
-    public record PostDto(Long id, UserLite author, String content, String imageUrl, String visibility,
-                          List<UserLite> viewers, int likes, boolean liked, long comments, Instant createdAt, boolean mine) {}
+    public record GroupRef(Long id, String name) {}
+
+    public record PostDto(Long id, UserLite author, String content, List<FileDto> files, List<String> links,
+                          String visibility, GroupRef group, List<UserLite> viewers, int likes, boolean liked,
+                          long comments, Instant createdAt, boolean mine) {}
 
     public record CommentDto(Long id, UserLite author, String content, Instant createdAt) {}
 
