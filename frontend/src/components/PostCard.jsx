@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Heart, MessageCircle, Send, Trash2, UserCheck, X } from 'lucide-react'
+import { Heart, Layers, MessageCircle, Send, Trash2, UserCheck, X } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
 import { api, errorText } from '../lib/api.js'
@@ -10,6 +10,7 @@ import { ease } from '../lib/hooks.js'
 import { useToast } from './Toast.jsx'
 import { Avatar, Confirm, UserName } from './ui.jsx'
 import { VIS_ICONS, visibilityLabel } from './Composer.jsx'
+import { Attachments, Linkify } from './Media.jsx'
 
 export default function PostCard({ post, onChange, onDelete }) {
   const { t, lang } = useI18n()
@@ -98,13 +99,20 @@ export default function PostCard({ post, onChange, onDelete }) {
           </span>
         </Link>
         <div className="row gap-4">
-          <span
-            className={`vis-tag ${post.mine ? 'labelled' : ''}`}
-            title={post.mine ? visibilityLabel(t, post.visibility) : undefined}
-          >
-            <VisIcon size={13} />
-            {post.mine && <span>{visibilityLabel(t, post.visibility)}</span>}
-          </span>
+          {post.group ? (
+            <span className="vis-tag labelled" title={visibilityLabel(t, 'GROUP')}>
+              <Layers size={13} />
+              <span>{post.group.name}</span>
+            </span>
+          ) : (
+            <span
+              className={`vis-tag ${post.mine ? 'labelled' : ''}`}
+              title={post.mine ? visibilityLabel(t, post.visibility) : undefined}
+            >
+              <VisIcon size={13} />
+              {post.mine && <span>{visibilityLabel(t, post.visibility)}</span>}
+            </span>
+          )}
           {post.mine && (
             <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => setConfirm(true)} aria-label={t('common.delete')}>
               <Trash2 size={16} />
@@ -113,12 +121,12 @@ export default function PostCard({ post, onChange, onDelete }) {
         </div>
       </header>
 
-      {post.content && <p className="post-body">{post.content}</p>}
-      {post.imageUrl && (
-        <div className="post-image">
-          <img src={post.imageUrl} alt="" loading="lazy" />
-        </div>
+      {post.content && (
+        <p className="post-body">
+          <Linkify text={post.content} />
+        </p>
       )}
+      <Attachments files={post.files} links={post.links} />
       {post.mine && post.visibility === 'CUSTOM' && post.viewers?.length > 0 && (
         <div className="post-viewers">
           <UserCheck size={13} />

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BadgeCheck, Moon, Sun } from 'lucide-react'
+import { BadgeCheck, File, FileArchive, FileImage, FileText, FileVideo, Moon, Sun } from 'lucide-react'
 import { LANGS, useI18n } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
 import { useAuth } from '../auth.jsx'
@@ -364,4 +364,13 @@ export function ProgressRing({ value = 0, size = 120, stroke = 10, label, classN
       </div>
     </div>
   )
+}
+
+export function FileIcon({ name, size = 16 }) {
+  const ext = name.split('.').pop().toLowerCase()
+  if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) return <FileImage size={size} />
+  if (['mp4', 'webm', 'mov', 'm4v'].includes(ext)) return <FileVideo size={size} />
+  if (ext === 'zip') return <FileArchive size={size} />
+  if (['pdf', 'doc', 'docx', 'odt', 'rtf', 'txt', 'md'].includes(ext)) return <FileText size={size} />
+  return <File size={size} />
 }
