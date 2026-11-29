@@ -41,7 +41,7 @@ public class ErrorHandler {
 
     @ExceptionHandler({MaxUploadSizeExceededException.class})
     public ResponseEntity<Map<String, Object>> tooLarge() {
-        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(Map.of("message", "file_too_large"));
+        return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(Map.of("message", "file_too_large"));
     }
 
     @ExceptionHandler(MultipartException.class)
