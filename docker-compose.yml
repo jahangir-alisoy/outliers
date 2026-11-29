@@ -1,0 +1,18 @@
+# Local PostgreSQL for Outliers:  docker compose up -d
+name: outliers
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: outliers
+      POSTGRES_USER: outliers
+      POSTGRES_PASSWORD: outliers
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
