@@ -13,7 +13,7 @@ export function Avatar({ user, size = 40, className = '' }) {
   const initials = user ? `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() : ''
   return (
     <span className={`avatar ${className}`} style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.36)) }}>
-      {user?.avatarUrl ? <img src={fileUrl(user.avatarUrl)} alt="" loading="lazy" /> : <span>{initials}</span>}
+      {user?.avatarUrl ? <img src={fileUrl(user.avatarUrl)} alt="" loading="lazy" decoding="async" /> : <span>{initials}</span>}
     </span>
   )
 }

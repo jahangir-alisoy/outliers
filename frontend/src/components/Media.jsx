@@ -74,7 +74,7 @@ function Gallery({ images }) {
       <div className={`gallery g-${shown.length}`}>
         {shown.map((f, i) => (
           <button type="button" key={f.url} onClick={() => setOpen(i)} aria-label={f.name}>
-            <img src={fileUrl(f.url)} alt="" loading="lazy" />
+            <img src={fileUrl(f.url)} alt="" loading="lazy" decoding="async" />
             {i === shown.length - 1 && extra > 0 && <span className="gallery-more">+{extra}</span>}
           </button>
         ))}
