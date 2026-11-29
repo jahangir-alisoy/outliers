@@ -16,6 +16,7 @@ public class AccountService {
             "update goals set created_by_id = mentee_id where created_by_id = :id and mentee_id <> :id",
             "update tasks set goal_id = null where goal_id in (select id from goals where mentee_id = :id)",
             "delete from goals where mentee_id = :id",
+            "update posts set highlight_by_id = null where highlight_by_id = :id",
             "delete from achievements where mentee_id = :id or mentor_id = :id",
             "delete from comments where parent_id in (select id from comments where author_id = :id or post_id in (select id from posts where author_id = :id))",
             "delete from comments where author_id = :id or post_id in (select id from posts where author_id = :id)",

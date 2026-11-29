@@ -39,6 +39,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                            @Param("active") Connection.Status active,
                            Pageable pageable);
 
+    List<Post> findByKindAndSourceId(Post.Kind kind, Long sourceId);
+
     @Modifying
     @Transactional
     @Query(value = "update posts set visibility = 'PRIVATE', group_id = null where group_id = :groupId", nativeQuery = true)

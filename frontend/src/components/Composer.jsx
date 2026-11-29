@@ -56,7 +56,7 @@ export default function Composer({ onPosted, post, onSaved }) {
   const media = files.filter((f) => isImage(f) || isVideo(f))
   const docs = files.filter((f) => !isImage(f) && !isVideo(f))
   const pendingLink = linkDraft?.trim() || ''
-  const empty = !text.trim() && files.length === 0 && links.length === 0 && !pendingLink
+  const empty = (!post || post.kind === 'POST') && !text.trim() && files.length === 0 && links.length === 0 && !pendingLink
 
   const openPicker = () => {
     setPicker(true)

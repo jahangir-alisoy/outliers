@@ -58,7 +58,7 @@ export default {
     unauthorized: 'Войдите снова.', conflict: 'Конфликт с существующими данными.', goal_single_mentee: 'Цель можно связать, только если выбран один менти.', empty_submission: 'Добавьте сообщение, ссылку или файл.', unsupported_file: 'Этот тип файла не поддерживается.', bad_link: 'Одна из ссылок некорректна.', not_connected: 'Сначала добавьте человека в контакты.', nothing_to_remind: 'Все уже выполнили эту задачу.', wrong_code: 'Неверный код.', code_expired: 'Срок действия кода истёк. Запросите новый.', too_many_attempts: 'Слишком много попыток. Запросите новый код.', already_verified: 'Email уже подтверждён.',
   },
   feed: {
-    editPost: 'Редактировать пост', updated: 'Пост обновлён', edited: 'изменено', reply: 'Ответить', replyTo: 'Ответ для {name}…', deleteComment: 'Удалить комментарий?', title: 'Лента', subtitle: 'Прогресс, мысли и вопросы вашего круга.',
+    milestone: { GOAL: 'Цель достигнута', ACHIEVEMENT: 'Новое достижение' }, awardedBy: 'Ментор: {name}', editPost: 'Редактировать пост', updated: 'Пост обновлён', edited: 'изменено', reply: 'Ответить', replyTo: 'Ответ для {name}…', deleteComment: 'Удалить комментарий?', title: 'Лента', subtitle: 'Прогресс, мысли и вопросы вашего круга.',
     placeholder: 'Поделитесь прогрессом, мыслью или вопросом…', post: 'Опубликовать', posted: 'Опубликовано', deleted: 'Пост удалён',
     everything: 'Все', mine: 'Мои посты', empty: 'Пока пусто', emptyHint: 'Напишите первый пост — можно только для себя.',
     addMedia: 'Фото или видео', addFile: 'Файл', addLink: 'Ссылка', linkPh: 'Вставьте ссылку', maxFiles: 'Не больше {n} файлов в посте.', groups: 'Ваши группы', whoCanSee: 'Кто увидит пост?', selected: 'Выбрано: {n}', noConnections: 'Пока нет контактов',
@@ -85,7 +85,7 @@ export default {
     deleteTitle: 'Удалить задачу?', statusChanged: 'Статус обновлён', lastReminder: 'Последнее напоминание {time}',
   },
   track: {
-    title: 'Ваш прогресс', subtitle: 'Цели, прогресс и достижения.', completion: 'выполнено',
+    goalShared: 'Цель достигнута, пост появился в ленте', title: 'Ваш прогресс', subtitle: 'Цели, прогресс и достижения.', completion: 'выполнено',
     done: 'Готово', open: 'Открыто', inReview: 'На проверке', overdue: 'Просрочено', goals: 'Цели', achievements: 'Достижения',
     weekly: 'Выполнено задач по неделям', weeklyHint: 'Последние 8 недель', upcoming: 'Ближайшее', noUpcoming: 'Сроков нет. Можно выдохнуть.',
     addGoal: 'Добавить цель', editGoal: 'Изменить цель', goalTitle: 'Цель', goalTitlePh: 'Например: получить первую работу дизайнером',
@@ -93,7 +93,7 @@ export default {
     achieved: 'Достигнута', noGoals: 'Целей пока нет', noGoalsHint: 'Запишите, к чему вы идёте.',
     noAchievements: 'Достижений пока нет', noAchievementsHint: 'Менторы вручают достижения за реальные результаты.',
     award: 'Вручить достижение', awardTitle: 'Название', awardTitlePh: 'Например: первый кейс опубликован', awardDesc: 'За что',
-    icon: 'Иконка', awarded: 'Достижение вручено', activity: 'Активность', noActivity: 'Пока нет активности',
+    icon: 'Иконка', awarded: 'Достижение вручено, пост появился в ленте', activity: 'Активность', noActivity: 'Пока нет активности',
     tasksLinked: '{done} из {total} задач', allMentees: 'Все менти', menteesTitle: 'Менти',
     menteesSubtitle: 'Все, кого вы ведёте, — на одном экране.', noMentees: 'Пока нет менти',
     noMenteesHint: 'Найдите менти или примите запросы на странице «Люди».', deleteGoal: 'Удалить цель?',

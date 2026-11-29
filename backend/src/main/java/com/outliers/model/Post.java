@@ -2,6 +2,7 @@ package com.outliers.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import org.hibernate.annotations.ColumnDefault;
 import lombok.Setter;
 
 import java.time.Instant;
@@ -16,6 +17,8 @@ import java.util.Set;
 @Setter
 public class Post {
     public enum Visibility { PUBLIC, CONNECTIONS, GROUP, CUSTOM, PRIVATE }
+
+    public enum Kind { POST, GOAL, ACHIEVEMENT }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,6 +47,22 @@ public class Post {
 
     @ManyToOne(fetch = FetchType.LAZY)
     private MenteeGroup group;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    @ColumnDefault("'POST'")
+    private Kind kind = Kind.POST;
+
+    private Long sourceId;
+
+    @Column(length = 200)
+    private String highlightTitle;
+
+    @Column(length = 24)
+    private String highlightIcon;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private User highlightBy;
 
     @ManyToMany
     @JoinTable(name = "post_viewers",

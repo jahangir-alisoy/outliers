@@ -58,7 +58,7 @@ export default {
     unauthorized: 'Yenidən daxil olun.', conflict: 'Mövcud məlumatlarla ziddiyyət var.', goal_single_mentee: 'Məqsədi yalnız bir menti seçiləndə bağlamaq olar.', empty_submission: 'Mesaj, link və ya fayl əlavə edin.', unsupported_file: 'Bu fayl növü dəstəklənmir.', bad_link: 'Linklərdən biri yanlışdır.', not_connected: 'Mesaj yazmaq üçün əvvəlcə əlaqə qurun.', nothing_to_remind: 'Hamı artıq bu tapşırığı bitirib.', wrong_code: 'Kod yanlışdır.', code_expired: 'Kodun vaxtı bitib. Yenisini göndərin.', too_many_attempts: 'Çox cəhd edildi. Yeni kod göndərin.', already_verified: 'E-poçtunuz artıq təsdiqlənib.',
   },
   feed: {
-    editPost: 'Postu redaktə et', updated: 'Post yeniləndi', edited: 'redaktə olunub', reply: 'Cavab ver', replyTo: '{name} üçün cavab…', deleteComment: 'Şərh silinsin?', title: 'Lent', subtitle: 'Ətrafınızdan inkişaf, fikir və suallar.',
+    milestone: { GOAL: 'Məqsədə çatıldı', ACHIEVEMENT: 'Yeni nailiyyət' }, awardedBy: 'Mentor: {name}', editPost: 'Postu redaktə et', updated: 'Post yeniləndi', edited: 'redaktə olunub', reply: 'Cavab ver', replyTo: '{name} üçün cavab…', deleteComment: 'Şərh silinsin?', title: 'Lent', subtitle: 'Ətrafınızdan inkişaf, fikir və suallar.',
     placeholder: 'İnkişafınızı, fikrinizi və ya sualınızı paylaşın…', post: 'Paylaş', posted: 'Paylaşıldı', deleted: 'Paylaşım silindi',
     everything: 'Hamısı', mine: 'Mənim', empty: 'Hələ heç nə yoxdur', emptyHint: 'İlk paylaşımı yazın — yalnız özünüz üçün də ola bilər.',
     addMedia: 'Foto və ya video', addFile: 'Fayl', addLink: 'Link', linkPh: 'Linki yapışdırın', maxFiles: 'Bir postda ən çox {n} fayl.', groups: 'Qruplarınız', whoCanSee: 'Bunu kim görə bilər?', selected: '{n} nəfər seçilib', noConnections: 'Hələ əlaqə yoxdur',
@@ -85,7 +85,7 @@ export default {
     deleteTitle: 'Tapşırıq silinsin?', statusChanged: 'Status yeniləndi', lastReminder: 'Son xatırlatma {time}',
   },
   track: {
-    title: 'İnkişaf yolunuz', subtitle: 'Məqsədlər, irəliləyiş və nailiyyətlər.', completion: 'hazır',
+    goalShared: 'Məqsədə çatıldı və lentdə paylaşıldı', title: 'İnkişaf yolunuz', subtitle: 'Məqsədlər, irəliləyiş və nailiyyətlər.', completion: 'hazır',
     done: 'Hazır', open: 'Açıq', inReview: 'Yoxlanılır', overdue: 'Gecikib', goals: 'Məqsədlər', achievements: 'Nailiyyətlər',
     weekly: 'Həftəlik tamamlanan tapşırıqlar', weeklyHint: 'Son 8 həftə', upcoming: 'Növbəti', noUpcoming: 'Son tarix yoxdur. Rahat nəfəs alın.',
     addGoal: 'Məqsəd əlavə et', editGoal: 'Məqsədi redaktə et', goalTitle: 'Məqsəd', goalTitlePh: 'Məs.: dizayner kimi ilk işə düzəlmək',
@@ -93,7 +93,7 @@ export default {
     achieved: 'Çatılıb', noGoals: 'Hələ məqsəd yoxdur', noGoalsHint: 'Nəyə doğru getdiyinizi yazın.',
     noAchievements: 'Hələ nailiyyət yoxdur', noAchievementsHint: 'Mentorlar real nəticələrə görə nailiyyət verir.',
     award: 'Nailiyyət ver', awardTitle: 'Başlıq', awardTitlePh: 'Məs.: ilk keys dərc olundu', awardDesc: 'Nəyə görə',
-    icon: 'İkon', awarded: 'Nailiyyət verildi', activity: 'Fəaliyyət', noActivity: 'Hələ fəaliyyət yoxdur',
+    icon: 'İkon', awarded: 'Nailiyyət verildi və lentdə paylaşıldı', activity: 'Fəaliyyət', noActivity: 'Hələ fəaliyyət yoxdur',
     tasksLinked: '{total} tapşırıqdan {done}', allMentees: 'Bütün mentilər', menteesTitle: 'Mentilər',
     menteesSubtitle: 'Yol göstərdiyiniz hər kəs bir baxışda.', noMentees: 'Hələ menti yoxdur',
     noMenteesHint: '«Şəbəkə» səhifəsində menti tapın və ya sorğuları qəbul edin.', deleteGoal: 'Məqsəd silinsin?',

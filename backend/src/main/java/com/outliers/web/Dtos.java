@@ -32,9 +32,12 @@ public final class Dtos {
 
     public record GroupRef(Long id, String name) {}
 
+    public record Highlight(String title, String icon, UserLite by) {}
+
     public record PostDto(Long id, UserLite author, String content, List<FileDto> files, List<String> links,
                           String visibility, GroupRef group, List<UserLite> viewers, int likes, boolean liked,
-                          long comments, Instant createdAt, Instant editedAt, boolean mine) {}
+                          long comments, Instant createdAt, Instant editedAt, boolean mine, String kind,
+                          Highlight highlight) {}
 
     public record CommentDto(Long id, Long parentId, UserLite author, String content, Instant createdAt, Instant editedAt) {}
 
