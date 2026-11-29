@@ -18,9 +18,11 @@ public class Connection {
     private Long id;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_a_id")
     private User userA;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_b_id")
     private User userB;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
