@@ -9,8 +9,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
 @EnableAsync
 @EnableScheduling
-public class OutliersApplication {
-    public static void main(String[] args) {
+class OutliersApplication {
+    static void main(String[] args) {
         SpringApplication.run(OutliersApplication.class, args);
     }
 }
