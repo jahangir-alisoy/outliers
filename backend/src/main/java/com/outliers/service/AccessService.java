@@ -36,12 +36,15 @@ public class AccessService {
         return connected(mentorId, menteeId) && hasRole(mentorId, Role.MENTOR) && hasRole(menteeId, Role.MENTEE);
     }
 
-    public List<User> mentees(Long mentorId) {
-        return connectionRepository.findInvolving(mentorId).stream()
+    public List<User> connections(Long userId) {
+        return connectionRepository.findInvolving(userId).stream()
                 .filter(Connection::isActive)
-                .map(connection -> connection.other(mentorId))
-                .filter(user -> user.getRole() == Role.MENTEE)
+                .map(connection -> connection.other(userId))
                 .toList();
+    }
+
+    public List<User> mentees(Long mentorId) {
+        return connections(mentorId).stream().filter(user -> user.getRole() == Role.MENTEE).toList();
     }
 
     public void requireMentor(User user) {
@@ -86,8 +89,18 @@ public class AccessService {
                 && isMentorOf(user.getId(), event.getOwner().getId());
     }
 
+    public boolean mayJoin(Event event, User user) {
+        if (!event.isOpenToJoin() || user.getRole() != Role.MENTEE || event.hasParticipant(user.getId())) {
+            return false;
+        }
+        User owner = event.getOwner();
+        return owner.getRole() == Role.MENTOR
+                ? isMentorOf(owner.getId(), user.getId())
+                : connected(owner.getId(), user.getId());
+    }
+
     public boolean canView(Event event, User user) {
-        if (event.hasParticipant(user.getId()) || canManage(event, user)) {
+        if (event.hasParticipant(user.getId()) || canManage(event, user) || mayJoin(event, user)) {
             return true;
         }
         if (user.getRole() != Role.MENTOR) {

@@ -11,5 +11,5 @@ public record EventSummaryResponse(Long id, String title, String icon, LocalDate
                                    EventStatus status, UserSummaryResponse owner,
                                    List<UserSummaryResponse> participants, int participantCount, int stepCount,
                                    int activeToday, int progress, boolean canManage, boolean participant,
-                                   LeaderboardEntryResponse me) {
+                                   boolean canJoin, LeaderboardEntryResponse me) {
 }

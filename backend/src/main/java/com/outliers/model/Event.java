@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -49,6 +50,11 @@ public class Event {
 
     @Builder.Default
     private boolean awardAchievement = true;
+
+    @ColumnDefault("true")
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean openToJoin = true;
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("joinedAt ASC, id ASC")

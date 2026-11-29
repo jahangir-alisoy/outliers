@@ -16,5 +16,6 @@ public record EventRequest(@NotBlank @Size(max = 120) String title,
                            @Size(max = 100) List<Long> participantIds,
                            @Size(max = 30) List<@Valid @NotNull EventStepRequest> steps,
                            boolean dailyReminder,
-                           boolean awardAchievement) {
+                           boolean awardAchievement,
+                           Boolean openToJoin) {
 }

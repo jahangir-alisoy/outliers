@@ -21,6 +21,13 @@ public interface EventRepository extends JpaRepository<Event, Long> {
 
     @Query("""
             select e from Event e
+            where e.openToJoin = true and e.owner.id in :ownerIds and (e.endDate is null or e.endDate >= :today)
+            order by e.startDate desc, e.id desc
+            """)
+    List<Event> findOpen(@Param("ownerIds") Collection<Long> ownerIds, @Param("today") LocalDate today);
+
+    @Query("""
+            select e from Event e
             where e.dailyReminder = true and e.startDate <= :today and (e.endDate is null or e.endDate >= :today)
             """)
     List<Event> findActiveWithReminders(@Param("today") LocalDate today);

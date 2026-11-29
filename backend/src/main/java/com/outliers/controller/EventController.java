@@ -1,5 +1,6 @@
 package com.outliers.controller;
 
+import com.outliers.dto.request.EventParticipantsRequest;
 import com.outliers.dto.request.EventReminderRequest;
 import com.outliers.dto.request.EventRequest;
 import com.outliers.dto.request.EventUpdateRequest;
@@ -62,6 +63,23 @@ public class EventController {
     @PostMapping(ApiPaths.STEP_TOGGLE)
     public ResponseEntity<EventResponse> toggle(@PathVariable Long id, @PathVariable Long stepId) {
         return ResponseEntity.ok(eventService.toggle(id, stepId));
+    }
+
+    @PostMapping(ApiPaths.JOIN)
+    public ResponseEntity<EventResponse> join(@PathVariable Long id) {
+        return ResponseEntity.ok(eventService.join(id));
+    }
+
+    @PostMapping(ApiPaths.PARTICIPANTS)
+    public ResponseEntity<EventResponse> addParticipants(@PathVariable Long id,
+                                                         @Valid @RequestBody EventParticipantsRequest request) {
+        return ResponseEntity.ok(eventService.addParticipants(id, request));
+    }
+
+    @DeleteMapping(ApiPaths.PARTICIPANT_BY_ID)
+    public ResponseEntity<Void> removeParticipant(@PathVariable Long id, @PathVariable Long userId) {
+        eventService.removeParticipant(id, userId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping(ApiPaths.REMIND)
