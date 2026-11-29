@@ -3,7 +3,6 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Clock, Inbox, MapPin, MessageCircle, Search, UserMinus, UserPlus, Users, X } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
-import { useAuth } from '../auth.jsx'
 import { api, errorText } from '../lib/api.js'
 import { fullName } from '../lib/format.js'
 import { ease } from '../lib/hooks.js'
@@ -12,13 +11,13 @@ import { Avatar, Confirm, Empty, PageHead, Segmented, Skeletons } from '../compo
 
 export default function People() {
   const { t } = useI18n()
-  const { user } = useAuth()
   const toast = useToast()
   const { reloadSummary } = useOutletContext()
-  const [tab, setTab] = useState('connections')
-  const [conns, setConns] = useState(null)
-  const [found, setFound] = useState(null)
+  const [tab, setTab] = useState('all')
+  const [role, setRole] = useState('')
   const [q, setQ] = useState('')
+  const [people, setPeople] = useState(null)
+  const [conns, setConns] = useState(null)
   const [removing, setRemoving] = useState(null)
 
   const loadConns = useCallback(
@@ -29,10 +28,10 @@ export default function People() {
     [],
   )
   const search = useCallback(
-    (query) =>
-      api(`/users?q=${encodeURIComponent(query)}`)
-        .then(setFound)
-        .catch(() => setFound([])),
+    (query, r) =>
+      api(`/users?q=${encodeURIComponent(query)}${r ? `&role=${r}` : ''}`)
+        .then(setPeople)
+        .catch(() => setPeople([])),
     [],
   )
 
@@ -41,16 +40,16 @@ export default function People() {
   }, [loadConns])
 
   useEffect(() => {
-    if (tab !== 'discover') return
-    const id = setTimeout(() => search(q), q ? 250 : 0)
+    if (tab !== 'all') return
+    const id = setTimeout(() => search(q, role), q ? 250 : 0)
     return () => clearTimeout(id)
-  }, [tab, q, search])
+  }, [tab, q, role, search])
 
   const act = async (fn, msg) => {
     try {
       await fn()
       await loadConns()
-      if (tab === 'discover') await search(q)
+      if (tab === 'all') await search(q, role)
       if (msg) toast(msg)
       reloadSummary()
     } catch (e) {
@@ -74,12 +73,52 @@ export default function People() {
           value={tab}
           onChange={setTab}
           options={[
+            { value: 'all', label: t('people.all') },
             { value: 'connections', label: t('people.connections'), count: conns?.active.length },
             { value: 'requests', label: t('people.requests'), count: requestCount },
-            { value: 'discover', label: t('people.discover') },
           ]}
         />
       </div>
+
+      {tab === 'all' && (
+        <>
+          <div className="people-filters">
+            <div className="search glass">
+              <Search size={17} />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('people.search')} aria-label={t('people.search')} />
+              {q && (
+                <button type="button" className="btn btn-ghost btn-icon btn-xs" onClick={() => setQ('')} aria-label={t('common.close')}>
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            <Segmented
+              id="people-role"
+              size="sm"
+              value={role}
+              onChange={setRole}
+              options={[
+                { value: '', label: t('people.everyone') },
+                { value: 'MENTOR', label: t('people.mentors') },
+                { value: 'MENTEE', label: t('people.mentees') },
+              ]}
+            />
+          </div>
+          {people === null ? (
+            <Skeletons n={4} height={76} />
+          ) : people.length === 0 ? (
+            <Empty icon={Search} title={t('people.noResults')} />
+          ) : (
+            <List>
+              {people.map((p, i) => (
+                <PersonRow key={p.id} person={p} index={i}>
+                  <DirectoryActions person={p} onConnect={connect} onAccept={accept} />
+                </PersonRow>
+              ))}
+            </List>
+          )}
+        </>
+      )}
 
       {tab === 'connections' &&
         (conns === null ? (
@@ -90,7 +129,7 @@ export default function People() {
             title={t('people.noConnections')}
             hint={t('people.noConnectionsHint')}
             action={
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('discover')}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('all')}>
                 <Search size={15} />
                 {t('people.discover')}
               </button>
@@ -151,61 +190,6 @@ export default function People() {
           </>
         ))}
 
-      {tab === 'discover' && (
-        <>
-          <div className="search glass">
-            <Search size={17} />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={user.role === 'MENTEE' ? t('people.searchMentors') : t('people.searchMentees')}
-              aria-label={t('people.discover')}
-            />
-            {q && (
-              <button type="button" className="btn btn-ghost btn-icon btn-xs" onClick={() => setQ('')} aria-label={t('common.close')}>
-                <X size={14} />
-              </button>
-            )}
-          </div>
-          {found === null ? (
-            <Skeletons n={3} height={76} />
-          ) : found.length === 0 ? (
-            <Empty icon={Search} title={t('people.noResults')} />
-          ) : (
-            <List>
-              {found.map((p, i) => (
-                <PersonRow key={p.id} person={p} index={i}>
-                  {p.connection === 'NONE' && (
-                    <button type="button" className="btn btn-primary btn-sm" onClick={() => connect(p.id)}>
-                      <UserPlus size={15} />
-                      {t('people.connect')}
-                    </button>
-                  )}
-                  {p.connection === 'PENDING_OUT' && (
-                    <span className="chip">
-                      <Clock size={12} />
-                      {t('people.pending')}
-                    </span>
-                  )}
-                  {p.connection === 'PENDING_IN' && (
-                    <button type="button" className="btn btn-primary btn-sm" onClick={() => accept(p.connectionId)}>
-                      <Check size={15} />
-                      {t('people.accept')}
-                    </button>
-                  )}
-                  {p.connection === 'ACTIVE' && (
-                    <Link to={`/app/chat/${p.id}`} className="btn btn-glass btn-sm">
-                      <MessageCircle size={15} />
-                      <span className="hide-xs">{t('people.message')}</span>
-                    </Link>
-                  )}
-                </PersonRow>
-              ))}
-            </List>
-          )}
-        </>
-      )}
-
       <Confirm
         open={!!removing}
         onClose={() => setRemoving(null)}
@@ -216,6 +200,41 @@ export default function People() {
       />
     </>
   )
+}
+
+/** Connect / pending / accept for the other role; message for connections and people with the same role. */
+function DirectoryActions({ person, onConnect, onAccept }) {
+  const { t } = useI18n()
+  switch (person.connection) {
+    case 'NONE':
+      return (
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => onConnect(person.id)}>
+          <UserPlus size={15} />
+          {t('people.connect')}
+        </button>
+      )
+    case 'PENDING_OUT':
+      return (
+        <span className="chip">
+          <Clock size={12} />
+          {t('people.pending')}
+        </span>
+      )
+    case 'PENDING_IN':
+      return (
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => onAccept(person.connectionId)}>
+          <Check size={15} />
+          {t('people.accept')}
+        </button>
+      )
+    default:
+      return (
+        <Link to={`/app/chat/${person.id}`} className="btn btn-glass btn-sm">
+          <MessageCircle size={15} />
+          <span className="hide-xs">{t('people.message')}</span>
+        </Link>
+      )
+  }
 }
 
 function List({ children }) {

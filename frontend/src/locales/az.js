@@ -101,11 +101,11 @@ export default {
     act: { TASK_DONE: 'Tapşırıq tamamlandı', TASK_ASSIGNED: 'Tapşırıq verildi', GOAL_ACHIEVED: 'Məqsədə çatıldı', GOAL_SET: 'Məqsəd qoyuldu', ACHIEVEMENT: 'Nailiyyət qazanıldı' },
   },
   people: {
-    title: 'Şəbəkə', subtitle: 'Mentorluq əlaqələriniz.', connections: 'Əlaqələr', requests: 'Sorğular', discover: 'Kəşf et',
+    title: 'Şəbəkə', subtitle: 'Mentorluq əlaqələriniz.', connections: 'Əlaqələr', requests: 'Sorğular', discover: 'İnsan tap', all: 'Bütün insanlar', everyone: 'Hamısı', mentors: 'Mentorlar', mentees: 'Mentilər',
     connect: 'Əlaqə qur', pending: 'Gözləyir', accept: 'Qəbul et', decline: 'Rədd et', cancel: 'Ləğv et', remove: 'Sil',
     message: 'Yaz', incoming: 'Gələn', outgoing: 'Göndərilən', noConnections: 'Hələ əlaqə yoxdur',
     noConnectionsHint: 'Mentor və ya menti tapın və sorğu göndərin.', noRequests: 'Gözləyən sorğu yoxdur',
-    noResults: 'Heç kim tapılmadı', searchMentors: 'Mentor axtar…', searchMentees: 'Menti axtar…',
+    noResults: 'Heç kim tapılmadı', search: 'İnsan axtar…',
     requestSent: 'Sorğu göndərildi', accepted: 'Əlaqə quruldu', removeTitle: 'Əlaqə silinsin?', view: 'Profil',
   },
   chat: {

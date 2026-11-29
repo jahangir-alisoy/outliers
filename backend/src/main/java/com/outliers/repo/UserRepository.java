@@ -12,4 +12,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmailIgnoreCase(String email);
 
     List<User> findTop200ByRoleAndIdNotOrderByCreatedAtDesc(User.Role role, Long id);
+
+    List<User> findTop200ByIdNotOrderByCreatedAtDesc(Long id);
 }

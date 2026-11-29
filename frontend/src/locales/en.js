@@ -101,11 +101,11 @@ export default {
     act: { TASK_DONE: 'Task completed', TASK_ASSIGNED: 'Task assigned', GOAL_ACHIEVED: 'Goal achieved', GOAL_SET: 'Goal set', ACHIEVEMENT: 'Achievement earned' },
   },
   people: {
-    title: 'People', subtitle: 'Your mentorship network.', connections: 'Connections', requests: 'Requests', discover: 'Discover',
+    title: 'People', subtitle: 'Your mentorship network.', connections: 'Connections', requests: 'Requests', discover: 'Find people', all: 'All people', everyone: 'Everyone', mentors: 'Mentors', mentees: 'Mentees',
     connect: 'Connect', pending: 'Pending', accept: 'Accept', decline: 'Decline', cancel: 'Cancel', remove: 'Remove',
     message: 'Message', incoming: 'Incoming', outgoing: 'Sent', noConnections: 'No connections yet',
-    noConnectionsHint: 'Discover mentors or mentees and send a request.', noRequests: 'No pending requests',
-    noResults: 'Nobody found', searchMentors: 'Search mentors…', searchMentees: 'Search mentees…',
+    noConnectionsHint: 'Find mentors or mentees and send a request.', noRequests: 'No pending requests',
+    noResults: 'Nobody found', search: 'Search people…',
     requestSent: 'Request sent', accepted: 'Connected', removeTitle: 'Remove this connection?', view: 'Profile',
   },
   chat: {
