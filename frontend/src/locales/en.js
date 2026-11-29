@@ -55,7 +55,7 @@ export default {
     already_exists: 'You are already connected, or a request is pending.', same_role: 'You can only connect with the other role.',
     empty_post: 'Write something or add a photo.', no_viewers: 'Select at least one person.',
     wrong_password: 'Current password is incorrect.', bad_request: 'Invalid request.', mentee_required: 'Choose a mentee.',
-    unauthorized: 'Please log in again.', conflict: 'This conflicts with existing data.', goal_single_mentee: 'A goal can only be linked when one mentee is selected.', empty_submission: 'Add a message, a link or a file.', unsupported_file: 'This file type is not supported.', bad_link: 'One of the links is not valid.',
+    unauthorized: 'Please log in again.', conflict: 'This conflicts with existing data.', goal_single_mentee: 'A goal can only be linked when one mentee is selected.', empty_submission: 'Add a message, a link or a file.', unsupported_file: 'This file type is not supported.', bad_link: 'One of the links is not valid.', nothing_to_remind: 'Everyone has already finished this task.',
   },
   feed: {
     title: 'Feed', subtitle: 'Progress, thoughts and questions from your circle.',
@@ -78,7 +78,7 @@ export default {
     p: { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' },
     s: { TODO: 'To do', IN_PROGRESS: 'In progress', SUBMITTED: 'In review', DONE: 'Done' },
     start: 'Start', submit: 'Submit for review', approve: 'Approve', requestChanges: 'Request changes', remind: 'Remind',
-    reminded: 'Reminder sent', reopen: 'Reopen', waiting: 'Waiting for review', overdue: 'Overdue', today: 'Today',
+    remindTitle: 'Send a reminder', remindHint: '{name} will get an email about this task with your message.', remindHintMany: 'Mentees who received this task and haven’t finished it will get an email with your message.', remindWho: 'Send to', remindOnly: 'Only {name}', remindAll: 'Everyone with this task ({n})', remindMessage: 'Message', remindPh: 'e.g. Please upload the final version by Friday.', sendReminder: 'Send reminder', remindedOne: 'Reminder emailed to {name}', remindedMany: 'Reminder emailed to {n} mentees', reopen: 'Reopen', waiting: 'Waiting for review', overdue: 'Overdue', today: 'Today',
     tomorrow: 'Tomorrow', submitMessage: 'Message for your mentor', submitPh: 'What did you do? What should your mentor look at?', links: 'Links', linkPh: 'Google Drive, GitHub, Figma…', addLink: 'Add', files: 'Files', attach: 'Attach files or drop them here', filesHint: 'PDF, documents, images or zip · up to 20 MB each', submitted: 'Sent for review',
     feedbackNote: 'Feedback', feedbackPh: 'What is good, what to improve…', submissions: 'Submissions', submittedAgo: 'Submitted {time}', reviewAction: 'Review', reviewTitle: 'Review submission', noSubmission: 'Nothing was attached to this submission.', outcome: { APPROVED: 'Approved', CHANGES_REQUESTED: 'Changes requested' }, approvedToast: 'Task approved', changesToast: 'Sent back with feedback',
     feedback: 'Mentor feedback', from: 'From {name}', for: 'For {name}', created: 'Task created', createdMany: 'Task sent to {n} mentees', group: 'Sent to {n} mentees', updated: 'Task updated',

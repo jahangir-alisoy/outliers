@@ -53,6 +53,11 @@ public class TaskController {
 
     public record ReviewRequest(boolean approved, @Size(max = 2000) String feedback) {}
 
+    /** everyone = also remind the other mentees who received the same task and haven't finished it. */
+    public record RemindRequest(@Size(max = 1000) String message, boolean everyone) {}
+
+    public record RemindResult(int sent, List<Dtos.TaskDto> tasks) {}
+
     private final CurrentUser current;
     private final UserRepository users;
     private final TaskRepository tasks;
@@ -183,18 +188,34 @@ public class TaskController {
         return dto(t);
     }
 
-    /** Mentor-only: email the mentee a reminder right now. */
+    /**
+     * Mentor-only: email a reminder (with an optional personal message) to this task's mentee,
+     * or to every mentee who received the same task and hasn't finished it yet.
+     */
     @PostMapping("/{id}/remind")
-    public Dtos.TaskDto remind(@PathVariable Long id) {
-        Task t = owned(id);
-        if (t.getStatus() == Task.Status.DONE) throw Access.bad("bad_request");
-        if (t.getLastReminderAt() != null && t.getLastReminderAt().isAfter(Instant.now().minus(5, ChronoUnit.MINUTES))) {
-            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too_soon");
+    @Transactional
+    public RemindResult remind(@PathVariable Long id, @Valid @RequestBody RemindRequest r) {
+        Task task = owned(id);
+        List<Task> targets = r.everyone() && task.getBatchId() != null
+                ? tasks.findByBatchId(task.getBatchId()).stream()
+                        .filter(t -> t.getMentor().getId().equals(task.getMentor().getId()))
+                        .toList()
+                : List.of(task);
+        List<Task> open = targets.stream().filter(t -> t.getStatus() != Task.Status.DONE).toList();
+        if (open.isEmpty()) throw Access.bad("nothing_to_remind");
+
+        Instant now = Instant.now();
+        Instant cutoff = now.minus(5, ChronoUnit.MINUTES);
+        List<Task> due = open.stream().filter(t -> t.getLastReminderAt() == null || t.getLastReminderAt().isBefore(cutoff)).toList();
+        if (due.isEmpty()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "too_soon");
+
+        String message = Access.clean(r.message());
+        for (Task t : due) {
+            t.setLastReminderAt(now);
+            notifier.taskReminder(t, message);
         }
-        t.setLastReminderAt(Instant.now());
-        tasks.save(t);
-        notifier.taskReminder(t);
-        return dto(t);
+        tasks.saveAll(due);
+        return new RemindResult(due.size(), due.stream().map(this::dto).toList());
     }
 
     @DeleteMapping("/{id}")

@@ -34,6 +34,7 @@ export default function Tasks() {
   const [detailId, setDetailId] = useState(null)
   const [submitting, setSubmitting] = useState(null)
   const [reviewing, setReviewing] = useState(null)
+  const [reminding, setReminding] = useState(null)
 
   const load = useCallback(() => {
     const q = mentor && menteeFilter ? `?menteeId=${menteeFilter}` : ''
@@ -85,15 +86,6 @@ export default function Tasks() {
     }
   }
 
-  const remind = async (task) => {
-    try {
-      replace(await api(`/tasks/${task.id}/remind`, { method: 'POST' }))
-      toast(t('tasks.reminded'))
-    } catch (e) {
-      toast(errorText(t, e), 'error')
-    }
-  }
-
   const remove = async (task) => {
     try {
       await api(`/tasks/${task.id}`, { method: 'DELETE' })
@@ -106,7 +98,7 @@ export default function Tasks() {
     }
   }
 
-  const handlers = { onStatus: setStatus, onRemind: remind, onSubmit: setSubmitting, onReview: setReviewing }
+  const handlers = { onStatus: setStatus, onRemind: setReminding, onSubmit: setSubmitting, onReview: setReviewing }
   const list = groups[tab]
 
   return (
@@ -199,6 +191,7 @@ export default function Tasks() {
 
       <SubmitModal task={submitting} onClose={() => setSubmitting(null)} onDone={changed} />
       <ReviewModal task={reviewing} onClose={() => setReviewing(null)} onDone={changed} />
+      <RemindModal task={reminding} onClose={() => setReminding(null)} onDone={(list) => list.forEach(replace)} />
     </>
   )
 }
@@ -716,6 +709,85 @@ function ReviewModal({ task, onClose, onDone }) {
           <Field label={t('tasks.feedbackNote')}>
             <textarea className="textarea" rows={4} maxLength={2000} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder={t('tasks.feedbackPh')} />
           </Field>
+        </div>
+      )}
+    </Modal>
+  )
+}
+
+/** Mentor: email a reminder with a personal message to this mentee, or everyone who got the same task. */
+function RemindModal({ task, onClose, onDone }) {
+  const { t, lang } = useI18n()
+  const toast = useToast()
+  const [message, setMessage] = useState('')
+  const [everyone, setEveryone] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (!task) return
+    setMessage('')
+    setEveryone(false)
+  }, [task])
+
+  const send = async () => {
+    setBusy(true)
+    try {
+      const res = await api(`/tasks/${task.id}/remind`, { method: 'POST', body: { message, everyone } })
+      onDone(res.tasks)
+      toast(res.sent > 1 ? t('tasks.remindedMany', { n: res.sent }) : t('tasks.remindedOne', { name: fullName(res.tasks[0].mentee) }))
+      onClose()
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      open={!!task}
+      onClose={onClose}
+      title={t('tasks.remindTitle')}
+      footer={
+        <>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={send} disabled={busy}>
+            {busy ? <Spinner /> : <BellRing size={15} />}
+            {t('tasks.sendReminder')}
+          </button>
+        </>
+      }
+    >
+      {task && (
+        <div className="form">
+          <div>
+            <p className="note-target">{task.title}</p>
+            <p className="muted small">{everyone ? t('tasks.remindHintMany') : t('tasks.remindHint', { name: fullName(task.mentee) })}</p>
+          </div>
+          {task.groupSize > 1 && (
+            <Field as="div" label={t('tasks.remindWho')}>
+              <Segmented
+                id="remind-who"
+                value={everyone ? 'all' : 'one'}
+                onChange={(v) => setEveryone(v === 'all')}
+                options={[
+                  { value: 'one', label: t('tasks.remindOnly', { name: task.mentee.firstName }) },
+                  { value: 'all', label: t('tasks.remindAll', { n: task.groupSize }) },
+                ]}
+              />
+            </Field>
+          )}
+          <Field label={t('tasks.remindMessage')}>
+            <textarea className="textarea" rows={4} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t('tasks.remindPh')} />
+          </Field>
+          {task.lastReminderAt && (
+            <p className="muted small row gap-6">
+              <BellRing size={13} />
+              {t('tasks.lastReminder', { time: timeAgo(task.lastReminderAt, lang) })}
+            </p>
+          )}
         </div>
       )}
     </Modal>

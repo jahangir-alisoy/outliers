@@ -55,7 +55,7 @@ export default {
     already_exists: 'Вы уже на связи или запрос ожидает ответа.', same_role: 'Связаться можно только с другой ролью.',
     empty_post: 'Напишите текст или добавьте фото.', no_viewers: 'Выберите хотя бы одного человека.',
     wrong_password: 'Текущий пароль неверен.', bad_request: 'Некорректный запрос.', mentee_required: 'Выберите менти.',
-    unauthorized: 'Войдите снова.', conflict: 'Конфликт с существующими данными.', goal_single_mentee: 'Цель можно связать, только если выбран один менти.', empty_submission: 'Добавьте сообщение, ссылку или файл.', unsupported_file: 'Этот тип файла не поддерживается.', bad_link: 'Одна из ссылок некорректна.',
+    unauthorized: 'Войдите снова.', conflict: 'Конфликт с существующими данными.', goal_single_mentee: 'Цель можно связать, только если выбран один менти.', empty_submission: 'Добавьте сообщение, ссылку или файл.', unsupported_file: 'Этот тип файла не поддерживается.', bad_link: 'Одна из ссылок некорректна.', nothing_to_remind: 'Все уже выполнили эту задачу.',
   },
   feed: {
     title: 'Лента', subtitle: 'Прогресс, мысли и вопросы вашего круга.',
@@ -78,7 +78,7 @@ export default {
     p: { LOW: 'Низкий', MEDIUM: 'Средний', HIGH: 'Высокий' },
     s: { TODO: 'К выполнению', IN_PROGRESS: 'В работе', SUBMITTED: 'На проверке', DONE: 'Готово' },
     start: 'Начать', submit: 'Отправить на проверку', approve: 'Принять', requestChanges: 'На доработку', remind: 'Напомнить',
-    reminded: 'Напоминание отправлено', reopen: 'Вернуть в работу', waiting: 'Ждёт проверки', overdue: 'Просрочено', today: 'Сегодня',
+    remindTitle: 'Напоминание', remindHint: '{name} получит письмо об этой задаче с вашим сообщением.', remindHintMany: 'Все менти, получившие задачу и ещё не выполнившие её, получат письмо с вашим сообщением.', remindWho: 'Кому', remindOnly: 'Только {name}', remindAll: 'Всем с этой задачей ({n})', remindMessage: 'Сообщение', remindPh: 'Например: загрузите финальную версию до пятницы.', sendReminder: 'Отправить напоминание', remindedOne: 'Напоминание отправлено: {name}', remindedMany: 'Напоминание отправлено {n} менти', reopen: 'Вернуть в работу', waiting: 'Ждёт проверки', overdue: 'Просрочено', today: 'Сегодня',
     tomorrow: 'Завтра', submitMessage: 'Сообщение ментору', submitPh: 'Что сделано? На что ментору обратить внимание?', links: 'Ссылки', linkPh: 'Google Drive, GitHub, Figma…', addLink: 'Добавить', files: 'Файлы', attach: 'Прикрепите файлы или перетащите их сюда', filesHint: 'PDF, документы, изображения или zip · до 20 МБ каждый', submitted: 'Отправлено на проверку',
     feedbackNote: 'Обратная связь', feedbackPh: 'Что хорошо, что улучшить…', submissions: 'Отправки', submittedAgo: 'Отправлено {time}', reviewAction: 'Проверить', reviewTitle: 'Проверка работы', noSubmission: 'К этой отправке ничего не прикреплено.', outcome: { APPROVED: 'Принято', CHANGES_REQUESTED: 'На доработку' }, approvedToast: 'Задача принята', changesToast: 'Отправлено на доработку',
     feedback: 'Комментарий ментора', from: 'От: {name}', for: 'Для: {name}', created: 'Задача создана', createdMany: 'Задача отправлена {n} менти', group: 'Отправлено {n} менти', updated: 'Задача обновлена',
