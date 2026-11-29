@@ -55,7 +55,7 @@ export default {
     already_exists: 'Artıq əlaqədəsiniz və ya sorğu cavab gözləyir.', same_role: 'Yalnız digər rolla əlaqə qurmaq olar.',
     empty_post: 'Mətn yazın və ya şəkil əlavə edin.', no_viewers: 'Ən azı bir nəfər seçin.',
     wrong_password: 'Cari şifrə yanlışdır.', bad_request: 'Yanlış sorğu.', mentee_required: 'Menti seçin.',
-    unauthorized: 'Yenidən daxil olun.', conflict: 'Mövcud məlumatlarla ziddiyyət var.', goal_single_mentee: 'Məqsədi yalnız bir menti seçiləndə bağlamaq olar.', empty_submission: 'Mesaj, link və ya fayl əlavə edin.', unsupported_file: 'Bu fayl növü dəstəklənmir.', bad_link: 'Linklərdən biri yanlışdır.',
+    unauthorized: 'Yenidən daxil olun.', conflict: 'Mövcud məlumatlarla ziddiyyət var.', goal_single_mentee: 'Məqsədi yalnız bir menti seçiləndə bağlamaq olar.', empty_submission: 'Mesaj, link və ya fayl əlavə edin.', unsupported_file: 'Bu fayl növü dəstəklənmir.', bad_link: 'Linklərdən biri yanlışdır.', nothing_to_remind: 'Hamı artıq bu tapşırığı bitirib.',
   },
   feed: {
     title: 'Lent', subtitle: 'Ətrafınızdan inkişaf, fikir və suallar.',
@@ -78,7 +78,7 @@ export default {
     p: { LOW: 'Aşağı', MEDIUM: 'Orta', HIGH: 'Yüksək' },
     s: { TODO: 'Ediləcək', IN_PROGRESS: 'İcrada', SUBMITTED: 'Yoxlanılır', DONE: 'Hazır' },
     start: 'Başla', submit: 'Yoxlamaya göndər', approve: 'Təsdiqlə', requestChanges: 'Düzəlişə qaytar', remind: 'Xatırlat',
-    reminded: 'Xatırlatma göndərildi', reopen: 'Yenidən aç', waiting: 'Yoxlama gözləyir', overdue: 'Gecikib', today: 'Bu gün',
+    remindTitle: 'Xatırlatma göndər', remindHint: '{name} bu tapşırıq barədə mesajınızla e-poçt alacaq.', remindHintMany: 'Bu tapşırığı alan və hələ bitirməyən mentilər mesajınızla e-poçt alacaq.', remindWho: 'Kimə', remindOnly: 'Yalnız {name}', remindAll: 'Bu tapşırığı alan hamı ({n})', remindMessage: 'Mesaj', remindPh: 'Məs.: Son versiyanı cüməyə qədər yükləyin.', sendReminder: 'Xatırlatma göndər', remindedOne: 'Xatırlatma göndərildi: {name}', remindedMany: 'Xatırlatma {n} mentiyə göndərildi', reopen: 'Yenidən aç', waiting: 'Yoxlama gözləyir', overdue: 'Gecikib', today: 'Bu gün',
     tomorrow: 'Sabah', submitMessage: 'Mentora mesaj', submitPh: 'Nə etdiniz? Mentor nəyə baxmalıdır?', links: 'Linklər', linkPh: 'Google Drive, GitHub, Figma…', addLink: 'Əlavə et', files: 'Fayllar', attach: 'Faylları əlavə edin və ya bura atın', filesHint: 'PDF, sənədlər, şəkillər və ya zip · hər biri 20 MB-a qədər', submitted: 'Yoxlamaya göndərildi',
     feedbackNote: 'Rəy', feedbackPh: 'Nə yaxşıdır, nəyi yaxşılaşdırmaq olar…', submissions: 'Təqdimatlar', submittedAgo: '{time} göndərilib', reviewAction: 'Yoxla', reviewTitle: 'İşin yoxlanması', noSubmission: 'Bu təqdimata heç nə əlavə olunmayıb.', outcome: { APPROVED: 'Təsdiqləndi', CHANGES_REQUESTED: 'Düzəlişə qaytarıldı' }, approvedToast: 'Tapşırıq təsdiqləndi', changesToast: 'Rəylə geri qaytarıldı',
     feedback: 'Mentorun rəyi', from: 'Kimdən: {name}', for: 'Kimə: {name}', created: 'Tapşırıq yaradıldı', createdMany: 'Tapşırıq {n} mentiyə göndərildi', group: '{n} mentiyə göndərilib', updated: 'Tapşırıq yeniləndi',
