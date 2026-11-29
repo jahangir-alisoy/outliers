@@ -10,7 +10,6 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': backend,
-      '/uploads': backend,
     },
   },
 })

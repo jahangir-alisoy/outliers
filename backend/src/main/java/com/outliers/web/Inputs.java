@@ -2,6 +2,7 @@ package com.outliers.web;
 
 import com.outliers.model.Attachment;
 import com.outliers.service.Access;
+import com.outliers.service.StorageService;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.MediaType;
@@ -33,7 +34,7 @@ public final class Inputs {
     public static List<Attachment> files(List<FileRef> raw) {
         if (raw == null) return List.of();
         return raw.stream()
-                .filter(f -> f.url().startsWith("/uploads/") && !f.url().contains(".."))
+                .filter(f -> f.url().startsWith(StorageService.PREFIX) && !f.url().contains(".."))
                 .map(f -> new Attachment(f.url(), f.name().trim(), Math.max(0, f.size()), type(f.url())))
                 .toList();
     }
