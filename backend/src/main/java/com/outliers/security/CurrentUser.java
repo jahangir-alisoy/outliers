@@ -1,28 +1,27 @@
 package com.outliers.security;
 
+import com.outliers.handler.exception.UnauthorizedException;
 import com.outliers.model.User;
-import com.outliers.repo.UserRepository;
-import org.springframework.http.HttpStatus;
+import com.outliers.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
 
 @Component
+@RequiredArgsConstructor
 public class CurrentUser {
-    private final UserRepository users;
-
-    public CurrentUser(UserRepository users) {
-        this.users = users;
-    }
+    private final UserRepository userRepository;
 
     public Long id() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof Long id) return id;
-        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "unauthorized");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof Long id) {
+            return id;
+        }
+        throw new UnauthorizedException();
     }
 
     public User get() {
-        return users.findById(id()).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "unauthorized"));
+        return userRepository.findById(id()).orElseThrow(UnauthorizedException::new);
     }
 }

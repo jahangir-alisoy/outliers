@@ -140,12 +140,18 @@ outliers/
 ├── render.yaml             Render Blueprint: database, API and static site
 ├── backend/                Spring Boot API (Gradle)
 │   ├── Dockerfile          image of the API
-│   └── src/main/java/com/outliers/
-│       ├── model/          JPA entities
-│       ├── repo/           Spring Data repositories
-│       ├── security/       JWT authentication
-│       ├── service/        email, notifications, reminders, verification, password reset, milestones, storage, account deletion
-│       └── web/            REST controllers and DTOs
+│   └── src/main/
+│       ├── java/com/outliers/
+│       │   ├── config/         typed application settings
+│       │   ├── controller/     REST controllers, each returning ResponseEntity
+│       │   ├── dto/            request and response records
+│       │   ├── handler/        global exception handler and custom exceptions
+│       │   ├── model/          JPA entities
+│       │   ├── repository/     Spring Data repositories and file storage
+│       │   ├── security/       JWT authentication and security configuration
+│       │   ├── service/        business logic
+│       │   └── util/           constants, enums and small helpers
+│       └── resources/i18n/     email texts in English, Russian and Azerbaijani
 └── frontend/               React + Vite
     └── src/
         ├── pages/          landing, auth, forgot password, feed, tasks, track, messages, people, profile, settings
@@ -156,7 +162,7 @@ outliers/
 
 ## API
 
-All endpoints live under `/api` and take JSON with `Authorization: Bearer <token>`.
+All endpoints live under `/api` and take JSON with `Authorization: Bearer <token>`. Creating something returns `201`, deleting returns `204`, and errors return `{"message": "<code>"}` with a matching status.
 
 | Area | Endpoints |
 |---|---|

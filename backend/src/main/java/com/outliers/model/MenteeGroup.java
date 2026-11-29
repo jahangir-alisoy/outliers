@@ -1,7 +1,11 @@
 package com.outliers.model;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
@@ -12,6 +16,9 @@ import java.util.Set;
 @Table(name = "mentee_groups")
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class MenteeGroup {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,7 +34,13 @@ public class MenteeGroup {
     @JoinTable(name = "mentee_group_members",
             joinColumns = @JoinColumn(name = "group_id"),
             inverseJoinColumns = @JoinColumn(name = "user_id"))
+    @Builder.Default
     private Set<User> members = new HashSet<>();
 
+    @Builder.Default
     private Instant createdAt = Instant.now();
+
+    public boolean includes(Long userId) {
+        return owner.getId().equals(userId) || members.stream().anyMatch(member -> member.getId().equals(userId));
+    }
 }

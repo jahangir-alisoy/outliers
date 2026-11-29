@@ -1,63 +1,52 @@
 package com.outliers.service;
 
+import com.outliers.config.AppProperties;
 import com.outliers.model.Task;
 import com.outliers.model.User;
-import com.outliers.repo.TaskRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import com.outliers.repository.TaskRepository;
+import com.outliers.util.enums.TaskStatus;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class ReminderScheduler {
-    private static final Logger log = LoggerFactory.getLogger(ReminderScheduler.class);
+    private static final int DAYS_AHEAD = 2;
 
-    private final TaskRepository tasks;
+    private final TaskRepository taskRepository;
     private final Notifier notifier;
-    private final ZoneId zone;
-
-    public ReminderScheduler(TaskRepository tasks, Notifier notifier, @Value("${app.reminder-zone}") String zone) {
-        this.tasks = tasks;
-        this.notifier = notifier;
-        this.zone = ZoneId.of(zone);
-    }
+    private final AppProperties properties;
 
     @Scheduled(cron = "${app.reminder-cron}", zone = "${app.reminder-zone}")
     @Transactional(readOnly = true)
-    public void daily() {
-        LocalDate today = LocalDate.now(zone);
-
-        Map<Long, User> mentees = new LinkedHashMap<>();
-        Map<Long, List<Task>> due = new LinkedHashMap<>();
-        for (Task t : tasks.findByStatusInAndDueDateLessThanEqual(List.of(Task.Status.TODO, Task.Status.IN_PROGRESS), today.plusDays(2))) {
-            mentees.putIfAbsent(t.getMentee().getId(), t.getMentee());
-            due.computeIfAbsent(t.getMentee().getId(), k -> new ArrayList<>()).add(t);
-        }
-        due.forEach((id, list) -> {
-            User u = mentees.get(id);
-            if (u.isEmailReminders()) notifier.digest(u, list, today);
+    public void sendDailyReminders() {
+        LocalDate today = LocalDate.now(ZoneId.of(properties.reminderZone()));
+        Map<User, List<Task>> dueByMentee = taskRepository
+                .findByStatusInAndDueDateLessThanEqual(TaskStatus.open(), today.plusDays(DAYS_AHEAD)).stream()
+                .collect(Collectors.groupingBy(Task::getMentee, LinkedHashMap::new, Collectors.toList()));
+        dueByMentee.forEach((mentee, tasks) -> {
+            if (mentee.isEmailReminders()) {
+                notifier.digest(mentee, tasks, today);
+            }
         });
-
-        Map<Long, User> mentors = new LinkedHashMap<>();
-        Map<Long, Long> review = new LinkedHashMap<>();
-        for (Task t : tasks.findByStatus(Task.Status.SUBMITTED)) {
-            mentors.putIfAbsent(t.getMentor().getId(), t.getMentor());
-            review.merge(t.getMentor().getId(), 1L, Long::sum);
-        }
-        review.forEach((id, count) -> {
-            User u = mentors.get(id);
-            if (u.isEmailReminders()) notifier.reviewDigest(u, count);
+        Map<User, Long> reviewByMentor = taskRepository.findByStatus(TaskStatus.SUBMITTED).stream()
+                .collect(Collectors.groupingBy(Task::getMentor, LinkedHashMap::new, Collectors.counting()));
+        reviewByMentor.forEach((mentor, count) -> {
+            if (mentor.isEmailReminders()) {
+                notifier.reviewDigest(mentor, count);
+            }
         });
-
-        log.info("Daily reminders: {} mentee digests, {} mentor review notes", due.size(), review.size());
+        log.info("Daily reminders: {} mentee digests, {} mentor review notes", dueByMentee.size(), reviewByMentor.size());
     }
 }

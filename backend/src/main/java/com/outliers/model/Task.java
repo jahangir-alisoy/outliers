@@ -1,7 +1,13 @@
 package com.outliers.model;
 
+import com.outliers.util.enums.TaskPriority;
+import com.outliers.util.enums.TaskStatus;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
@@ -13,10 +19,10 @@ import java.util.List;
 @Table(name = "tasks")
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Task {
-    public enum Status { TODO, IN_PROGRESS, SUBMITTED, DONE }
-    public enum Priority { LOW, MEDIUM, HIGH }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -43,20 +49,33 @@ public class Task {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
-    private Priority priority = Priority.MEDIUM;
+    @Builder.Default
+    private TaskPriority priority = TaskPriority.MEDIUM;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
-    private Status status = Status.TODO;
+    @Builder.Default
+    private TaskStatus status = TaskStatus.TODO;
 
     @Column(length = 2000)
     private String feedback;
 
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt ASC")
+    @Builder.Default
     private List<Submission> submissions = new ArrayList<>();
 
+    @Builder.Default
     private Instant createdAt = Instant.now();
+
     private Instant completedAt;
     private Instant lastReminderAt;
+
+    public boolean isMentor(Long userId) {
+        return mentor.getId().equals(userId);
+    }
+
+    public boolean isMentee(Long userId) {
+        return mentee.getId().equals(userId);
+    }
 }
