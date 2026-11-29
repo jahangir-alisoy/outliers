@@ -10,7 +10,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -28,11 +30,13 @@ public class ChatController {
     private final CurrentUser current;
     private final UserRepository users;
     private final MessageRepository messages;
+    private final Access access;
 
-    public ChatController(CurrentUser current, UserRepository users, MessageRepository messages) {
+    public ChatController(CurrentUser current, UserRepository users, MessageRepository messages, Access access) {
         this.current = current;
         this.users = users;
         this.messages = messages;
+        this.access = access;
     }
 
     @GetMapping
@@ -73,6 +77,7 @@ public class ChatController {
         User me = current.get();
         if (userId.equals(me.getId())) throw Access.bad("bad_request");
         User to = users.findById(userId).orElseThrow(Access::notFound);
+        if (!access.connected(me.getId(), to.getId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "not_connected");
         Message m = new Message();
         m.setSender(me);
         m.setRecipient(to);

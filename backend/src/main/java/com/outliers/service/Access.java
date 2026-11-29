@@ -1,31 +1,49 @@
 package com.outliers.service;
 
-import com.outliers.model.Mentorship;
+import com.outliers.model.Connection;
 import com.outliers.model.Post;
 import com.outliers.model.User;
-import com.outliers.repo.MentorshipRepository;
+import com.outliers.repo.ConnectionRepository;
+import com.outliers.repo.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
 public class Access {
     public record ConnState(String state, Long id) {}
 
-    private final MentorshipRepository mentorships;
+    private final ConnectionRepository connections;
+    private final UserRepository users;
 
-    public Access(MentorshipRepository mentorships) {
-        this.mentorships = mentorships;
+    public Access(ConnectionRepository connections, UserRepository users) {
+        this.connections = connections;
+        this.users = users;
+    }
+
+    public Optional<Connection> between(Long a, Long b) {
+        return connections.findByUserA_IdAndUserB_Id(Math.min(a, b), Math.max(a, b));
     }
 
     public boolean connected(Long a, Long b) {
-        return mentorships.countBetween(a, b, Mentorship.Status.ACTIVE) > 0;
+        return between(a, b).map(c -> c.getStatus() == Connection.Status.ACTIVE).orElse(false);
     }
 
     public boolean isMentorOf(Long mentorId, Long menteeId) {
-        return mentorships.existsByMentor_IdAndMentee_IdAndStatus(mentorId, menteeId, Mentorship.Status.ACTIVE);
+        return connected(mentorId, menteeId)
+                && users.findById(mentorId).map(u -> u.getRole() == User.Role.MENTOR).orElse(false)
+                && users.findById(menteeId).map(u -> u.getRole() == User.Role.MENTEE).orElse(false);
+    }
+
+    public List<User> mentees(Long mentorId) {
+        return connections.findInvolving(mentorId).stream()
+                .filter(c -> c.getStatus() == Connection.Status.ACTIVE)
+                .map(c -> c.other(mentorId))
+                .filter(u -> u.getRole() == User.Role.MENTEE)
+                .toList();
     }
 
     public void requireMentorOf(Long mentorId, Long menteeId) {
@@ -48,23 +66,11 @@ public class Access {
         };
     }
 
-    public Optional<Mentorship> between(User a, User b) {
-        if (a.getRole() == b.getRole()) return Optional.empty();
-        User mentor = a.getRole() == User.Role.MENTOR ? a : b;
-        User mentee = mentor == a ? b : a;
-        return mentorships.findByMentor_IdAndMentee_Id(mentor.getId(), mentee.getId());
-    }
-
-    public ConnState state(User me, User other, Mentorship m) {
+    public ConnState state(User me, User other, Connection c) {
         if (me.getId().equals(other.getId())) return new ConnState("SELF", null);
-        if (me.getRole() == other.getRole()) return new ConnState("NA", null);
-        if (m == null) return new ConnState("NONE", null);
-        if (m.getStatus() == Mentorship.Status.ACTIVE) return new ConnState("ACTIVE", m.getId());
-        return new ConnState(m.getRequestedBy().getId().equals(me.getId()) ? "PENDING_OUT" : "PENDING_IN", m.getId());
-    }
-
-    public static Long otherId(Mentorship m, Long me) {
-        return m.getMentor().getId().equals(me) ? m.getMentee().getId() : m.getMentor().getId();
+        if (c == null) return new ConnState("NONE", null);
+        if (c.getStatus() == Connection.Status.ACTIVE) return new ConnState("ACTIVE", c.getId());
+        return new ConnState(c.getRequestedBy().getId().equals(me.getId()) ? "PENDING_OUT" : "PENDING_IN", c.getId());
     }
 
     public static String clean(String s) {

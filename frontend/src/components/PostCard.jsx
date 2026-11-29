@@ -100,10 +100,10 @@ export default function PostCard({ post, onChange, onDelete }) {
         <div className="row gap-4">
           <span
             className={`vis-tag ${post.mine ? 'labelled' : ''}`}
-            title={post.mine ? visibilityLabel(t, post.visibility, post.author.role) : undefined}
+            title={post.mine ? visibilityLabel(t, post.visibility) : undefined}
           >
             <VisIcon size={13} />
-            {post.mine && <span>{visibilityLabel(t, post.visibility, post.author.role)}</span>}
+            {post.mine && <span>{visibilityLabel(t, post.visibility)}</span>}
           </span>
           {post.mine && (
             <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => setConfirm(true)} aria-label={t('common.delete')}>

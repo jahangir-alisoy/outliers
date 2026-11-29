@@ -22,7 +22,7 @@ public class AccountService {
             "delete from post_viewers where user_id = :id or post_id in (select id from posts where author_id = :id)",
             "delete from posts where author_id = :id",
             "delete from messages where sender_id = :id or recipient_id = :id",
-            "delete from mentorships where mentor_id = :id or mentee_id = :id or requested_by_id = :id",
+            "delete from connections where user_a_id = :id or user_b_id = :id or requested_by_id = :id",
             "delete from users where id = :id");
 
     private final EntityManager em;

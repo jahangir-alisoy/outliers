@@ -1,0 +1,19 @@
+package com.outliers.repo;
+
+import com.outliers.model.Connection;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface ConnectionRepository extends JpaRepository<Connection, Long> {
+    @Query("select c from Connection c where c.userA.id = :id or c.userB.id = :id order by c.createdAt desc")
+    List<Connection> findInvolving(@Param("id") Long id);
+
+    Optional<Connection> findByUserA_IdAndUserB_Id(Long userAId, Long userBId);
+
+    @Query("select count(c) from Connection c where c.status = :status and (c.userA.id = :me or c.userB.id = :me) and c.requestedBy.id <> :me")
+    long countIncoming(@Param("me") Long me, @Param("status") Connection.Status status);
+}

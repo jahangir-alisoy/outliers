@@ -53,7 +53,7 @@ export default function Tasks() {
   useEffect(() => {
     if (!mentor) return
     api('/connections')
-      .then((c) => setMentees(c.active.map((x) => x.user)))
+      .then((c) => setMentees(c.active.map((x) => x.user).filter((u) => u.role === 'MENTEE')))
       .catch(() => {})
   }, [mentor])
 

@@ -11,8 +11,7 @@ import { AutoTextarea, Avatar, Empty, Skeletons, Spinner } from './ui.jsx'
 
 export const VIS_ICONS = { PUBLIC: Globe, CONNECTIONS: Users, CUSTOM: UserCheck, PRIVATE: Lock }
 
-export function visibilityLabel(t, value, role) {
-  if (value === 'CONNECTIONS') return t(role === 'MENTOR' ? 'feed.vis.CONNECTIONS_MENTOR' : 'feed.vis.CONNECTIONS_MENTEE')
+export function visibilityLabel(t, value) {
   return t(`feed.vis.${value}`)
 }
 
@@ -33,7 +32,7 @@ export default function Composer({ onPosted }) {
   const options = ['PUBLIC', 'CONNECTIONS', 'CUSTOM', 'PRIVATE'].map((value) => ({
     value,
     icon: VIS_ICONS[value],
-    label: visibilityLabel(t, value, user.role),
+    label: visibilityLabel(t, value),
     hint: t(`feed.visHint.${value}`),
   }))
   const current = options.find((o) => o.value === vis)

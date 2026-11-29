@@ -100,13 +100,13 @@ export default function Profile() {
                     </Link>
                   )}
                   {p.connection === 'NONE' && (
-                    <button type="button" className="btn btn-glass" onClick={connect}>
+                    <button type="button" className="btn btn-primary" onClick={connect}>
                       <UserPlus size={16} />
                       {t('people.connect')}
                     </button>
                   )}
                   {p.connection === 'PENDING_IN' && (
-                    <button type="button" className="btn btn-glass" onClick={connect}>
+                    <button type="button" className="btn btn-primary" onClick={connect}>
                       <Check size={16} />
                       {t('people.accept')}
                     </button>
@@ -117,10 +117,12 @@ export default function Profile() {
                       {t('people.pending')}
                     </span>
                   )}
-                  <Link to={`/app/chat/${p.id}`} className="btn btn-primary">
-                    <MessageCircle size={16} />
-                    {t('profile.message')}
-                  </Link>
+                  {p.connection === 'ACTIVE' && (
+                    <Link to={`/app/chat/${p.id}`} className="btn btn-primary">
+                      <MessageCircle size={16} />
+                      {t('profile.message')}
+                    </Link>
+                  )}
                 </>
               )}
             </div>

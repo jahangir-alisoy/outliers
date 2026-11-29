@@ -1,6 +1,6 @@
 package com.outliers.repo;
 
-import com.outliers.model.Mentorship;
+import com.outliers.model.Connection;
 import com.outliers.model.Post;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,15 +13,15 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     String VISIBLE = "(p.author.id = :me or p.visibility = :pub"
             + " or (p.visibility = :custom and exists (select v.id from Post p2 join p2.viewers v where p2.id = p.id and v.id = :me))"
-            + " or (p.visibility = :conn and exists (select m.id from Mentorship m where m.status = :active and"
-            + " ((m.mentor.id = p.author.id and m.mentee.id = :me) or (m.mentee.id = p.author.id and m.mentor.id = :me)))))";
+            + " or (p.visibility = :conn and exists (select c.id from Connection c where c.status = :active and"
+            + " ((c.userA.id = p.author.id and c.userB.id = :me) or (c.userB.id = p.author.id and c.userA.id = :me)))))";
 
     @Query("select p from Post p where " + VISIBLE + " order by p.createdAt desc, p.id desc")
     List<Post> feedQuery(@Param("me") Long me,
                          @Param("pub") Post.Visibility pub,
                          @Param("custom") Post.Visibility custom,
                          @Param("conn") Post.Visibility conn,
-                         @Param("active") Mentorship.Status active,
+                         @Param("active") Connection.Status active,
                          Pageable pageable);
 
     @Query("select p from Post p where p.author.id = :author and " + VISIBLE + " order by p.createdAt desc, p.id desc")
@@ -30,16 +30,16 @@ public interface PostRepository extends JpaRepository<Post, Long> {
                            @Param("pub") Post.Visibility pub,
                            @Param("custom") Post.Visibility custom,
                            @Param("conn") Post.Visibility conn,
-                           @Param("active") Mentorship.Status active,
+                           @Param("active") Connection.Status active,
                            Pageable pageable);
 
     default List<Post> feed(Long me, Pageable pageable) {
         return feedQuery(me, Post.Visibility.PUBLIC, Post.Visibility.CUSTOM, Post.Visibility.CONNECTIONS,
-                Mentorship.Status.ACTIVE, pageable);
+                Connection.Status.ACTIVE, pageable);
     }
 
     default List<Post> byAuthor(Long me, Long author, Pageable pageable) {
         return authorQuery(me, author, Post.Visibility.PUBLIC, Post.Visibility.CUSTOM, Post.Visibility.CONNECTIONS,
-                Mentorship.Status.ACTIVE, pageable);
+                Connection.Status.ACTIVE, pageable);
     }
 }
