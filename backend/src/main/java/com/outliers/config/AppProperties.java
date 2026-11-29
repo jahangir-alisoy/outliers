@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(String url, String apiUrl, String corsOrigins, String jwtSecret, long jwtTtlHours,
-                            String reminderZone) {
+                            String reminderZone, String encryptionKey) {
     private static final Pattern TRAILING_SLASHES = Pattern.compile("/+$");
 
     public AppProperties {

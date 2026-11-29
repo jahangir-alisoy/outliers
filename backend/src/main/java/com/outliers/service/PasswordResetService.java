@@ -4,6 +4,8 @@ import com.outliers.handler.exception.BadRequestException;
 import com.outliers.handler.exception.TooManyRequestsException;
 import com.outliers.model.User;
 import com.outliers.repository.UserRepository;
+import com.outliers.security.DataEncryptor;
+import com.outliers.util.TextUtils;
 import com.outliers.util.enums.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,13 +24,14 @@ public class PasswordResetService {
     private static final int MAX_ATTEMPTS = 5;
 
     private final UserRepository userRepository;
+    private final DataEncryptor encryptor;
     private final PasswordEncoder passwordEncoder;
     private final Notifier notifier;
     private final EmailService emailService;
     private final OneTimeCodeGenerator codeGenerator;
 
     public void send(String email) {
-        User user = userRepository.findByEmailIgnoreCase(email.strip()).orElse(null);
+        User user = userRepository.findByEmailHash(encryptor.emailIndex(email)).orElse(null);
         Instant now = Instant.now();
         if (user == null || (user.getResetCodeSentAt() != null && user.getResetCodeSentAt().isAfter(now.minus(RESEND_AFTER)))) {
             return;
@@ -41,12 +44,12 @@ public class PasswordResetService {
         userRepository.save(user);
         notifier.passwordReset(user, code);
         if (!emailService.enabled()) {
-            log.info("Password reset code for {}: {} (email sending is not configured)", user.getEmail(), code);
+            log.info("Password reset code for {}: {} (email sending is not configured)", TextUtils.maskEmail(user.getEmail()), code);
         }
     }
 
     public User reset(String email, String code, String password) {
-        User user = userRepository.findByEmailIgnoreCase(email.strip())
+        User user = userRepository.findByEmailHash(encryptor.emailIndex(email))
                 .orElseThrow(() -> new BadRequestException(ErrorCode.WRONG_CODE));
         if (user.getResetCodeHash() == null || user.getResetCodeExpiresAt() == null
                 || user.getResetCodeExpiresAt().isBefore(Instant.now())) {

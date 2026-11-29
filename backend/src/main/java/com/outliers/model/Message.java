@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -28,7 +29,8 @@ public class Message {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private User recipient;
 
-    @Column(nullable = false, length = 4000)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String content;
 
     @Builder.Default

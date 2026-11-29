@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import com.outliers.util.enums.StepKind;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -26,10 +27,12 @@ public class EventStep {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Event event;
 
-    @Column(nullable = false, length = 160)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String title;
 
-    @Column(length = 1000)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String description;
 
     @Enumerated(EnumType.STRING)

@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import com.outliers.util.enums.SubmissionOutcome;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -28,13 +29,15 @@ public class Submission {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Task task;
 
-    @Column(length = 4000)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String note;
 
     @ElementCollection
     @CollectionTable(name = "submission_links", joinColumns = @JoinColumn(name = "submission_id"))
     @OrderColumn(name = "position")
-    @Column(name = "url", nullable = false, length = 1000)
+    @Convert(converter = EncryptedText.class)
+    @Column(name = "url", nullable = false, columnDefinition = "text")
     @Builder.Default
     private List<String> links = new ArrayList<>();
 
@@ -48,7 +51,8 @@ public class Submission {
     @Column(length = 20)
     private SubmissionOutcome outcome;
 
-    @Column(length = 2000)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String feedback;
 
     @Builder.Default

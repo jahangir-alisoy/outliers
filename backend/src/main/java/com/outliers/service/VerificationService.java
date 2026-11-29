@@ -5,6 +5,7 @@ import com.outliers.handler.exception.BadRequestException;
 import com.outliers.handler.exception.TooManyRequestsException;
 import com.outliers.model.User;
 import com.outliers.repository.UserRepository;
+import com.outliers.util.TextUtils;
 import com.outliers.util.enums.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,7 +45,7 @@ public class VerificationService {
         userRepository.save(user);
         notifier.verificationCode(user, code);
         if (!emailService.enabled()) {
-            log.info("Verification code for {}: {} (email sending is not configured)", user.getEmail(), code);
+            log.info("Verification code for {}: {} (email sending is not configured)", TextUtils.maskEmail(user.getEmail()), code);
         }
         return new VerificationResponse(now, user.getVerifyCodeExpiresAt(), emailService.enabled());
     }

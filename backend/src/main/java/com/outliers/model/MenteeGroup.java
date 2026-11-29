@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -27,7 +28,8 @@ public class MenteeGroup {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private User owner;
 
-    @Column(nullable = false, length = 60)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String name;
 
     @ManyToMany

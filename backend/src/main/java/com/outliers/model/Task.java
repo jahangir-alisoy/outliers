@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import com.outliers.util.enums.TaskPriority;
 import com.outliers.util.enums.TaskStatus;
 import jakarta.persistence.*;
@@ -39,10 +40,12 @@ public class Task {
     @Column(length = 36)
     private String batchId;
 
-    @Column(nullable = false, length = 200)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String title;
 
-    @Column(length = 4000)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String description;
 
     private LocalDate dueDate;
@@ -57,7 +60,8 @@ public class Task {
     @Builder.Default
     private TaskStatus status = TaskStatus.TODO;
 
-    @Column(length = 2000)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String feedback;
 
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)

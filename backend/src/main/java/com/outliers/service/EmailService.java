@@ -1,5 +1,6 @@
 package com.outliers.service;
 
+import com.outliers.util.TextUtils;
 import jakarta.annotation.PostConstruct;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
@@ -54,17 +55,17 @@ public class EmailService {
         }
         String password = mailSender instanceof JavaMailSenderImpl sender ? sender.getPassword() : "";
         if (password == null || password.isEmpty()) {
-            log.warn("Email: MAIL_APP_PASSWORD is not set, Gmail will reject the login for {}", mask(from));
+            log.warn("Email: MAIL_APP_PASSWORD is not set, Gmail will reject the login for {}", TextUtils.maskEmail(from));
             return;
         }
-        log.info("Email: sending as {} with an app password of {} characters{}", mask(from), password.length(),
+        log.info("Email: sending as {} with an app password of {} characters{}", TextUtils.maskEmail(from), password.length(),
                 password.length() == APP_PASSWORD_LENGTH ? "" : " (a Gmail app password has 16)");
     }
 
     @Async
     public void send(String to, String subject, String html) {
         if (!enabled()) {
-            log.info("Mail disabled (MAIL_USERNAME not set). Skipped \"{}\" to {}", subject, to);
+            log.info("Mail disabled (MAIL_USERNAME not set). Skipped an email to {}", TextUtils.maskEmail(to));
             return;
         }
         try {
@@ -75,12 +76,12 @@ public class EmailService {
             helper.setSubject(subject);
             helper.setText(html, true);
             mailSender.send(message);
-            log.info("Mail sent \"{}\" to {}", subject, to);
+            log.info("Mail sent to {}", TextUtils.maskEmail(to));
         } catch (Exception exception) {
             String reason = NestedExceptionUtils.getMostSpecificCause(exception).getMessage();
-            log.warn("Mail to {} failed: {}", to, reason == null ? exception.getMessage() : WHITESPACE.matcher(reason).replaceAll(" ").strip());
+            log.warn("Mail to {} failed: {}", TextUtils.maskEmail(to), reason == null ? exception.getMessage() : WHITESPACE.matcher(reason).replaceAll(" ").strip());
             if (exception instanceof MailAuthenticationException) {
-                log.warn(LOGIN_HINT, mask(from));
+                log.warn(LOGIN_HINT, TextUtils.maskEmail(from));
             }
         }
     }
@@ -90,10 +91,5 @@ public class EmailService {
         boolean quoted = stripped.length() >= 2
                 && (stripped.startsWith("\"") && stripped.endsWith("\"") || stripped.startsWith("'") && stripped.endsWith("'"));
         return quoted ? stripped.substring(1, stripped.length() - 1).strip() : stripped;
-    }
-
-    private static String mask(String email) {
-        int at = email.indexOf('@');
-        return at <= 0 ? "***" : "%c***%s".formatted(email.charAt(0), email.substring(at - 1));
     }
 }

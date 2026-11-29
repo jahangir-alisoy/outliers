@@ -31,6 +31,7 @@ Outliers is a mentorship workspace where mentees and mentors work together. Task
 
 - **Profile**: photo, cover image, headline, bio, location and links to LinkedIn, GitHub, Instagram and a website.
 - **Trust**: a verified badge after confirming the email address, password reset by emailed code, and full account deletion at any time.
+- **Privacy**: passwords are never stored, only one-way hashes. Profiles, emails, messages, posts, comments, tasks, goals, events and every uploaded file are encrypted before they reach the database, so the stored data is unreadable without the app's secret key.
 - **Languages**: English, Russian and Azerbaijani, in the app and in every email.
 - **Themes**: light, dark or following the device.
 
