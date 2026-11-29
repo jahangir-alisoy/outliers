@@ -161,7 +161,7 @@ export default {
     title: 'Mesajlar', placeholder: 'Mesaj yazın…', select: 'Söhbət seçin',
     selectHint: 'Danışmağa başlamaq üçün siyahıdan birini seçin.', empty: 'Hələ söhbət yoxdur',
     emptyHint: 'Söhbətə başlamaq üçün kimsə ilə əlaqə qurun.', startWith: 'Söhbətə başla', you: 'Siz',
-    today: 'Bu gün', yesterday: 'Dünən', noMessages: 'Hələ mesaj yoxdur. Salam yazın.', connectFirst: '{name} ilə yazışmaq üçün əvvəlcə əlaqə qurun.', waitingAccept: '{name} sorğunuzu qəbul edənə qədər gözləyin.',
+    today: 'Bu gün', yesterday: 'Dünən', seen: 'Görüldü', typing: '{name} yazır…', noMessages: 'Hələ mesaj yoxdur. Salam yazın.', connectFirst: '{name} ilə yazışmaq üçün əvvəlcə əlaqə qurun.', waitingAccept: '{name} sorğunuzu qəbul edənə qədər gözləyin.',
   },
   profile: {
     edit: 'Profili redaktə et', message: 'Yaz', posts: 'Paylaşımlar', noPosts: 'Görünən paylaşım yoxdur', memberSince: '{date} tarixindən üzvdür',

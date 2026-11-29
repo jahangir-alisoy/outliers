@@ -161,7 +161,7 @@ export default {
     title: 'Messages', placeholder: 'Write a message…', select: 'Select a conversation',
     selectHint: 'Pick someone from the list to start talking.', empty: 'No conversations yet',
     emptyHint: 'Connect with someone to start a conversation.', startWith: 'Start a conversation', you: 'You',
-    today: 'Today', yesterday: 'Yesterday', noMessages: 'No messages yet. Say hello.', connectFirst: 'Connect with {name} to send messages.', waitingAccept: 'Waiting for {name} to accept your request.',
+    today: 'Today', yesterday: 'Yesterday', seen: 'Seen', typing: '{name} is typing…', noMessages: 'No messages yet. Say hello.', connectFirst: 'Connect with {name} to send messages.', waitingAccept: 'Waiting for {name} to accept your request.',
   },
   profile: {
     edit: 'Edit profile', message: 'Message', posts: 'Posts', noPosts: 'No visible posts', memberSince: 'Member since {date}',

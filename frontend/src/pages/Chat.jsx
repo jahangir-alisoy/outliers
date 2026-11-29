@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useOutletContext, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Check, ChevronLeft, Clock, MessagesSquare, Send, UserPlus } from 'lucide-react'
+import { Check, CheckCheck, ChevronLeft, Clock, MessagesSquare, Send, UserPlus } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
 import { api, errorText } from '../lib/api.js'
 import { dayKey, fmtDate, fmtTime, fullName, timeAgo } from '../lib/format.js'
-import { useInterval } from '../lib/hooks.js'
+import { useLive } from '../lib/live.js'
 import { useToast } from '../components/Toast.jsx'
 import { AutoTextarea, Avatar, Empty, Spinner, UserName } from '../components/ui.jsx'
+
+const TYPING_MS = 4000
+const TYPING_PING_MS = 2500
 
 export default function Chat() {
   const { id } = useParams()
@@ -32,7 +35,9 @@ export default function Chat() {
       .catch(() => {})
   }, [loadConvos])
 
-  useInterval(loadConvos, 8000)
+  useLive('message', loadConvos)
+  useLive('read', loadConvos)
+  useLive('open', loadConvos)
 
   const onActivity = useCallback(() => {
     loadConvos()
@@ -125,9 +130,12 @@ function Thread({ otherId, onActivity }) {
   const [msgs, setMsgs] = useState(null)
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
+  const [typing, setTyping] = useState(false)
   const bodyRef = useRef(null)
   const lastId = useRef(0)
   const first = useRef(true)
+  const typingTimer = useRef(null)
+  const typedAt = useRef(0)
 
   const merge = useCallback((list) => {
     if (!list.length) return
@@ -149,8 +157,7 @@ function Thread({ otherId, onActivity }) {
       .catch(() => setMsgs([]))
   }, [otherId])
 
-  useInterval(() => {
-    if (msgs === null) return
+  const refresh = useCallback(() => {
     api(`/chat/${otherId}?after=${lastId.current}`)
       .then((list) => {
         if (list.length) {
@@ -159,19 +166,57 @@ function Thread({ otherId, onActivity }) {
         }
       })
       .catch(() => {})
-  }, 3000)
+  }, [otherId, merge, onActivity])
+
+  useEffect(() => () => clearTimeout(typingTimer.current), [])
+
+  useLive('message', (m) => {
+    if (!m || msgs === null) return
+    if (m.senderId === otherId) {
+      setTyping(false)
+      refresh()
+    } else if (m.recipientId === otherId) {
+      merge([m])
+    }
+  })
+
+  useLive('open', () => {
+    if (msgs !== null) refresh()
+  })
+
+  useLive('typing', (e) => {
+    if (e?.userId !== otherId) return
+    setTyping(true)
+    clearTimeout(typingTimer.current)
+    typingTimer.current = setTimeout(() => setTyping(false), TYPING_MS)
+  })
+
+  useLive('read', (e) => {
+    if (e?.userId !== otherId) return
+    setMsgs((s) => s?.map((m) => (m.recipientId === otherId && !m.readAt ? { ...m, readAt: e.readAt } : m)) ?? s)
+  })
+
+  const changeText = (value) => {
+    setText(value)
+    const now = Date.now()
+    if (value.trim() && now - typedAt.current > TYPING_PING_MS) {
+      typedAt.current = now
+      api(`/chat/${otherId}/typing`, { method: 'POST' }).catch(() => {})
+    }
+  }
 
   useLayoutEffect(() => {
     const el = bodyRef.current
     if (!el || !msgs) return
     el.scrollTo({ top: el.scrollHeight, behavior: first.current ? 'auto' : 'smooth' })
     first.current = false
-  }, [msgs?.length])
+  }, [msgs?.length, typing])
 
   const send = async () => {
     const content = text.trim()
     if (!content || sending) return
     setText('')
+    typedAt.current = 0
     setSending(true)
     try {
       merge([await api(`/chat/${otherId}`, { method: 'POST', body: { content } })])
@@ -183,6 +228,9 @@ function Thread({ otherId, onActivity }) {
       setSending(false)
     }
   }
+
+  const last = msgs?.[msgs.length - 1]
+  const seenId = last && last.senderId === user.id && last.readAt ? last.id : null
 
   const dayLabel = (d) => {
     const key = dayKey(d)
@@ -234,9 +282,28 @@ function Thread({ otherId, onActivity }) {
                 <span className="msg-text">{m.content}</span>
                 <span className="msg-time">{fmtTime(m.createdAt, lang)}</span>
               </motion.div>
+              {m.id === seenId && (
+                <span className="msg-seen">
+                  <CheckCheck size={13} />
+                  {t('chat.seen')}
+                </span>
+              )}
             </div>
           )
         })}
+        {typing && other && (
+          <motion.div
+            className="typing"
+            role="status"
+            aria-label={t('chat.typing', { name: other.firstName })}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <span />
+            <span />
+            <span />
+          </motion.div>
+        )}
       </div>
 
       {other && other.connection !== 'ACTIVE' ? (
@@ -252,7 +319,7 @@ function Thread({ otherId, onActivity }) {
         <AutoTextarea
           className="chat-input"
           value={text}
-          onChange={setText}
+          onChange={changeText}
           onSubmit={send}
           placeholder={t('chat.placeholder')}
           maxLength={4000}
