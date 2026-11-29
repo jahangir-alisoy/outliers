@@ -1,6 +1,7 @@
 package com.outliers.web;
 
 import com.outliers.model.Goal;
+import com.outliers.model.Post;
 import com.outliers.model.Task;
 import com.outliers.model.User;
 import com.outliers.repo.GoalRepository;
@@ -8,6 +9,7 @@ import com.outliers.repo.TaskRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
+import com.outliers.service.MilestoneService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -34,13 +36,16 @@ public class GoalController {
     private final GoalRepository goals;
     private final TaskRepository tasks;
     private final Access access;
+    private final MilestoneService milestones;
 
-    public GoalController(CurrentUser current, UserRepository users, GoalRepository goals, TaskRepository tasks, Access access) {
+    public GoalController(CurrentUser current, UserRepository users, GoalRepository goals, TaskRepository tasks,
+                          Access access, MilestoneService milestones) {
         this.current = current;
         this.users = users;
         this.goals = goals;
         this.tasks = tasks;
         this.access = access;
+        this.milestones = milestones;
     }
 
     @GetMapping
@@ -70,19 +75,24 @@ public class GoalController {
     }
 
     @PutMapping("/{id}")
+    @Transactional
     public Dtos.GoalDto update(@PathVariable Long id, @Valid @RequestBody GoalRequest r) {
         Goal g = editable(id);
         apply(g, r);
         goals.save(g);
+        milestones.rename(Post.Kind.GOAL, g.getId(), g.getTitle());
         return Dtos.goal(g, tasks.findByGoal_Id(id));
     }
 
     @PatchMapping("/{id}/status")
+    @Transactional
     public Dtos.GoalDto status(@PathVariable Long id, @Valid @RequestBody StatusRequest r) {
         Goal g = editable(id);
         g.setStatus(r.status());
         g.setAchievedAt(r.status() == Goal.Status.ACHIEVED ? Instant.now() : null);
         goals.save(g);
+        if (r.status() == Goal.Status.ACHIEVED) milestones.goalAchieved(g);
+        else milestones.remove(Post.Kind.GOAL, g.getId());
         return Dtos.goal(g, tasks.findByGoal_Id(id));
     }
 
@@ -93,6 +103,7 @@ public class GoalController {
         List<Task> linked = tasks.findByGoal_Id(id);
         linked.forEach(t -> t.setGoal(null));
         tasks.saveAll(linked);
+        milestones.remove(Post.Kind.GOAL, g.getId());
         goals.delete(g);
     }
 

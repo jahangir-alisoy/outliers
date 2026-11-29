@@ -98,7 +98,9 @@ public class PostController {
         String content = r.content() == null ? "" : r.content().trim();
         List<Attachment> files = Inputs.files(r.files());
         List<String> links = Inputs.links(r.links());
-        if (content.isEmpty() && files.isEmpty() && links.isEmpty()) throw Access.bad("empty_post");
+        if (content.isEmpty() && files.isEmpty() && links.isEmpty() && post.getKind() == Post.Kind.POST) {
+            throw Access.bad("empty_post");
+        }
 
         post.setContent(content);
         post.getFiles().clear();
@@ -208,6 +210,8 @@ public class PostController {
                 p.getVisibility().name(), group,
                 mine ? p.getViewers().stream().map(Dtos::lite).toList() : List.of(),
                 p.getLikes().size(), p.getLikes().stream().anyMatch(u -> u.getId().equals(me)),
-                commentCount, p.getCreatedAt(), p.getEditedAt(), mine);
+                commentCount, p.getCreatedAt(), p.getEditedAt(), mine, p.getKind().name(),
+                p.getKind() == Post.Kind.POST ? null
+                        : new Dtos.Highlight(p.getHighlightTitle(), p.getHighlightIcon(), Dtos.lite(p.getHighlightBy())));
     }
 }
