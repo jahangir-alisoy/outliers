@@ -2,9 +2,9 @@ package com.outliers.web;
 
 import com.outliers.model.MenteeGroup;
 import com.outliers.model.User;
-import com.outliers.repo.MenteeGroupRepository;
-import com.outliers.repo.PostRepository;
-import com.outliers.repo.UserRepository;
+import com.outliers.repository.MenteeGroupRepository;
+import com.outliers.repository.PostRepository;
+import com.outliers.repository.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
 import com.outliers.util.enums.Role;

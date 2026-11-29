@@ -2,8 +2,8 @@ package com.outliers.web;
 
 import com.outliers.model.Connection;
 import com.outliers.model.User;
-import com.outliers.repo.ConnectionRepository;
-import com.outliers.repo.UserRepository;
+import com.outliers.repository.ConnectionRepository;
+import com.outliers.repository.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
 import com.outliers.util.enums.Role;

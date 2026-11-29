@@ -1,4 +1,4 @@
-package com.outliers.repo;
+package com.outliers.repository;
 
 import com.outliers.model.Connection;
 import com.outliers.model.Post;
@@ -10,10 +10,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Repository
 public interface PostRepository extends JpaRepository<Post, Long> {
 
     String VISIBLE = "(p.author.id = :me or p.visibility = :pub"

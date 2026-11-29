@@ -2,7 +2,7 @@ package com.outliers.service;
 
 import com.outliers.model.Task;
 import com.outliers.model.User;
-import com.outliers.repo.TaskRepository;
+import com.outliers.repository.TaskRepository;
 import com.outliers.util.enums.TaskStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

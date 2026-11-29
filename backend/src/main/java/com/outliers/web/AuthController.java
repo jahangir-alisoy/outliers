@@ -1,7 +1,7 @@
 package com.outliers.web;
 
 import com.outliers.model.User;
-import com.outliers.repo.UserRepository;
+import com.outliers.repository.UserRepository;
 import com.outliers.security.JwtService;
 import com.outliers.service.Access;
 import com.outliers.service.Notifier;

@@ -2,8 +2,8 @@ package com.outliers.web;
 
 import com.outliers.model.Message;
 import com.outliers.model.User;
-import com.outliers.repo.MessageRepository;
-import com.outliers.repo.UserRepository;
+import com.outliers.repository.MessageRepository;
+import com.outliers.repository.UserRepository;
 import com.outliers.security.CurrentUser;
 import com.outliers.service.Access;
 import jakarta.validation.Valid;

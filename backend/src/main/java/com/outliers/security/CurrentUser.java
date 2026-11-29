@@ -1,7 +1,7 @@
 package com.outliers.security;
 
 import com.outliers.model.User;
-import com.outliers.repo.UserRepository;
+import com.outliers.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
