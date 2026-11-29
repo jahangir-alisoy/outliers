@@ -7,6 +7,8 @@ import Auth from './pages/Auth.jsx'
 import Forgot from './pages/Forgot.jsx'
 import Feed from './pages/Feed.jsx'
 import Tasks from './pages/Tasks.jsx'
+import Events from './pages/Events.jsx'
+import EventDetail from './pages/EventDetail.jsx'
 import Track from './pages/Track.jsx'
 import Chat from './pages/Chat.jsx'
 import People from './pages/People.jsx'
@@ -33,6 +35,8 @@ export default function App() {
       <Route path="/app" element={user ? <AppShell /> : <Navigate to="/login" replace />}>
         <Route index element={<Feed />} />
         <Route path="tasks" element={<Tasks />} />
+        <Route path="events" element={<Events />} />
+        <Route path="events/:id" element={<EventDetail />} />
         <Route path="track" element={<Track />} />
         <Route path="track/:id" element={<Track />} />
         <Route path="chat" element={<Chat />} />

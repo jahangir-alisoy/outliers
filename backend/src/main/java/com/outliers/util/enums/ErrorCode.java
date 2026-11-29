@@ -35,6 +35,8 @@ public enum ErrorCode {
     UNSUPPORTED_FILE,
     FILE_TOO_LARGE,
     UPLOAD_FAILED,
+    BAD_DATES,
+    EVENT_NOT_ACTIVE,
     GENERIC;
 
     public String code() {
