@@ -58,7 +58,7 @@ export default {
     unauthorized: 'Please log in again.', conflict: 'This conflicts with existing data.', goal_single_mentee: 'A goal can only be linked when one mentee is selected.', empty_submission: 'Add a message, a link or a file.', unsupported_file: 'This file type is not supported.', bad_link: 'One of the links is not valid.', not_connected: 'Connect first to send messages.', nothing_to_remind: 'Everyone has already finished this task.', wrong_code: 'That code is not correct.', code_expired: 'The code has expired. Send a new one.', too_many_attempts: 'Too many attempts. Send a new code.', already_verified: 'Your email is already verified.',
   },
   feed: {
-    editPost: 'Edit post', updated: 'Post updated', edited: 'edited', reply: 'Reply', replyTo: 'Reply to {name}…', deleteComment: 'Delete this comment?', title: 'Feed', subtitle: 'Progress, thoughts and questions from your circle.',
+    milestone: { GOAL: 'Goal achieved', ACHIEVEMENT: 'New achievement' }, awardedBy: 'Awarded by {name}', editPost: 'Edit post', updated: 'Post updated', edited: 'edited', reply: 'Reply', replyTo: 'Reply to {name}…', deleteComment: 'Delete this comment?', title: 'Feed', subtitle: 'Progress, thoughts and questions from your circle.',
     placeholder: 'Share progress, a thought or a question…', post: 'Post', posted: 'Posted', deleted: 'Post deleted',
     everything: 'Everything', mine: 'My posts', empty: 'Nothing here yet', emptyHint: 'Write the first post — it can be just for you.',
     addMedia: 'Photo or video', addFile: 'File', addLink: 'Link', linkPh: 'Paste a link', maxFiles: 'Up to {n} files per post.', groups: 'Your groups', whoCanSee: 'Who can see this?', selected: '{n} selected', noConnections: 'No connections yet',
@@ -85,7 +85,7 @@ export default {
     deleteTitle: 'Delete this task?', statusChanged: 'Status updated', lastReminder: 'Last reminder {time}',
   },
   track: {
-    title: 'Your track', subtitle: 'Goals, progress and what you have achieved.', completion: 'done',
+    goalShared: 'Goal achieved and shared in the feed', title: 'Your track', subtitle: 'Goals, progress and what you have achieved.', completion: 'done',
     done: 'Done', open: 'Open', inReview: 'In review', overdue: 'Overdue', goals: 'Goals', achievements: 'Achievements',
     weekly: 'Tasks completed per week', weeklyHint: 'Last 8 weeks', upcoming: 'Up next', noUpcoming: 'Nothing due. Enjoy the calm.',
     addGoal: 'Add goal', editGoal: 'Edit goal', goalTitle: 'Goal', goalTitlePh: 'e.g. Land a junior designer role',
@@ -93,7 +93,7 @@ export default {
     achieved: 'Achieved', noGoals: 'No goals yet', noGoalsHint: 'Write down what you are working toward.',
     noAchievements: 'No achievements yet', noAchievementsHint: 'Mentors award achievements for real milestones.',
     award: 'Award achievement', awardTitle: 'Title', awardTitlePh: 'e.g. First case study shipped', awardDesc: 'What was achieved',
-    icon: 'Icon', awarded: 'Achievement awarded', activity: 'Activity', noActivity: 'No activity yet',
+    icon: 'Icon', awarded: 'Achievement awarded and shared in the feed', activity: 'Activity', noActivity: 'No activity yet',
     tasksLinked: '{done} of {total} tasks', allMentees: 'All mentees', menteesTitle: 'Mentees',
     menteesSubtitle: 'Everyone you guide, at a glance.', noMentees: 'No mentees yet',
     noMenteesHint: 'Find mentees or accept requests on the People page.', deleteGoal: 'Delete this goal?',

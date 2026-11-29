@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Crown, Heart, Layers, MessageCircle, Pencil, Trash2, UserCheck } from 'lucide-react'
+import { Crown, Heart, Layers, MessageCircle, Pencil, Sparkles, Target, Trash2, Trophy, UserCheck } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { api, errorText } from '../lib/api.js'
 import { fullName, timeAgo } from '../lib/format.js'
 import { ease } from '../lib/hooks.js'
+import { ACHIEVEMENT_ICONS } from '../lib/icons.js'
 import { useToast } from './Toast.jsx'
 import { Avatar, Confirm, MoreMenu, Spinner, UserName } from './ui.jsx'
 import Composer, { VIS_ICONS, visibilityLabel } from './Composer.jsx'
@@ -109,6 +110,7 @@ export default function PostCard({ post, onChange, onDelete }) {
         </div>
       </header>
 
+      {post.kind !== 'POST' && post.highlight && <Milestone post={post} />}
       {post.content && (
         <p className="post-body">
           <Linkify text={post.content} />
@@ -181,5 +183,32 @@ export default function PostCard({ post, onChange, onDelete }) {
         )}
       </Modal>
     </motion.article>
+  )
+}
+
+function Milestone({ post }) {
+  const { t } = useI18n()
+  const goal = post.kind === 'GOAL'
+  const Icon = goal ? Target : ACHIEVEMENT_ICONS[post.highlight.icon] || Trophy
+  return (
+    <div className={`milestone ${goal ? 'milestone-goal' : 'milestone-award'}`}>
+      <motion.span
+        className="milestone-icon"
+        initial={{ scale: 0.6, rotate: -14, opacity: 0 }}
+        whileInView={{ scale: 1, rotate: 0, opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ type: 'spring', stiffness: 320, damping: 15 }}
+      >
+        <Icon size={26} />
+      </motion.span>
+      <span className="milestone-text">
+        <span className="milestone-label">
+          <Sparkles size={13} />
+          {t(`feed.milestone.${post.kind}`)}
+        </span>
+        <strong>{post.highlight.title}</strong>
+        {post.highlight.by && <span className="milestone-by">{t('feed.awardedBy', { name: fullName(post.highlight.by) })}</span>}
+      </span>
+    </div>
   )
 }

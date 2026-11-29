@@ -308,6 +308,7 @@ function TrackView({ menteeId }) {
   const toggleGoal = async (g) => {
     try {
       await api(`/goals/${g.id}/status`, { method: 'PATCH', body: { status: g.status === 'ACHIEVED' ? 'ACTIVE' : 'ACHIEVED' } })
+      if (g.status !== 'ACHIEVED') toast(t('track.goalShared'))
       load()
     } catch (e) {
       toast(errorText(t, e), 'error')
