@@ -49,6 +49,14 @@
   --cover-b: #c9cfd9;
   --ok: #2c7a53;
   --warn: #946417;
+  --gold: #b8902f;
+  --gold-hi: #ecd08a;
+  --gold-lo: #8d6a1c;
+  --gold-text: #86621a;
+  --gold-line: rgba(184, 144, 47, 0.38);
+  --gold-tint: rgba(222, 186, 92, 0.24);
+  --gold-tint-2: rgba(222, 186, 92, 0.07);
+  --gold-glow: rgba(184, 144, 47, 0.3);
   --bad: #b23b3b;
   --bad-bg: rgba(178, 59, 59, 0.09);
   --ok-bg: rgba(44, 122, 83, 0.1);
@@ -100,6 +108,14 @@
   --cover-b: #13161b;
   --ok: #6cc796;
   --warn: #dcae5b;
+  --gold: #c9a447;
+  --gold-hi: #f0d68f;
+  --gold-lo: #7a5c18;
+  --gold-text: #e8c874;
+  --gold-line: rgba(214, 178, 86, 0.34);
+  --gold-tint: rgba(214, 178, 86, 0.14);
+  --gold-tint-2: rgba(214, 178, 86, 0.04);
+  --gold-glow: rgba(201, 164, 71, 0.22);
   --bad: #ec8080;
   --bad-bg: rgba(236, 128, 128, 0.12);
   --ok-bg: rgba(108, 199, 150, 0.12);
@@ -1821,6 +1837,37 @@ input[type='date']::-webkit-calendar-picker-indicator {
 }
 .post {
   padding: 16px 18px 10px;
+}
+.post-mentor {
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--gold-tint), var(--gold-tint-2) 55%, transparent), var(--glass);
+  box-shadow: var(--shadow), 0 18px 46px -18px var(--gold-glow), inset 0 1px 0 var(--glass-hi);
+}
+.post-mentor::after {
+  inset: -1px;
+  padding: 1.5px;
+  background: linear-gradient(140deg, var(--gold-hi), var(--gold) 30%, var(--gold-lo) 55%, var(--gold) 78%, var(--gold-hi));
+}
+.post-mentor .post-author .avatar {
+  box-shadow: 0 0 0 2px var(--glass), 0 0 0 3.5px var(--gold);
+}
+.mentor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 19px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line);
+  background: var(--gold-tint);
+  color: var(--gold-text);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  vertical-align: 1px;
+}
+.mentor-pill svg {
+  fill: currentColor;
 }
 .post-head {
   display: flex;
