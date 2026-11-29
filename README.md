@@ -83,61 +83,11 @@ At startup the backend logs which account it sends as and how long the app passw
 
 Everything else lives in [`backend/src/main/resources/application.yml`](backend/src/main/resources/application.yml): database connection, the app URL used in emails, the time of the daily reminder digest and of the daily cleanup of unused files. The database settings match [`docker-compose.yml`](docker-compose.yml).
 
-## Deploy to Render
-
-[`render.yaml`](render.yaml) is a Render Blueprint. It creates three resources from this repository:
-
-| Resource | Type | What it is |
-|---|---|---|
-| `outliers-db` | PostgreSQL 18 | the database (Render does not offer 19 yet) |
-| `outliers-api` | Web service, Docker | the Spring Boot API, built from [`backend/Dockerfile`](backend/Dockerfile) |
-| `outliers-web` | Static site | the React app, built with `npm run build` |
-
-1. In Render choose **New → Blueprint**, connect GitHub and pick this repository.
-2. Render lists the three resources and asks for `MAIL_USERNAME` and `MAIL_APP_PASSWORD`: your Gmail address and its app password. You can leave them empty and add them later.
-3. Click **Apply**. The first deploy takes a few minutes because the API is built with Docker.
-4. Check the addresses. Render names them `https://outliers-api.onrender.com` and `https://outliers-web.onrender.com`, but adds a suffix when a name is already taken. If either one is different, update:
-   - **outliers-web → Environment**: `VITE_API_URL` = the API address, then **Save, rebuild, and deploy**.
-   - **outliers-api → Environment**: `APP_URL` = the site address, then **Save and deploy**.
-5. Open the site address and create an account.
-
-Environment variables of `outliers-api`:
-
-| Variable | Value | Set by |
-|---|---|---|
-| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | database connection | the Blueprint, from `outliers-db` |
-| `JWT_SECRET` | random secret that signs login tokens | the Blueprint (generated) |
-| `APP_URL` | address of the site, used in email links | the Blueprint |
-| `CORS_ORIGINS` | sites allowed to call the API, `https://*.onrender.com` | the Blueprint |
-| `MAIL_USERNAME`, `MAIL_APP_PASSWORD` | Gmail address and app password | you |
-| `MAIL_DEBUG` | `true` to log the conversation with Gmail | optional |
-| `PORT` | port to listen on | Render |
-
-`outliers-web` has one: `VITE_API_URL`, the address of the API. It is read during the build, so change it with *Save, rebuild, and deploy*.
-
-None of these are needed locally: the defaults match `docker-compose.yml` and the Vite dev server.
-
-Free plan limits:
-
-- The API goes to sleep after 15 minutes without requests. The next request wakes it up, which takes about a minute.
-- The free database has 1 GB of storage and expires 30 days after it is created, with 14 more days to upgrade before the data is deleted. An account can have one free database. Uploaded files are stored in the database, so they count toward the 1 GB.
-
-To run the API image on your computer:
-
-```bash
-docker build -t outliers-api backend
-```
-
-```bash
-docker run -p 8080:8080 -e DB_HOST=host.docker.internal outliers-api
-```
-
 ## Project structure
 
 ```
 outliers/
 ├── docker-compose.yml      PostgreSQL for local development
-├── render.yaml             Render Blueprint: database, API and static site
 ├── backend/                Spring Boot API (Gradle)
 │   ├── Dockerfile          image of the API
 │   └── src/main/
