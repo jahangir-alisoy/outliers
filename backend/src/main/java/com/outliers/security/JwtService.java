@@ -1,44 +1,50 @@
 package com.outliers.security;
 
+import com.outliers.config.AppProperties;
 import com.outliers.model.User;
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import javax.crypto.SecretKey;
 
 @Service
 public class JwtService {
-    private final SecretKey key;
-    private final long ttlHours;
+    private static final String DIGEST_ALGORITHM = "SHA-256";
 
-    public JwtService(@Value("${app.jwt-secret}") String secret,
-                      @Value("${app.jwt-ttl-hours:168}") long ttlHours) throws NoSuchAlgorithmException {
-        byte[] digest = MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.UTF_8));
-        this.key = Keys.hmacShaKeyFor(digest);
-        this.ttlHours = ttlHours;
+    private final SecretKey key;
+    private final Duration ttl;
+
+    public JwtService(AppProperties properties) {
+        this.key = Keys.hmacShaKeyFor(digest(properties.jwtSecret()));
+        this.ttl = Duration.ofHours(properties.jwtTtlHours());
     }
 
     public String issue(User user) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(String.valueOf(user.getId()))
-                .claim("role", user.getRole().name())
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(ttlHours, ChronoUnit.HOURS)))
+                .expiration(Date.from(now.plus(ttl)))
                 .signWith(key)
                 .compact();
     }
 
-    public Claims parse(String token) {
-        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+    public Long userId(String token) {
+        return Long.valueOf(Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().getSubject());
+    }
+
+    private static byte[] digest(String secret) {
+        try {
+            return MessageDigest.getInstance(DIGEST_ALGORITHM).digest(secret.getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException(exception);
+        }
     }
 }

@@ -1,13 +1,16 @@
 package com.outliers.service;
 
 import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class AccountService {
+    private static final String USER_ID = "id";
     private static final List<String> DELETE_STATEMENTS = List.of(
             "delete from submission_links where submission_id in (select s.id from submissions s join tasks t on t.id = s.task_id where t.mentor_id = :id or t.mentee_id = :id)",
             "delete from submission_files where submission_id in (select s.id from submissions s join tasks t on t.id = s.task_id where t.mentor_id = :id or t.mentee_id = :id)",
@@ -32,18 +35,12 @@ public class AccountService {
             "delete from connections where user_a_id = :id or user_b_id = :id or requested_by_id = :id",
             "delete from users where id = :id");
 
-    private final EntityManager em;
-
-    public AccountService(EntityManager em) {
-        this.em = em;
-    }
+    private final EntityManager entityManager;
 
     @Transactional
     public void delete(Long userId) {
-        em.flush();
-        em.clear();
-        for (String sql : DELETE_STATEMENTS) {
-            em.createNativeQuery(sql).setParameter("id", userId).executeUpdate();
-        }
+        entityManager.flush();
+        entityManager.clear();
+        DELETE_STATEMENTS.forEach(sql -> entityManager.createNativeQuery(sql).setParameter(USER_ID, userId).executeUpdate());
     }
 }

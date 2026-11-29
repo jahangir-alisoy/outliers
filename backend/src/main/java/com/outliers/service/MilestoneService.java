@@ -7,57 +7,55 @@ import com.outliers.repository.CommentRepository;
 import com.outliers.repository.PostRepository;
 import com.outliers.util.enums.PostKind;
 import com.outliers.util.enums.PostVisibility;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class MilestoneService {
-    private final PostRepository posts;
-    private final CommentRepository comments;
+    private final PostRepository postRepository;
+    private final CommentRepository commentRepository;
 
-    public MilestoneService(PostRepository posts, CommentRepository comments) {
-        this.posts = posts;
-        this.comments = comments;
+    @Transactional
+    public void goalAchieved(Goal goal) {
+        if (!postRepository.findByKindAndSourceId(PostKind.GOAL, goal.getId()).isEmpty()) {
+            return;
+        }
+        postRepository.save(milestone(PostKind.GOAL, goal.getId(), goal.getTitle())
+                .author(goal.getMentee())
+                .build());
     }
 
     @Transactional
-    public void goalAchieved(Goal g) {
-        if (!posts.findByKindAndSourceId(PostKind.GOAL, g.getId()).isEmpty()) return;
-        Post p = milestone(PostKind.GOAL, g.getId(), g.getTitle());
-        p.setAuthor(g.getMentee());
-        posts.save(p);
-    }
-
-    @Transactional
-    public void achievementAwarded(Achievement a) {
-        Post p = milestone(PostKind.ACHIEVEMENT, a.getId(), a.getTitle());
-        p.setAuthor(a.getMentee());
-        p.setHighlightIcon(a.getIcon());
-        p.setHighlightBy(a.getMentor());
-        posts.save(p);
+    public void achievementAwarded(Achievement achievement) {
+        postRepository.save(milestone(PostKind.ACHIEVEMENT, achievement.getId(), achievement.getTitle())
+                .author(achievement.getMentee())
+                .highlightIcon(achievement.getIcon())
+                .highlightBy(achievement.getMentor())
+                .build());
     }
 
     @Transactional
     public void rename(PostKind kind, Long sourceId, String title) {
-        for (Post p : posts.findByKindAndSourceId(kind, sourceId)) p.setHighlightTitle(title);
+        postRepository.findByKindAndSourceId(kind, sourceId).forEach(post -> post.setHighlightTitle(title));
     }
 
     @Transactional
     public void remove(PostKind kind, Long sourceId) {
-        for (Post p : posts.findByKindAndSourceId(kind, sourceId)) {
-            comments.deleteRepliesOfPost(p.getId());
-            comments.deleteByPost(p.getId());
-            posts.delete(p);
+        for (Post post : postRepository.findByKindAndSourceId(kind, sourceId)) {
+            commentRepository.deleteRepliesOfPost(post.getId());
+            commentRepository.deleteByPost(post.getId());
+            postRepository.delete(post);
         }
     }
 
-    private static Post milestone(PostKind kind, Long sourceId, String title) {
-        Post p = new Post();
-        p.setKind(kind);
-        p.setSourceId(sourceId);
-        p.setHighlightTitle(title);
-        p.setContent("");
-        p.setVisibility(PostVisibility.PUBLIC);
-        return p;
+    private static Post.PostBuilder milestone(PostKind kind, Long sourceId, String title) {
+        return Post.builder()
+                .kind(kind)
+                .sourceId(sourceId)
+                .highlightTitle(title)
+                .content("")
+                .visibility(PostVisibility.PUBLIC);
     }
 }

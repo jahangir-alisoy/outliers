@@ -2,7 +2,11 @@ package com.outliers.model;
 
 import com.outliers.util.enums.GoalStatus;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
@@ -12,6 +16,9 @@ import java.time.LocalDate;
 @Table(name = "goals")
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Goal {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,8 +40,11 @@ public class Goal {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
+    @Builder.Default
     private GoalStatus status = GoalStatus.ACTIVE;
 
+    @Builder.Default
     private Instant createdAt = Instant.now();
+
     private Instant achievedAt;
 }

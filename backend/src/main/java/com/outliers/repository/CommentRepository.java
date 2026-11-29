@@ -1,6 +1,7 @@
 package com.outliers.repository;
 
 import com.outliers.model.Comment;
+import com.outliers.repository.projection.IdCount;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -17,13 +18,16 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     long countByPost_Id(Long postId);
 
-    @Query("select c.post.id, count(c) from Comment c where c.post.id in :ids group by c.post.id")
-    List<Object[]> countByPostIds(@Param("ids") Collection<Long> ids);
+    @Query("""
+            select new com.outliers.repository.projection.IdCount(c.post.id, count(c))
+            from Comment c where c.post.id in :postIds group by c.post.id
+            """)
+    List<IdCount> countByPostIds(@Param("postIds") Collection<Long> postIds);
 
     @Modifying
     @Transactional
-    @Query("delete from Comment c where c.parent.id = :id")
-    void deleteReplies(@Param("id") Long id);
+    @Query("delete from Comment c where c.parent.id = :commentId")
+    void deleteReplies(@Param("commentId") Long commentId);
 
     @Modifying
     @Transactional

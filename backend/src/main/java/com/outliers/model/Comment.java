@@ -1,7 +1,11 @@
 package com.outliers.model;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
@@ -10,6 +14,9 @@ import java.time.Instant;
 @Table(name = "comments")
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Comment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,7 +34,12 @@ public class Comment {
     @Column(nullable = false, length = 2000)
     private String content;
 
+    @Builder.Default
     private Instant createdAt = Instant.now();
 
     private Instant editedAt;
+
+    public Comment thread() {
+        return parent != null ? parent : this;
+    }
 }

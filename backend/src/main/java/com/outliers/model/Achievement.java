@@ -1,7 +1,12 @@
 package com.outliers.model;
 
+import com.outliers.util.enums.AchievementIcon;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
@@ -10,6 +15,9 @@ import java.time.Instant;
 @Table(name = "achievements")
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Achievement {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,7 +36,9 @@ public class Achievement {
     private String description;
 
     @Column(length = 24)
-    private String icon = "trophy";
+    @Builder.Default
+    private String icon = AchievementIcon.TROPHY.key();
 
+    @Builder.Default
     private Instant createdAt = Instant.now();
 }

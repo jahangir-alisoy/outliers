@@ -3,7 +3,11 @@ package com.outliers.model;
 import com.outliers.util.enums.PostKind;
 import com.outliers.util.enums.PostVisibility;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
@@ -17,6 +21,9 @@ import java.util.Set;
 @Table(name = "posts")
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Post {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,16 +38,19 @@ public class Post {
     @ElementCollection
     @CollectionTable(name = "post_files", joinColumns = @JoinColumn(name = "post_id"))
     @OrderColumn(name = "position")
+    @Builder.Default
     private List<Attachment> files = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(name = "post_links", joinColumns = @JoinColumn(name = "post_id"))
     @OrderColumn(name = "position")
     @Column(name = "url", nullable = false, length = 1000)
+    @Builder.Default
     private List<String> links = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
+    @Builder.Default
     private PostVisibility visibility = PostVisibility.PUBLIC;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -49,6 +59,7 @@ public class Post {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     @ColumnDefault("'POST'")
+    @Builder.Default
     private PostKind kind = PostKind.POST;
 
     private Long sourceId;
@@ -66,15 +77,22 @@ public class Post {
     @JoinTable(name = "post_viewers",
             joinColumns = @JoinColumn(name = "post_id"),
             inverseJoinColumns = @JoinColumn(name = "user_id"))
+    @Builder.Default
     private Set<User> viewers = new HashSet<>();
 
     @ManyToMany
     @JoinTable(name = "post_likes",
             joinColumns = @JoinColumn(name = "post_id"),
             inverseJoinColumns = @JoinColumn(name = "user_id"))
+    @Builder.Default
     private Set<User> likes = new HashSet<>();
 
+    @Builder.Default
     private Instant createdAt = Instant.now();
 
     private Instant editedAt;
+
+    public boolean isAuthor(Long userId) {
+        return author.getId().equals(userId);
+    }
 }

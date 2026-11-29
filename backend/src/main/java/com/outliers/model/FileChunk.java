@@ -1,13 +1,12 @@
 package com.outliers.model;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "stored_file_chunks", uniqueConstraints = @UniqueConstraint(columnNames = {"file_id", "idx"}))
-@Getter
-@Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class FileChunk {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

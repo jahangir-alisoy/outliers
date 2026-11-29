@@ -1,8 +1,13 @@
 package com.outliers.model;
 
+import com.outliers.util.enums.Language;
 import com.outliers.util.enums.Role;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
@@ -12,6 +17,9 @@ import java.time.Instant;
 @Table(name = "users")
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,20 +52,21 @@ public class User {
 
     private String avatarUrl;
     private String coverUrl;
-
     private String linkedin;
     private String github;
     private String instagram;
     private String website;
 
     @Column(length = 5)
-    private String language = "en";
+    @Builder.Default
+    private String language = Language.EN.code();
 
+    @Builder.Default
     private boolean emailReminders = true;
 
     @ColumnDefault("false")
     @Column(nullable = false)
-    private boolean emailVerified = false;
+    private boolean emailVerified;
 
     @Column(length = 100)
     private String verifyCodeHash;
@@ -67,7 +76,7 @@ public class User {
 
     @ColumnDefault("0")
     @Column(nullable = false)
-    private int verifyAttempts = 0;
+    private int verifyAttempts;
 
     @Column(length = 100)
     private String resetCodeHash;
@@ -77,11 +86,12 @@ public class User {
 
     @ColumnDefault("0")
     @Column(nullable = false)
-    private int resetAttempts = 0;
+    private int resetAttempts;
 
+    @Builder.Default
     private Instant createdAt = Instant.now();
 
     public String fullName() {
-        return firstName + " " + lastName;
+        return String.join(" ", firstName, lastName);
     }
 }

@@ -12,11 +12,14 @@ import java.util.Optional;
 
 @Repository
 public interface ConnectionRepository extends JpaRepository<Connection, Long> {
-    @Query("select c from Connection c where c.userA.id = :id or c.userB.id = :id order by c.createdAt desc")
-    List<Connection> findInvolving(@Param("id") Long id);
+    @Query("select c from Connection c where c.userA.id = :userId or c.userB.id = :userId order by c.createdAt desc")
+    List<Connection> findInvolving(@Param("userId") Long userId);
 
     Optional<Connection> findByUserA_IdAndUserB_Id(Long userAId, Long userBId);
 
-    @Query("select count(c) from Connection c where c.status = :status and (c.userA.id = :me or c.userB.id = :me) and c.requestedBy.id <> :me")
-    long countIncoming(@Param("me") Long me, @Param("status") ConnectionStatus status);
+    @Query("""
+            select count(c) from Connection c
+            where c.status = :status and (c.userA.id = :userId or c.userB.id = :userId) and c.requestedBy.id <> :userId
+            """)
+    long countIncoming(@Param("userId") Long userId, @Param("status") ConnectionStatus status);
 }

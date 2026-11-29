@@ -1,7 +1,11 @@
 package com.outliers.model;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
@@ -10,6 +14,9 @@ import java.time.Instant;
 @Table(name = "messages")
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Message {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,6 +31,12 @@ public class Message {
     @Column(nullable = false, length = 4000)
     private String content;
 
+    @Builder.Default
     private Instant createdAt = Instant.now();
+
     private Instant readAt;
+
+    public User other(Long userId) {
+        return sender.getId().equals(userId) ? recipient : sender;
+    }
 }

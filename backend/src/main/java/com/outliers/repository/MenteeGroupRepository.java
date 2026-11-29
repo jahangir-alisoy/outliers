@@ -19,7 +19,9 @@ public interface MenteeGroupRepository extends JpaRepository<MenteeGroup, Long> 
 
     @Modifying
     @Transactional
-    @Query(value = "delete from mentee_group_members where user_id = :member"
-            + " and group_id in (select id from mentee_groups where owner_id = :owner)", nativeQuery = true)
-    void removeMember(@Param("owner") Long owner, @Param("member") Long member);
+    @Query(value = """
+            delete from mentee_group_members where user_id = :memberId
+            and group_id in (select id from mentee_groups where owner_id = :ownerId)
+            """, nativeQuery = true)
+    void removeMember(@Param("ownerId") Long ownerId, @Param("memberId") Long memberId);
 }
