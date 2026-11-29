@@ -49,8 +49,6 @@ public class User {
     private String linkedin;
     private String github;
     private String instagram;
-    private String telegram;
-    private String twitter;
     private String website;
 
     @Column(length = 5)

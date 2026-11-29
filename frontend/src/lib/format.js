@@ -74,16 +74,17 @@ const BASES = {
   linkedin: 'https://www.linkedin.com/in/',
   github: 'https://github.com/',
   instagram: 'https://instagram.com/',
-  telegram: 'https://t.me/',
-  twitter: 'https://x.com/',
-  website: 'https://',
 }
 
-/** Accepts a full URL, a domain path or a bare @handle and returns a link. */
+/**
+ * Accepts a full URL ("https://github.com/name"), a domain path ("github.com/name"),
+ * a username ("name") or a handle ("@name") and returns the profile link.
+ */
 export function socialHref(kind, value) {
-  if (!value) return null
-  const v = value.trim()
+  const v = (value || '').trim()
+  if (!v || v === '@') return null
   if (/^https?:\/\//i.test(v)) return v
   if (kind === 'website' || /\.[a-z]{2,}\//i.test(v)) return `https://${v.replace(/^\/+/, '')}`
-  return BASES[kind] + v.replace(/^@/, '')
+  const handle = v.replace(/^@/, '').replace(/^in\//i, '').replace(/\/+$/, '')
+  return BASES[kind] + handle
 }

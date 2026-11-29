@@ -31,7 +31,6 @@ public class MeController {
                                 @Size(max = 120) String headline, @Size(max = 2000) String bio,
                                 @Size(max = 80) String location, @Size(max = 200) String linkedin,
                                 @Size(max = 200) String github, @Size(max = 200) String instagram,
-                                @Size(max = 200) String telegram, @Size(max = 200) String twitter,
                                 @Size(max = 200) String website, String language, Boolean emailReminders) {}
 
     public record PasswordRequest(@NotBlank String currentPassword, @NotBlank @Size(min = 6, max = 100) String newPassword) {}
@@ -80,8 +79,6 @@ public class MeController {
         if (r.linkedin() != null) u.setLinkedin(Access.clean(r.linkedin()));
         if (r.github() != null) u.setGithub(Access.clean(r.github()));
         if (r.instagram() != null) u.setInstagram(Access.clean(r.instagram()));
-        if (r.telegram() != null) u.setTelegram(Access.clean(r.telegram()));
-        if (r.twitter() != null) u.setTwitter(Access.clean(r.twitter()));
         if (r.website() != null) u.setWebsite(Access.clean(r.website()));
         if (r.language() != null && Notifier.LANGS.contains(r.language())) u.setLanguage(r.language());
         if (r.emailReminders() != null) u.setEmailReminders(r.emailReminders());
