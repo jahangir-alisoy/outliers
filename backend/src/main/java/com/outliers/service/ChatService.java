@@ -3,6 +3,8 @@ package com.outliers.service;
 import com.outliers.dto.request.MessageRequest;
 import com.outliers.dto.response.ConversationResponse;
 import com.outliers.dto.response.MessageResponse;
+import com.outliers.dto.response.ReadReceiptResponse;
+import com.outliers.dto.response.TypingResponse;
 import com.outliers.dto.response.UserSummaryResponse;
 import com.outliers.handler.exception.BadRequestException;
 import com.outliers.handler.exception.ForbiddenException;
@@ -14,6 +16,7 @@ import com.outliers.repository.UserRepository;
 import com.outliers.repository.projection.IdCount;
 import com.outliers.security.CurrentUser;
 import com.outliers.util.enums.ErrorCode;
+import com.outliers.util.enums.LiveEventType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -37,6 +40,7 @@ public class ChatService {
     private final UserRepository userRepository;
     private final MessageRepository messageRepository;
     private final AccessService accessService;
+    private final LiveService liveService;
 
     @Transactional(readOnly = true)
     public List<ConversationResponse> conversations() {
@@ -62,7 +66,10 @@ public class ChatService {
             messages = new ArrayList<>(messageRepository.findThread(userId, otherId, PageRequest.of(0, THREAD_LIMIT)));
             Collections.reverse(messages);
         }
-        messageRepository.markRead(userId, otherId, Instant.now());
+        Instant now = Instant.now();
+        if (messageRepository.markRead(userId, otherId, now) > 0) {
+            liveService.publish(List.of(otherId), LiveEventType.READ, new ReadReceiptResponse(userId, now));
+        }
         return messages.stream().map(MessageResponse::from).toList();
     }
 
@@ -81,6 +88,16 @@ public class ChatService {
                 .recipient(recipient)
                 .content(request.content().strip())
                 .build());
-        return MessageResponse.from(message);
+        MessageResponse response = MessageResponse.from(message);
+        liveService.publish(List.of(recipient.getId(), sender.getId()), LiveEventType.MESSAGE, response);
+        return response;
+    }
+
+    public void typing(Long otherId) {
+        Long userId = currentUser.id();
+        if (!accessService.connected(userId, otherId)) {
+            throw new ForbiddenException(ErrorCode.NOT_CONNECTED);
+        }
+        liveService.publish(List.of(otherId), LiveEventType.TYPING, new TypingResponse(userId));
     }
 }

@@ -36,6 +36,12 @@ public class ChatController {
         return ResponseEntity.ok(chatService.thread(userId, after));
     }
 
+    @PostMapping(ApiPaths.TYPING)
+    public ResponseEntity<Void> typing(@PathVariable Long userId) {
+        chatService.typing(userId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping(ApiPaths.BY_USER_ID)
     public ResponseEntity<MessageResponse> send(@PathVariable Long userId, @Valid @RequestBody MessageRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(chatService.send(userId, request));

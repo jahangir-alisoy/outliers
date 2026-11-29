@@ -3,6 +3,7 @@ package com.outliers.security;
 import com.outliers.config.AppProperties;
 import com.outliers.util.constants.ApiPaths;
 import com.outliers.util.constants.SecurityConstants;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -40,6 +41,7 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, ApiPaths.ALL).permitAll()
                         .requestMatchers(ApiPaths.AUTH_ALL, ApiPaths.FILES_ALL, ApiPaths.ERROR).permitAll()
                         .anyRequest().authenticated())
