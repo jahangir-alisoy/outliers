@@ -12,9 +12,9 @@ import java.util.List;
 
 @Repository
 public interface MenteeGroupRepository extends JpaRepository<MenteeGroup, Long> {
-    List<MenteeGroup> findByOwner_IdOrderByNameAsc(Long ownerId);
+    List<MenteeGroup> findByOwner_Id(Long ownerId);
 
-    @Query("select distinct g from MenteeGroup g join g.members m where m.id = :userId order by g.name")
+    @Query("select distinct g from MenteeGroup g join g.members m where m.id = :userId")
     List<MenteeGroup> findWithMember(@Param("userId") Long userId);
 
     @Modifying

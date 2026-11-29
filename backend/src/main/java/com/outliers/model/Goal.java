@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import com.outliers.util.enums.GoalStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -30,10 +31,12 @@ public class Goal {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private User createdBy;
 
-    @Column(nullable = false, length = 200)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String title;
 
-    @Column(length = 2000)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String description;
 
     private LocalDate targetDate;

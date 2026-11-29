@@ -11,6 +11,7 @@ import com.outliers.handler.exception.ConflictException;
 import com.outliers.handler.exception.UnauthorizedException;
 import com.outliers.model.User;
 import com.outliers.repository.UserRepository;
+import com.outliers.security.DataEncryptor;
 import com.outliers.security.JwtService;
 import com.outliers.util.enums.ErrorCode;
 import com.outliers.util.enums.Language;
@@ -30,15 +31,18 @@ public class AuthService {
     private final Notifier notifier;
     private final PasswordResetService passwordResetService;
     private final EmailService emailService;
+    private final DataEncryptor encryptor;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         String email = request.email().strip().toLowerCase(Locale.ROOT);
-        if (userRepository.existsByEmailIgnoreCase(email)) {
+        String emailHash = encryptor.emailIndex(email);
+        if (userRepository.existsByEmailHash(emailHash)) {
             throw new ConflictException(ErrorCode.EMAIL_TAKEN);
         }
         User user = userRepository.save(User.builder()
                 .email(email)
+                .emailHash(emailHash)
                 .passwordHash(passwordEncoder.encode(request.password()))
                 .firstName(request.firstName().strip())
                 .lastName(request.lastName().strip())
@@ -50,7 +54,7 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        User user = userRepository.findByEmailIgnoreCase(request.email().strip())
+        User user = userRepository.findByEmailHash(encryptor.emailIndex(request.email()))
                 .filter(candidate -> passwordEncoder.matches(request.password(), candidate.getPasswordHash()))
                 .orElseThrow(() -> new UnauthorizedException(ErrorCode.INVALID_CREDENTIALS));
         return authenticated(user);

@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import com.outliers.util.enums.AchievementIcon;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -29,10 +30,12 @@ public class Achievement {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private User mentor;
 
-    @Column(nullable = false, length = 120)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String title;
 
-    @Column(length = 1000)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String description;
 
     @Column(length = 24)

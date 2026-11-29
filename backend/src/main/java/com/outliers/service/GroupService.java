@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -35,9 +36,12 @@ public class GroupService {
     public List<GroupResponse> list() {
         User user = currentUser.get();
         List<MenteeGroup> groups = user.getRole() == Role.MENTOR
-                ? groupRepository.findByOwner_IdOrderByNameAsc(user.getId())
+                ? groupRepository.findByOwner_Id(user.getId())
                 : groupRepository.findWithMember(user.getId());
-        return groups.stream().map(GroupResponse::from).toList();
+        return groups.stream()
+                .sorted(Comparator.comparing(MenteeGroup::getName, String.CASE_INSENSITIVE_ORDER))
+                .map(GroupResponse::from)
+                .toList();
     }
 
     @Transactional

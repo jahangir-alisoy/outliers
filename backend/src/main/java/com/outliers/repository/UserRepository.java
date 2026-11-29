@@ -10,9 +10,9 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-    Optional<User> findByEmailIgnoreCase(String email);
+    Optional<User> findByEmailHash(String emailHash);
 
-    boolean existsByEmailIgnoreCase(String email);
+    boolean existsByEmailHash(String emailHash);
 
     List<User> findTop200ByRoleAndIdNotOrderByCreatedAtDesc(Role role, Long id);
 

@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import com.outliers.util.enums.PostKind;
 import com.outliers.util.enums.PostVisibility;
 import jakarta.persistence.*;
@@ -32,7 +33,8 @@ public class Post {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private User author;
 
-    @Column(nullable = false, length = 5000)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String content;
 
     @ElementCollection
@@ -44,7 +46,8 @@ public class Post {
     @ElementCollection
     @CollectionTable(name = "post_links", joinColumns = @JoinColumn(name = "post_id"))
     @OrderColumn(name = "position")
-    @Column(name = "url", nullable = false, length = 1000)
+    @Convert(converter = EncryptedText.class)
+    @Column(name = "url", nullable = false, columnDefinition = "text")
     @Builder.Default
     private List<String> links = new ArrayList<>();
 
@@ -64,7 +67,8 @@ public class Post {
 
     private Long sourceId;
 
-    @Column(length = 200)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String highlightTitle;
 
     @Column(length = 24)

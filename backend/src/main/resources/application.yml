@@ -50,3 +50,4 @@ app:
   reminder-cron: "0 0 9 * * *"
   cleanup-cron: "0 30 4 * * *"
   reminder-zone: Asia/Baku
+  encryption-key: ${ENCRYPTION_KEY:}

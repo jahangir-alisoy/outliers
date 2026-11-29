@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import com.outliers.util.enums.EventStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -31,10 +32,12 @@ public class Event {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private User owner;
 
-    @Column(nullable = false, length = 120)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String title;
 
-    @Column(length = 2000)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String description;
 
     @Column(nullable = false, length = 24)

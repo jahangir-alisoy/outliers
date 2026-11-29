@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -31,7 +32,8 @@ public class Comment {
     @ManyToOne(fetch = FetchType.LAZY)
     private Comment parent;
 
-    @Column(nullable = false, length = 2000)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String content;
 
     @Builder.Default

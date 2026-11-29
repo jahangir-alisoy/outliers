@@ -1,5 +1,6 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import com.outliers.util.enums.Language;
 import com.outliers.util.enums.Role;
 import jakarta.persistence.*;
@@ -25,36 +26,57 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String email;
+
+    @Column(length = 64, unique = true)
+    private String emailHash;
 
     @Column(nullable = false)
     private String passwordHash;
 
-    @Column(nullable = false, length = 60)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String firstName;
 
-    @Column(nullable = false, length = 60)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String lastName;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private Role role;
 
-    @Column(length = 120)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String headline;
 
-    @Column(length = 2000)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String bio;
 
-    @Column(length = 80)
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String location;
 
     private String avatarUrl;
     private String coverUrl;
+
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String linkedin;
+
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String github;
+
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String instagram;
+
+    @Convert(converter = EncryptedText.class)
+    @Column(columnDefinition = "text")
     private String website;
 
     @Column(length = 5)

@@ -1,6 +1,8 @@
 package com.outliers.model;
 
+import com.outliers.security.EncryptedText;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -23,7 +25,8 @@ public class StoredFile {
     @Column(length = 64)
     private String id;
 
-    @Column(nullable = false, length = 200)
+    @Convert(converter = EncryptedText.class)
+    @Column(nullable = false, columnDefinition = "text")
     private String name;
 
     @Column(nullable = false, length = 120)

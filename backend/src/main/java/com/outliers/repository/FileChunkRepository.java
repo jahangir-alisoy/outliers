@@ -1,5 +1,6 @@
 package com.outliers.repository;
 
+import com.outliers.security.DataEncryptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -14,13 +15,14 @@ public class FileChunkRepository {
     private static final String DELETE = "delete from stored_file_chunks where file_id = ?";
 
     private final JdbcTemplate jdbcTemplate;
+    private final DataEncryptor encryptor;
 
     public void insert(String fileId, int index, byte[] data) {
-        jdbcTemplate.update(INSERT, fileId, index, data);
+        jdbcTemplate.update(INSERT, fileId, index, encryptor.encrypt(data));
     }
 
     public byte[] find(String fileId, int index) {
-        return jdbcTemplate.queryForObject(SELECT, byte[].class, fileId, index);
+        return encryptor.decrypt(jdbcTemplate.queryForObject(SELECT, byte[].class, fileId, index));
     }
 
     public void deleteByFileIds(Collection<String> fileIds) {
