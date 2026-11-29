@@ -55,7 +55,7 @@ export default {
     already_exists: 'You are already connected, or a request is pending.', same_role: 'You can only connect with the other role.',
     empty_post: 'Write something or add a photo.', no_viewers: 'Select at least one person.',
     wrong_password: 'Current password is incorrect.', bad_request: 'Invalid request.', mentee_required: 'Choose a mentee.',
-    unauthorized: 'Please log in again.', conflict: 'This conflicts with existing data.',
+    unauthorized: 'Please log in again.', conflict: 'This conflicts with existing data.', goal_single_mentee: 'A goal can only be linked when one mentee is selected.',
   },
   feed: {
     title: 'Feed', subtitle: 'Progress, thoughts and questions from your circle.',
@@ -73,7 +73,7 @@ export default {
     empty: 'No tasks here', emptyHintMentee: 'When a mentor assigns you something, it shows up here.',
     emptyHintMentor: 'Create a task for one of your mentees.', allMentees: 'All mentees',
     name: 'Title', namePh: 'What needs to be done', description: 'Description', descriptionPh: 'Context, links, what “done” looks like…',
-    dueDate: 'Due date', priority: 'Priority', mentee: 'Mentee', goal: 'Goal', noGoal: 'No goal', chooseMentee: 'Choose a mentee',
+    dueDate: 'Due date', priority: 'Priority', assignTo: 'Assign to', menteesCount: '{n} mentees', selectedCount: '{n} selected', goalLink: 'Link to a goal', goalNone: 'Not linked', goalHint: 'Finishing this task moves the goal forward.',
     noMentees: 'You have no mentees yet. Accept a request on the People page.',
     p: { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' },
     s: { TODO: 'To do', IN_PROGRESS: 'In progress', SUBMITTED: 'In review', DONE: 'Done' },
@@ -81,7 +81,7 @@ export default {
     reminded: 'Reminder sent', reopen: 'Reopen', waiting: 'Waiting for review', overdue: 'Overdue', today: 'Today',
     tomorrow: 'Tomorrow', submitNote: 'Note for your mentor', submitPh: 'Links, what you did, open questions…',
     feedbackNote: 'Feedback', feedbackPh: 'What is good, what to improve…', submission: 'Submission',
-    feedback: 'Mentor feedback', from: 'From {name}', for: 'For {name}', created: 'Task created', updated: 'Task updated',
+    feedback: 'Mentor feedback', from: 'From {name}', for: 'For {name}', created: 'Task created', createdMany: 'Task sent to {n} mentees', group: 'Sent to {n} mentees', updated: 'Task updated',
     deleteTitle: 'Delete this task?', statusChanged: 'Status updated', lastReminder: 'Last reminder {time}',
   },
   track: {

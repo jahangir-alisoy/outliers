@@ -1603,6 +1603,33 @@ input[type='date']::-webkit-calendar-picker-indicator {
 .pick:hover {
   background: var(--hover);
 }
+.assignees {
+  max-height: 248px;
+  padding: 4px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--field);
+}
+.pick-all-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.assignee-fixed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  font-weight: 560;
+}
 .pick-text {
   flex: 1;
   display: flex;
