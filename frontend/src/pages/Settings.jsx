@@ -1,0 +1,275 @@
+import { useRef, useState } from 'react'
+import { Camera, ImagePlus, KeyRound, LogOut, Monitor, Moon, Sun, Trash2 } from 'lucide-react'
+import { useI18n } from '../i18n.jsx'
+import { useAuth } from '../auth.jsx'
+import { useTheme } from '../theme.jsx'
+import { api, errorText, upload } from '../lib/api.js'
+import { useToast } from '../components/Toast.jsx'
+import { Avatar, Field, LangSwitch, PageHead, Segmented, Spinner } from '../components/ui.jsx'
+import { SOCIALS } from './Profile.jsx'
+
+export default function Settings() {
+  const { user, setUser, logout } = useAuth()
+  const { t } = useI18n()
+  const { theme, setTheme } = useTheme()
+  const toast = useToast()
+
+  const [f, setF] = useState(() => ({
+    firstName: user.firstName,
+    lastName: user.lastName,
+    headline: user.headline || '',
+    bio: user.bio || '',
+    location: user.location || '',
+    ...Object.fromEntries(SOCIALS.map((s) => [s.key, user.socials?.[s.key] || ''])),
+  }))
+  const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(null)
+  const [pw, setPw] = useState({ currentPassword: '', newPassword: '' })
+  const [pwBusy, setPwBusy] = useState(false)
+  const avatarRef = useRef(null)
+  const coverRef = useRef(null)
+
+  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
+
+  const save = async (e) => {
+    e.preventDefault()
+    setSaving(true)
+    try {
+      setUser(await api('/me', { method: 'PUT', body: f }))
+      toast(t('common.saved'))
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const onFile = (kind) => async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setUploading(kind)
+    try {
+      setUser(await upload(`/me/${kind}`, file))
+      toast(t('common.saved'))
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+    } finally {
+      setUploading(null)
+    }
+  }
+
+  const removeImage = async (kind) => {
+    try {
+      setUser(await api(`/me/${kind}`, { method: 'DELETE' }))
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+    }
+  }
+
+  const pref = async (body) => {
+    try {
+      setUser(await api('/me', { method: 'PUT', body }))
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+    }
+  }
+
+  const changePassword = async (e) => {
+    e.preventDefault()
+    setPwBusy(true)
+    try {
+      await api('/me/password', { method: 'PUT', body: pw })
+      setPw({ currentPassword: '', newPassword: '' })
+      toast(t('settings.passwordChanged'))
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+    } finally {
+      setPwBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <PageHead title={t('settings.title')} subtitle={t('settings.subtitle')} />
+
+      <section className="card glass">
+        <h3 className="card-title">{t('settings.photos')}</h3>
+        <div className="photo-row">
+          <div className="photo-avatar">
+            <Avatar user={user} size={84} />
+            <button type="button" className="photo-cam" onClick={() => avatarRef.current?.click()} aria-label={t('settings.avatar')}>
+              {uploading === 'avatar' ? <Spinner size={14} /> : <Camera size={15} />}
+            </button>
+          </div>
+          <div className="photo-text">
+            <strong>{t('settings.avatar')}</strong>
+            <span className="muted small">{t('settings.avatarHint')}</span>
+            <div className="row gap-6 mt-8">
+              <button type="button" className="btn btn-glass btn-sm" onClick={() => avatarRef.current?.click()}>
+                {t('common.upload')}
+              </button>
+              {user.avatarUrl && (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => removeImage('avatar')}>
+                  <Trash2 size={14} />
+                  {t('common.remove')}
+                </button>
+              )}
+            </div>
+          </div>
+          <input ref={avatarRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={onFile('avatar')} />
+        </div>
+
+        <div className="cover-edit">
+          <div
+            className={`cover cover-preview ${user.coverUrl ? 'has-image' : ''}`}
+            style={user.coverUrl ? { backgroundImage: `url(${user.coverUrl})` } : undefined}
+          >
+            <button type="button" className="btn btn-glass btn-sm cover-btn" onClick={() => coverRef.current?.click()}>
+              {uploading === 'cover' ? <Spinner size={14} /> : <ImagePlus size={15} />}
+              {t('settings.cover')}
+            </button>
+            {user.coverUrl && (
+              <button type="button" className="btn btn-glass btn-icon btn-sm cover-del" onClick={() => removeImage('cover')} aria-label={t('common.remove')}>
+                <Trash2 size={14} />
+              </button>
+            )}
+          </div>
+          <span className="muted small">{t('settings.coverHint')}</span>
+          <input ref={coverRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={onFile('cover')} />
+        </div>
+      </section>
+
+      <form className="card glass form" onSubmit={save}>
+        <h3 className="card-title">{t('settings.personal')}</h3>
+        <div className="grid-2">
+          <Field label={t('auth.firstName')}>
+            <input className="input" required maxLength={60} value={f.firstName} onChange={set('firstName')} autoComplete="given-name" />
+          </Field>
+          <Field label={t('auth.lastName')}>
+            <input className="input" required maxLength={60} value={f.lastName} onChange={set('lastName')} autoComplete="family-name" />
+          </Field>
+        </div>
+        <Field label={t('settings.headline')}>
+          <input className="input" maxLength={120} value={f.headline} onChange={set('headline')} placeholder={t('settings.headlinePh')} />
+        </Field>
+        <Field label={t('settings.location')}>
+          <input className="input" maxLength={80} value={f.location} onChange={set('location')} placeholder={t('settings.locationPh')} />
+        </Field>
+        <Field label={t('settings.bio')}>
+          <textarea className="textarea" rows={4} maxLength={2000} value={f.bio} onChange={set('bio')} placeholder={t('settings.bioPh')} />
+        </Field>
+
+        <h3 className="card-title mt-8">{t('settings.socials')}</h3>
+        <p className="muted small mt-n8">{t('settings.socialsHint')}</p>
+        <div className="grid-2">
+          {SOCIALS.map((s) => (
+            <label key={s.key} className="input-icon">
+              <s.icon size={16} />
+              <input
+                className="input"
+                maxLength={200}
+                value={f[s.key]}
+                onChange={set(s.key)}
+                placeholder={s.key === 'website' ? 'example.com' : `${s.label} · @username`}
+                aria-label={s.label}
+              />
+            </label>
+          ))}
+        </div>
+
+        <div className="form-actions">
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving ? <Spinner /> : t('common.save')}
+          </button>
+        </div>
+      </form>
+
+      <section className="card glass">
+        <h3 className="card-title">{t('settings.preferences')}</h3>
+        <div className="pref">
+          <span>{t('settings.language')}</span>
+          <LangSwitch id="lang-settings" />
+        </div>
+        <div className="pref">
+          <span>{t('settings.theme')}</span>
+          <Segmented
+            id="theme-settings"
+            size="sm"
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: 'light', label: <Sun size={14} />, },
+              { value: 'dark', label: <Moon size={14} /> },
+              { value: 'system', label: <Monitor size={14} /> },
+            ]}
+          />
+        </div>
+        <div className="pref">
+          <span className="pref-text">
+            {t('settings.reminders')}
+            <span className="muted small">{t('settings.remindersHint')}</span>
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={user.emailReminders}
+            className={`switch ${user.emailReminders ? 'on' : ''}`}
+            onClick={() => pref({ emailReminders: !user.emailReminders })}
+          >
+            <span />
+          </button>
+        </div>
+      </section>
+
+      <form className="card glass form" onSubmit={changePassword}>
+        <h3 className="card-title">
+          <KeyRound size={17} />
+          {t('settings.security')}
+        </h3>
+        <div className="grid-2">
+          <Field label={t('settings.currentPassword')}>
+            <input
+              className="input"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={pw.currentPassword}
+              onChange={(e) => setPw((s) => ({ ...s, currentPassword: e.target.value }))}
+            />
+          </Field>
+          <Field label={t('settings.newPassword')} hint={t('auth.passwordHint')}>
+            <input
+              className="input"
+              type="password"
+              required
+              minLength={6}
+              autoComplete="new-password"
+              value={pw.newPassword}
+              onChange={(e) => setPw((s) => ({ ...s, newPassword: e.target.value }))}
+            />
+          </Field>
+        </div>
+        <div className="form-actions">
+          <button type="submit" className="btn btn-glass" disabled={pwBusy}>
+            {pwBusy ? <Spinner /> : t('settings.changePassword')}
+          </button>
+        </div>
+      </form>
+
+      <section className="card glass">
+        <h3 className="card-title">{t('settings.account')}</h3>
+        <div className="pref">
+          <span className="pref-text">
+            {t('settings.email')}
+            <span className="muted small">{user.email}</span>
+          </span>
+          <button type="button" className="btn btn-glass btn-sm btn-danger-text" onClick={logout}>
+            <LogOut size={15} />
+            {t('settings.logout')}
+          </button>
+        </div>
+      </section>
+    </>
+  )
+}
