@@ -24,7 +24,7 @@ Outliers is a mentorship workspace where mentees and mentors work together. Task
 
 ### Stay motivated
 
-- **Events**: challenges such as "Improve your LinkedIn profile". One-time steps and daily habits earn XP, a daily update keeps the streak alive, and a leaderboard shows who is ahead. Mentors run events for their mentees, mentees can start their own and invite peers, and finishing every step earns an achievement. An AI coach is on the way.
+- **Events**: challenges such as "Improve your LinkedIn profile". One-time steps and daily habits earn XP, a daily update keeps the streak alive, and a leaderboard shows who is ahead. Mentors run events for their mentees and mentees can start their own with peers. Open events appear for connected mentees to join with one tap, so people who arrive later can catch up, and organisers can add or remove people at any time. Finishing every step earns an achievement. An AI coach is on the way.
 - **Track**: goals with progress, achievements awarded by mentors, a weekly chart of finished work and an activity timeline.
 
 ### Your account

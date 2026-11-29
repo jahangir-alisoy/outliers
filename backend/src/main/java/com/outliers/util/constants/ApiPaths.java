@@ -28,6 +28,9 @@ public final class ApiPaths {
     public static final String FILE_PART = "file";
     public static final String REMIND = "/{id}/remind";
     public static final String STEP_TOGGLE = "/{id}/steps/{stepId}/toggle";
+    public static final String JOIN = "/{id}/join";
+    public static final String PARTICIPANTS = "/{id}/participants";
+    public static final String PARTICIPANT_BY_ID = "/{id}/participants/{userId}";
     public static final String UPDATES = "/{id}/updates";
     public static final String UPDATE_BY_ID = "/{id}/updates/{updateId}";
 

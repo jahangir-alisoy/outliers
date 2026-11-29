@@ -1,6 +1,7 @@
 package com.outliers.service;
 
 import com.outliers.config.AppProperties;
+import com.outliers.dto.request.EventParticipantsRequest;
 import com.outliers.dto.request.EventReminderRequest;
 import com.outliers.dto.request.EventRequest;
 import com.outliers.dto.request.EventStepRequest;
@@ -38,8 +39,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -71,12 +74,21 @@ public class EventService {
     public List<EventSummaryResponse> list() {
         User user = currentUser.get();
         LocalDate today = today();
+        List<User> connections = accessService.connections(user.getId());
         Set<Long> userIds = new HashSet<>();
         userIds.add(user.getId());
         if (user.getRole() == Role.MENTOR) {
-            accessService.mentees(user.getId()).forEach(mentee -> userIds.add(mentee.getId()));
+            connections.stream()
+                    .filter(connection -> connection.getRole() == Role.MENTEE)
+                    .forEach(mentee -> userIds.add(mentee.getId()));
         }
-        return eventRepository.findInvolving(userIds).stream()
+        Map<Long, Event> events = new LinkedHashMap<>();
+        eventRepository.findInvolving(userIds).forEach(event -> events.put(event.getId(), event));
+        if (user.getRole() == Role.MENTEE && !connections.isEmpty()) {
+            List<Long> ownerIds = connections.stream().map(User::getId).toList();
+            eventRepository.findOpen(ownerIds, today).forEach(event -> events.putIfAbsent(event.getId(), event));
+        }
+        return events.values().stream()
                 .map(event -> summary(event, user, today))
                 .toList();
     }
@@ -111,6 +123,43 @@ public class EventService {
         syncSteps(event, request.steps());
         eventRepository.flush();
         return saved(event, editor, added);
+    }
+
+    @Transactional
+    public EventResponse join(Long id) {
+        User user = currentUser.get();
+        Event event = find(id);
+        LocalDate today = today();
+        if (!accessService.mayJoin(event, user)) {
+            throw new ForbiddenException();
+        }
+        if (event.status(today) == EventStatus.ENDED) {
+            throw new BadRequestException(ErrorCode.EVENT_NOT_ACTIVE);
+        }
+        event.getParticipants().add(EventParticipant.builder().event(event).user(user).build());
+        eventRepository.flush();
+        return response(event, user, today);
+    }
+
+    @Transactional
+    public EventResponse addParticipants(Long id, EventParticipantsRequest request) {
+        User editor = currentUser.get();
+        Event event = managed(id, editor);
+        List<User> added = add(event, request.userIds(), editor);
+        eventRepository.flush();
+        return saved(event, editor, added);
+    }
+
+    @Transactional
+    public void removeParticipant(Long id, Long userId) {
+        User user = currentUser.get();
+        Event event = find(id);
+        EventParticipant participant = event.participant(userId).orElseThrow(NotFoundException::new);
+        boolean self = user.getId().equals(userId);
+        if (event.isOwner(userId) || (!self && !accessService.canManage(event, user))) {
+            throw new ForbiddenException();
+        }
+        event.getParticipants().remove(participant);
     }
 
     @Transactional
@@ -217,6 +266,7 @@ public class EventService {
                 .progress(progress(leaderboard))
                 .canManage(accessService.canManage(event, viewer))
                 .participant(event.hasParticipant(viewer.getId()))
+                .canJoin(canJoin(event, viewer, today))
                 .me(entryOf(leaderboard, viewer.getId()).orElse(null))
                 .build();
     }
@@ -251,8 +301,10 @@ public class EventService {
                 .owner(UserSummaryResponse.from(event.getOwner()))
                 .dailyReminder(event.isDailyReminder())
                 .awardAchievement(event.isAwardAchievement())
+                .openToJoin(event.isOpenToJoin())
                 .canManage(accessService.canManage(event, viewer))
                 .participant(me.isPresent())
+                .canJoin(canJoin(event, viewer, today))
                 .today(today)
                 .updateXp(LeaderboardService.UPDATE_XP)
                 .progress(progress(leaderboard))
@@ -273,6 +325,7 @@ public class EventService {
         event.setEndDate(request.endDate());
         event.setDailyReminder(request.dailyReminder());
         event.setAwardAchievement(request.awardAchievement());
+        event.setOpenToJoin(!Boolean.FALSE.equals(request.openToJoin()));
     }
 
     private List<User> syncParticipants(Event event, List<Long> requestedIds, User editor) {
@@ -287,13 +340,17 @@ public class EventService {
             throw new BadRequestException(ErrorCode.MENTEE_REQUIRED);
         }
         event.getParticipants().removeIf(participant -> !wanted.contains(participant.getUser().getId()));
+        return add(event, wanted, editor);
+    }
+
+    private List<User> add(Event event, Collection<Long> userIds, User editor) {
         List<User> added = new ArrayList<>();
-        for (Long userId : wanted) {
+        for (Long userId : userIds) {
             if (event.hasParticipant(userId)) {
                 continue;
             }
             User candidate = userRepository.findById(userId).orElseThrow(NotFoundException::new);
-            if (!canJoin(event, candidate, editor)) {
+            if (!canAdd(event, candidate, editor)) {
                 throw new ForbiddenException(ErrorCode.NOT_CONNECTED);
             }
             event.getParticipants().add(EventParticipant.builder().event(event).user(candidate).build());
@@ -302,7 +359,11 @@ public class EventService {
         return added;
     }
 
-    private boolean canJoin(Event event, User candidate, User editor) {
+    private boolean canJoin(Event event, User user, LocalDate today) {
+        return event.status(today) != EventStatus.ENDED && accessService.mayJoin(event, user);
+    }
+
+    private boolean canAdd(Event event, User candidate, User editor) {
         if (candidate.getRole() != Role.MENTEE) {
             return false;
         }
