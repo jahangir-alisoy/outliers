@@ -225,11 +225,13 @@ export function AutoTextarea({ value, onChange, onSubmit, className = 'textarea'
 
 export function Segmented({ value, onChange, options, size, iconOnly }) {
   const active = options.findIndex((o) => o.value === value)
-  const { ref, hover, pill, handlers } = useLiquid({ count: options.length, active, onSelect: (i) => onChange(options[i].value) })
+  const { ref, lensRef, hover, handlers } = useLiquid({ count: options.length, active, onSelect: (i) => onChange(options[i].value) })
   const shown = hover ?? active
   return (
     <div ref={ref} className={`seg ${size === 'sm' ? 'seg-sm' : ''} ${iconOnly ? 'seg-icons' : ''}`} role="tablist" {...handlers}>
-      <motion.span className={`seg-thumb ${hover !== null ? 'lifted' : ''}`} style={{ ...pill, opacity: shown < 0 ? 0 : 1 }} aria-hidden="true" />
+      <span ref={lensRef} className="lens seg-lens" style={{ opacity: shown < 0 ? 0 : 1 }} aria-hidden="true">
+        <span className="lens-body" />
+      </span>
       {options.map((o, i) => (
         <button
           key={o.value}
@@ -239,7 +241,7 @@ export function Segmented({ value, onChange, options, size, iconOnly }) {
           aria-selected={o.value === value}
           aria-label={o.title}
           title={o.title}
-          className={`seg-item ${shown === i ? 'active' : ''}`}
+          className={`seg-item ${shown === i ? 'active' : ''} ${hover === i ? 'lensed' : ''}`}
           onClick={(e) => {
             if (e.detail === 0) onChange(o.value)
           }}
