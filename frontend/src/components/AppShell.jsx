@@ -10,9 +10,9 @@ import { fullName } from '../lib/format.js'
 import Background from './Background.jsx'
 import { Logo } from './Logo.jsx'
 import Modal from './Modal.jsx'
-import { Avatar, LangSwitch, ThemeToggle, UserName } from './ui.jsx'
+import { Avatar, UserName } from './ui.jsx'
 
-/** Glass sidebar on desktop, icon rail on tablets, top bar + floating tab bar on phones. */
+/** Glass sidebar on desktop, icon rail on tablets, top bar + floating tab bar on phones. Theme and language live in Settings. */
 export default function AppShell() {
   const { user, logout } = useAuth()
   const { t } = useI18n()
@@ -58,10 +58,6 @@ export default function AppShell() {
         </nav>
         <div className="side-foot">
           <SideLink to="/app/settings" icon={Settings} label={t('nav.settings')} />
-          <div className="side-prefs">
-            <LangSwitch id="lang-side" />
-            <ThemeToggle />
-          </div>
           <Link to={`/app/u/${user.id}`} className="side-user">
             <Avatar user={user} size={36} />
             <span className="side-user-text">
@@ -76,12 +72,9 @@ export default function AppShell() {
         <Link to="/app" className="side-brand">
           <Logo size={28} />
         </Link>
-        <div className="row gap-4">
-          <ThemeToggle />
-          <button type="button" className="avatar-btn" onClick={() => setMenu(true)} aria-label={t('nav.profile')}>
-            <Avatar user={user} size={34} />
-          </button>
-        </div>
+        <button type="button" className="avatar-btn" onClick={() => setMenu(true)} aria-label={t('nav.profile')}>
+          <Avatar user={user} size={34} />
+        </button>
       </header>
 
       <main className="main">
@@ -123,10 +116,6 @@ export default function AppShell() {
             <Settings size={18} />
             {t('nav.settings')}
           </Link>
-          <div className="menu-row">
-            <span>{t('nav.language')}</span>
-            <LangSwitch id="lang-menu" />
-          </div>
           <button type="button" className="menu-item danger" onClick={logout}>
             <LogOut size={18} />
             {t('nav.logout')}
