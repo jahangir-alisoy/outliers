@@ -530,7 +530,7 @@ function GoalForm({ open, goal, menteeId, onClose, onSaved }) {
         <Field label={t('track.goalTitle')}>
           <input className="input" required maxLength={200} value={f.title} onChange={set('title')} placeholder={t('track.goalTitlePh')} />
         </Field>
-        <Field label={`${t('track.goalDesc')} · ${t('common.optional')}`}>
+        <Field label={t('track.goalDesc')}>
           <textarea className="textarea" rows={3} maxLength={2000} value={f.description} onChange={set('description')} />
         </Field>
         <Field label={t('track.targetDate')}>
@@ -601,7 +601,7 @@ function AwardForm({ open, menteeId, onClose, onSaved }) {
         <Field label={t('track.awardTitle')}>
           <input className="input" required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('track.awardTitlePh')} />
         </Field>
-        <Field label={`${t('track.awardDesc')} · ${t('common.optional')}`}>
+        <Field label={t('track.awardDesc')}>
           <textarea className="textarea" rows={3} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
       </form>
