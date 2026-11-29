@@ -7,14 +7,17 @@ A mentorship workspace for mentees and mentors: tasks, goals, progress and conve
 ## Features
 
 - **Roles**: mentee and mentor
-- **Posts**: visible to everyone, to *my mentors / my mentees*, to selected people, or only to me; likes and comments
-- **Tasks**: mentors assign a task to one, several or all mentees. Mentees submit their work with a message, links (Google Drive, GitHub, Figma…) and files. Mentors review it, approve it or ask for changes, and the whole review history stays on the task
+- **People**: a directory of everyone. Anyone can send a connection request to anyone, mentor or mentee
+- **Posts**: several photos (grid and full-screen viewer), videos, files and links in one post. Visible to everyone, to my connections, to one of my groups, to selected people, or only to me. Edit or delete your posts, like, comment, edit or delete your comments, and reply to comments
+- **Mentor posts**: shown in a gold frame so they stand out in the feed
+- **Milestones**: achieving a goal or receiving an achievement automatically posts a celebration card to the feed
+- **Groups**: mentors sort their mentees into groups, filter the Mentees page by group, assign tasks to a whole group and post to a group
+- **Tasks**: mentors assign a task to one mentee, a group, several or all mentees. Mentees submit their work with a message, links (Google Drive, GitHub, Figma…) and files, including videos. Mentors review it, approve it or ask for changes, and the whole review history stays on the task
 - **Reminders**: mentors email a reminder with a personal message to one mentee or to everyone who has the task, plus a daily digest of due tasks
 - **Track**: goals with progress, achievements awarded by mentors, a weekly chart and an activity timeline
-- **Messages**: one-to-one chat
-- **People**: a directory of everyone, plus connection requests
+- **Messages**: one-to-one chat between connected people
 - **Profile**: photo, cover image, headline, bio, location, and LinkedIn / GitHub / Instagram / website links
-- **Account**: email verification with a one-time code (verified badge), password change with a strength meter, account deletion
+- **Account**: email verification with a one-time code (verified badge), forgot password with an emailed code, password change with a strength meter, account deletion
 - **Languages**: English, Russian and Azerbaijani (interface and emails)
 - **Themes**: light, dark and system
 
@@ -27,6 +30,8 @@ You need Docker, Java 27 and Node 18+.
 ```bash
 docker compose up -d
 ```
+
+The data is kept in the `pgdata19` Docker volume.
 
 **2. Backend** (http://localhost:8080)
 
@@ -70,7 +75,7 @@ $env:MAIL_USERNAME="you@gmail.com"; $env:MAIL_APP_PASSWORD="abcdabcdabcdabcd"; .
 
 In IntelliJ IDEA, add them under *Run → Edit Configurations → Environment variables*.
 
-Without them everything still works, and emails (including verification codes) are written to the backend log instead.
+Without them everything still works, and emails (including verification and password reset codes) are written to the backend log instead.
 
 ## Configuration
 
@@ -86,12 +91,12 @@ outliers/
 │       ├── model/          JPA entities
 │       ├── repo/           Spring Data repositories
 │       ├── security/       JWT authentication
-│       ├── service/        email, notifications, reminders, verification, storage, account deletion
+│       ├── service/        email, notifications, reminders, verification, password reset, milestones, storage, account deletion
 │       └── web/            REST controllers and DTOs
 └── frontend/               React + Vite
     └── src/
-        ├── pages/          landing, auth, feed, tasks, track, messages, people, profile, settings
-        ├── components/     app shell, modal / bottom sheet, composer, post card, shared UI
+        ├── pages/          landing, auth, forgot password, feed, tasks, track, messages, people, profile, settings
+        ├── components/     app shell, modal / bottom sheet, composer, post card, comments, media gallery, shared UI
         ├── locales/        en, ru, az
         └── styles.css      design tokens and the liquid glass look
 ```
@@ -102,13 +107,14 @@ All endpoints live under `/api` and take JSON with `Authorization: Bearer <token
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /auth/register`, `POST /auth/login` |
+| Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/forgot`, `POST /auth/reset` |
 | Me | `GET` / `PUT /me`, `POST` / `DELETE /me/avatar`, `POST` / `DELETE /me/cover`, `PUT /me/password`, `GET /me/summary`, `POST /me/verification`, `POST /me/verification/confirm`, `POST /me/delete` |
 | People | `GET /users?role=&q=`, `GET /users/{id}`, `GET` / `POST /connections`, `POST /connections/{id}/accept`, `DELETE /connections/{id}` |
-| Posts | `GET` / `POST /posts`, `DELETE /posts/{id}`, `POST /posts/{id}/like`, `GET` / `POST /posts/{id}/comments` |
+| Posts | `GET` / `POST /posts`, `PUT` / `DELETE /posts/{id}`, `POST /posts/{id}/like`, `GET` / `POST /posts/{id}/comments`, `PUT` / `DELETE /posts/{id}/comments/{commentId}` |
+| Groups | `GET` / `POST /groups`, `PUT` / `DELETE /groups/{id}` |
 | Tasks | `GET` / `POST /tasks`, `PUT` / `DELETE /tasks/{id}`, `PATCH /tasks/{id}/status`, `POST /tasks/{id}/submit`, `POST /tasks/{id}/review`, `POST /tasks/{id}/remind` |
 | Track | `GET` / `POST /goals`, `PUT` / `DELETE /goals/{id}`, `PATCH /goals/{id}/status`, `GET` / `POST /achievements`, `GET /track`, `GET /track/mentees` |
 | Chat | `GET /chat`, `GET` / `POST /chat/{userId}` |
-| Uploads | `POST /uploads/image`, `POST /uploads/file` |
+| Uploads | `POST /uploads/file` (images, documents and archives up to 20 MB, videos up to 100 MB) |
 
 The database schema is created and updated automatically on startup.
