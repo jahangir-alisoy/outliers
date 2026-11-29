@@ -7,6 +7,7 @@ import { useI18n } from '../i18n.jsx'
 import { api } from '../lib/api.js'
 import { ease, spring, useInterval } from '../lib/hooks.js'
 import { useLiquid } from '../lib/liquid.js'
+import { startLive, stopLive, useLive } from '../lib/live.js'
 import { fullName } from '../lib/format.js'
 import Background from './Background.jsx'
 import { Logo } from './Logo.jsx'
@@ -30,7 +31,16 @@ export default function AppShell() {
     window.scrollTo(0, 0)
   }, [loadSummary, location.pathname])
 
-  useInterval(loadSummary, 20000)
+  useEffect(() => {
+    startLive()
+    return stopLive
+  }, [])
+
+  useLive('message', (m) => {
+    if (m?.recipientId === user.id) loadSummary()
+  })
+  useLive('open', loadSummary)
+  useInterval(loadSummary, 60000)
 
   const mentor = user.role === 'MENTOR'
   const items = [

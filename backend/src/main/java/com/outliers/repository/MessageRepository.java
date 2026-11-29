@@ -48,5 +48,5 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             update Message m set m.readAt = :readAt
             where m.recipient.id = :userId and m.sender.id = :otherId and m.readAt is null
             """)
-    void markRead(@Param("userId") Long userId, @Param("otherId") Long otherId, @Param("readAt") Instant readAt);
+    int markRead(@Param("userId") Long userId, @Param("otherId") Long otherId, @Param("readAt") Instant readAt);
 }

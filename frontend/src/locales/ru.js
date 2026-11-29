@@ -161,7 +161,7 @@ export default {
     title: 'Сообщения', placeholder: 'Написать сообщение…', select: 'Выберите диалог',
     selectHint: 'Выберите человека из списка, чтобы начать общение.', empty: 'Диалогов пока нет',
     emptyHint: 'Свяжитесь с кем-нибудь, чтобы начать диалог.', startWith: 'Начать диалог', you: 'Вы',
-    today: 'Сегодня', yesterday: 'Вчера', noMessages: 'Сообщений пока нет. Поздоровайтесь.', connectFirst: 'Чтобы написать {name}, сначала добавьте в контакты.', waitingAccept: 'Ждём, пока {name} примет запрос.',
+    today: 'Сегодня', yesterday: 'Вчера', seen: 'Просмотрено', typing: '{name} печатает…', noMessages: 'Сообщений пока нет. Поздоровайтесь.', connectFirst: 'Чтобы написать {name}, сначала добавьте в контакты.', waitingAccept: 'Ждём, пока {name} примет запрос.',
   },
   profile: {
     edit: 'Редактировать', message: 'Написать', posts: 'Посты', noPosts: 'Нет доступных постов', memberSince: 'С нами с {date}',

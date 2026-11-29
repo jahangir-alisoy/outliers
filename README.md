@@ -12,7 +12,7 @@ Outliers is a mentorship workspace where mentees and mentors work together. Task
 ### Connect
 
 - **People**: a directory of mentors and mentees. Anyone can send a connection request, and once it is accepted the two people can work together.
-- **Messages**: one-to-one conversations between connected people.
+- **Messages**: real-time one-to-one conversations between connected people. Messages arrive instantly, with a typing indicator and a Seen receipt.
 - **Feed**: posts with photos, videos, files and links. Each post can be shared with everyone, with connections, with a group, with selected people or kept private. People like, comment and reply. Mentor posts stand out in a gold frame.
 - **Milestones**: reaching a goal or earning an achievement posts a celebration card to the feed automatically.
 
