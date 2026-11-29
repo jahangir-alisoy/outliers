@@ -1,0 +1,65 @@
+package com.outliers.model;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.Instant;
+
+@Entity
+@Table(name = "users")
+@Getter
+@Setter
+public class User {
+    public enum Role { MENTEE, MENTOR }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String passwordHash;
+
+    @Column(nullable = false, length = 60)
+    private String firstName;
+
+    @Column(nullable = false, length = 60)
+    private String lastName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private Role role;
+
+    @Column(length = 120)
+    private String headline;
+
+    @Column(length = 2000)
+    private String bio;
+
+    @Column(length = 80)
+    private String location;
+
+    private String avatarUrl;
+    private String coverUrl;
+
+    private String linkedin;
+    private String github;
+    private String instagram;
+    private String telegram;
+    private String twitter;
+    private String website;
+
+    @Column(length = 5)
+    private String language = "en";
+
+    private boolean emailReminders = true;
+
+    private Instant createdAt = Instant.now();
+
+    public String fullName() {
+        return firstName + " " + lastName;
+    }
+}
