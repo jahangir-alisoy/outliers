@@ -1,7 +1,7 @@
-import { Suspense, useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { CalendarCheck, GraduationCap, Home, ListChecks, LogOut, MessagesSquare, Settings, TrendingUp, UserRound, Users } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { CalendarCheck, ChevronsUpDown, GraduationCap, Home, ListChecks, LogOut, MessagesSquare, Settings, TrendingUp, UserRound, Users } from 'lucide-react'
 import { useAuth } from '../auth.jsx'
 import { useI18n } from '../i18n.jsx'
 import { api } from '../lib/api.js'
@@ -69,13 +69,7 @@ export default function AppShell() {
         </nav>
         <div className="side-foot">
           <SideLink to="/app/settings" icon={Settings} label={t('nav.settings')} />
-          <Link to={`/app/u/${user.id}`} className="side-user">
-            <Avatar user={user} size={36} />
-            <span className="side-user-text">
-              <UserName user={user} />
-              <span>{t(`roles.${user.role}`)}</span>
-            </span>
-          </Link>
+          <AccountMenu user={user} onLogout={logout} />
         </div>
       </aside>
 
@@ -120,6 +114,69 @@ export default function AppShell() {
           </button>
         </div>
       </Modal>
+    </div>
+  )
+}
+
+function AccountMenu({ user, onLogout }) {
+  const { t } = useI18n()
+  const location = useLocation()
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    setOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!open) return undefined
+    const outside = (e) => {
+      if (!ref.current?.contains(e.target)) setOpen(false)
+    }
+    const key = (e) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', key)
+    }
+  }, [open])
+
+  return (
+    <div className="account" ref={ref}>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="account-menu glass"
+            role="menu"
+            initial={{ opacity: 0, y: 8, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.98 }}
+            transition={{ duration: 0.18, ease }}
+          >
+            <Link to={`/app/u/${user.id}`} className="menu-item" role="menuitem">
+              <UserRound size={17} />
+              {t('nav.profile')}
+            </Link>
+            <Link to="/app/settings" className="menu-item" role="menuitem">
+              <Settings size={17} />
+              {t('nav.settings')}
+            </Link>
+            <button type="button" className="menu-item danger" role="menuitem" onClick={onLogout}>
+              <LogOut size={17} />
+              {t('nav.logout')}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <button type="button" className={`side-user ${open ? 'open' : ''}`} onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}>
+        <Avatar user={user} size={36} />
+        <span className="side-user-text">
+          <UserName user={user} />
+          <span>{t(`roles.${user.role}`)}</span>
+        </span>
+        <ChevronsUpDown size={16} className="side-user-caret" />
+      </button>
     </div>
   )
 }
