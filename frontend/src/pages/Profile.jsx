@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
-import { api, errorText } from '../lib/api.js'
+import { api, errorText, fileUrl } from '../lib/api.js'
 import { fmtDate, fullName, socialHref } from '../lib/format.js'
 import PostCard from '../components/PostCard.jsx'
 import { useToast } from '../components/Toast.jsx'
@@ -62,7 +62,7 @@ export default function Profile() {
   return (
     <>
       <section className="profile glass">
-        <div className={`cover ${p.coverUrl ? 'has-image' : ''}`} style={p.coverUrl ? { backgroundImage: `url(${p.coverUrl})` } : undefined} />
+        <div className={`cover ${p.coverUrl ? 'has-image' : ''}`} style={p.coverUrl ? { backgroundImage: `url(${fileUrl(p.coverUrl)})` } : undefined} />
         <div className="profile-main">
           <Avatar user={p} size={104} className="avatar-xl" />
           <div className="profile-row">

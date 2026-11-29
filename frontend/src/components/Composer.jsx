@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown, Globe, ImagePlus, Layers, Link2, Lock, Paperclip, Play, Plus, Send, UserCheck, Users, X } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
-import { api, errorText, upload } from '../lib/api.js'
+import { api, errorText, fileUrl, upload } from '../lib/api.js'
 import { fmtSize, fullName, linkLabel } from '../lib/format.js'
 import { useToast } from './Toast.jsx'
 import Modal from './Modal.jsx'
@@ -172,13 +172,13 @@ export default function Composer({ onPosted, post, onSaved }) {
                   <div key={f.url} className="thumb">
                     {isVideo(f) ? (
                       <>
-                        <video src={`${f.url}#t=0.1`} muted playsInline preload="metadata" />
+                        <video src={`${fileUrl(f.url)}#t=0.1`} muted playsInline preload="metadata" />
                         <span className="thumb-play">
                           <Play size={13} fill="currentColor" />
                         </span>
                       </>
                     ) : (
-                      <img src={f.url} alt="" />
+                      <img src={fileUrl(f.url)} alt="" />
                     )}
                     <button type="button" className="thumb-x" onClick={() => removeFile(f.url)} aria-label={t('common.remove')}>
                       <X size={13} />

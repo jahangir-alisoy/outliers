@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Download, Link2, X } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
+import { fileUrl } from '../lib/api.js'
 import { fmtSize, linkLabel } from '../lib/format.js'
 import { FileIcon } from './ui.jsx'
 
@@ -35,12 +36,12 @@ export function Attachments({ files = [], links = [] }) {
     <div className="post-attach">
       {images.length > 0 && <Gallery images={images} />}
       {videos.map((v) => (
-        <video key={v.url} className="post-video" src={`${v.url}#t=0.1`} controls preload="metadata" playsInline />
+        <video key={v.url} className="post-video" src={`${fileUrl(v.url)}#t=0.1`} controls preload="metadata" playsInline />
       ))}
       {docs.length > 0 && (
         <div className="sub-files">
           {docs.map((f) => (
-            <a key={f.url} href={f.url} download={f.name} className="sub-file">
+            <a key={f.url} href={fileUrl(f.url)} download={f.name} target="_blank" rel="noopener noreferrer" className="sub-file">
               <FileIcon name={f.name} />
               <span className="truncate">{f.name}</span>
               <span className="meta">{fmtSize(f.size)}</span>
@@ -73,7 +74,7 @@ function Gallery({ images }) {
       <div className={`gallery g-${shown.length}`}>
         {shown.map((f, i) => (
           <button type="button" key={f.url} onClick={() => setOpen(i)} aria-label={f.name}>
-            <img src={f.url} alt="" loading="lazy" />
+            <img src={fileUrl(f.url)} alt="" loading="lazy" />
             {i === shown.length - 1 && extra > 0 && <span className="gallery-more">+{extra}</span>}
           </button>
         ))}
@@ -119,7 +120,7 @@ function Lightbox({ items, index, onClose }) {
           <AnimatePresence mode="wait" initial={false}>
             <motion.img
               key={item.url}
-              src={item.url}
+              src={fileUrl(item.url)}
               alt=""
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}

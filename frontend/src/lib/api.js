@@ -2,6 +2,10 @@ import { read, write } from './storage.js'
 
 const TOKEN_KEY = 'outliers.token'
 
+export const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
+export const fileUrl = (url) => (url && url.startsWith('/') ? API_URL + url : url)
+
 export const token = {
   get: () => read(TOKEN_KEY),
   set: (t) => write(TOKEN_KEY, t),
@@ -33,7 +37,7 @@ export async function api(path, { method = 'GET', body, form } = {}) {
 
   let res
   try {
-    res = await fetch(`/api${path}`, { method, headers, body: payload })
+    res = await fetch(`${API_URL}/api${path}`, { method, headers, body: payload })
   } catch {
     throw new ApiError(0, 'network')
   }

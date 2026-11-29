@@ -6,7 +6,7 @@ import {
   RotateCcw, Send, Target, Trash2, Users, X,
 } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
-import { api, errorText, upload } from '../lib/api.js'
+import { api, errorText, fileUrl, upload } from '../lib/api.js'
 import { daysUntil, fmtDate, fmtSize, fullName, linkLabel, timeAgo } from '../lib/format.js'
 import { ease } from '../lib/hooks.js'
 import Modal from '../components/Modal.jsx'
@@ -371,7 +371,7 @@ function SubmissionView({ s, n }) {
       {s.files.length > 0 && (
         <div className="sub-files">
           {s.files.map((f) => (
-            <a key={f.url} href={f.url} download={f.name} className="sub-file">
+            <a key={f.url} href={fileUrl(f.url)} download={f.name} target="_blank" rel="noopener noreferrer" className="sub-file">
               <FileIcon name={f.name} />
               <span className="truncate">{f.name}</span>
               <span className="meta">{fmtSize(f.size)}</span>

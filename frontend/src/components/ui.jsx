@@ -4,7 +4,7 @@ import { BadgeCheck, File, FileArchive, FileImage, FileText, FileVideo, Moon, Mo
 import { LANGS, useI18n } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
 import { useAuth } from '../auth.jsx'
-import { api } from '../lib/api.js'
+import { api, fileUrl } from '../lib/api.js'
 import { ease, spring } from '../lib/hooks.js'
 import { fullName } from '../lib/format.js'
 import Modal from './Modal.jsx'
@@ -13,7 +13,7 @@ export function Avatar({ user, size = 40, className = '' }) {
   const initials = user ? `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() : ''
   return (
     <span className={`avatar ${className}`} style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.36)) }}>
-      {user?.avatarUrl ? <img src={user.avatarUrl} alt="" loading="lazy" /> : <span>{initials}</span>}
+      {user?.avatarUrl ? <img src={fileUrl(user.avatarUrl)} alt="" loading="lazy" /> : <span>{initials}</span>}
     </span>
   )
 }
