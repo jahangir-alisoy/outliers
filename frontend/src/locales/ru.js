@@ -101,11 +101,11 @@ export default {
     act: { TASK_DONE: 'Задача выполнена', TASK_ASSIGNED: 'Задача назначена', GOAL_ACHIEVED: 'Цель достигнута', GOAL_SET: 'Цель поставлена', ACHIEVEMENT: 'Получено достижение' },
   },
   people: {
-    title: 'Люди', subtitle: 'Ваша сеть менторства.', connections: 'Контакты', requests: 'Запросы', discover: 'Поиск',
+    title: 'Люди', subtitle: 'Ваша сеть менторства.', connections: 'Контакты', requests: 'Запросы', discover: 'Найти людей', all: 'Все люди', everyone: 'Все', mentors: 'Менторы', mentees: 'Менти',
     connect: 'Связаться', pending: 'Ожидает', accept: 'Принять', decline: 'Отклонить', cancel: 'Отменить', remove: 'Удалить',
     message: 'Написать', incoming: 'Входящие', outgoing: 'Отправленные', noConnections: 'Пока нет контактов',
     noConnectionsHint: 'Найдите менторов или менти и отправьте запрос.', noRequests: 'Нет запросов',
-    noResults: 'Никого не нашли', searchMentors: 'Поиск менторов…', searchMentees: 'Поиск менти…',
+    noResults: 'Никого не нашли', search: 'Поиск людей…',
     requestSent: 'Запрос отправлен', accepted: 'Вы на связи', removeTitle: 'Удалить контакт?', view: 'Профиль',
   },
   chat: {

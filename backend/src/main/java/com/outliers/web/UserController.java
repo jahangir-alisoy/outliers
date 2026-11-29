@@ -28,15 +28,17 @@ public class UserController {
         this.access = access;
     }
 
-    /** Directory of the other role (mentees see mentors and vice versa), with my connection state to each person. */
+    /** People directory (everyone, or one role), with my connection state to each person. */
     @GetMapping
     public List<Dtos.Person> list(@RequestParam(required = false) User.Role role, @RequestParam(required = false) String q) {
         User me = current.get();
-        User.Role target = role != null ? role : (me.getRole() == User.Role.MENTEE ? User.Role.MENTOR : User.Role.MENTEE);
         Map<Long, Mentorship> links = new HashMap<>();
         for (Mentorship m : mentorships.findInvolving(me.getId())) links.put(Access.otherId(m, me.getId()), m);
         String needle = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
-        return users.findTop200ByRoleAndIdNotOrderByCreatedAtDesc(target, me.getId()).stream()
+        List<User> people = role != null
+                ? users.findTop200ByRoleAndIdNotOrderByCreatedAtDesc(role, me.getId())
+                : users.findTop200ByIdNotOrderByCreatedAtDesc(me.getId());
+        return people.stream()
                 .filter(u -> needle.isEmpty() || haystack(u).contains(needle))
                 .map(u -> {
                     Access.ConnState st = access.state(me, u, links.get(u.getId()));

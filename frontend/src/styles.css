@@ -2409,6 +2409,18 @@ input[type='date']::-webkit-calendar-picker-indicator {
   gap: 6px;
   flex-shrink: 0;
 }
+.people-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.people-filters .search {
+  flex: 1;
+  min-width: 220px;
+  margin-bottom: 0;
+}
 .search {
   display: flex;
   align-items: center;
