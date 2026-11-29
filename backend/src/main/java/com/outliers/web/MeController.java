@@ -8,6 +8,7 @@ import com.outliers.repo.MessageRepository;
 import com.outliers.repo.TaskRepository;
 import com.outliers.repo.UserRepository;
 import com.outliers.security.CurrentUser;
+import com.outliers.service.AccountService;
 import com.outliers.service.Access;
 import com.outliers.service.Notifier;
 import com.outliers.service.StorageService;
@@ -37,6 +38,8 @@ public class MeController {
 
     public record CodeRequest(@NotBlank @Size(max = 12) String code) {}
 
+    public record DeleteRequest(@NotBlank String password) {}
+
     private final CurrentUser current;
     private final UserRepository users;
     private final StorageService storage;
@@ -45,10 +48,11 @@ public class MeController {
     private final MentorshipRepository mentorships;
     private final TaskRepository tasks;
     private final VerificationService verification;
+    private final AccountService accounts;
 
     public MeController(CurrentUser current, UserRepository users, StorageService storage, PasswordEncoder encoder,
                         MessageRepository messages, MentorshipRepository mentorships, TaskRepository tasks,
-                        VerificationService verification) {
+                        VerificationService verification, AccountService accounts) {
         this.current = current;
         this.users = users;
         this.storage = storage;
@@ -57,6 +61,7 @@ public class MeController {
         this.mentorships = mentorships;
         this.tasks = tasks;
         this.verification = verification;
+        this.accounts = accounts;
     }
 
     @GetMapping
@@ -118,6 +123,15 @@ public class MeController {
         u.setPasswordHash(encoder.encode(r.newPassword()));
         users.save(u);
         return Map.of("ok", true);
+    }
+
+    /** Permanently deletes the account and all of its data. Requires the current password. */
+    @PostMapping("/delete")
+    public Map<String, Boolean> deleteAccount(@Valid @RequestBody DeleteRequest r) {
+        User u = current.get();
+        if (!encoder.matches(r.password(), u.getPasswordHash())) throw Access.bad("wrong_password");
+        accounts.delete(u.getId());
+        return Map.of("deleted", true);
     }
 
     /** Emails a 6-digit code to verify the account's email address. */

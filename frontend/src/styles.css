@@ -510,6 +510,14 @@ input[type='date']::-webkit-calendar-picker-indicator {
 .btn-danger-text {
   color: var(--bad);
 }
+.btn-danger-soft {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+.btn-danger-soft:hover {
+  background: var(--bad);
+  color: #fff;
+}
 .btn-sm {
   --h: 34px;
   padding: 0 13px;

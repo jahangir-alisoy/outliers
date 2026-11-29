@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Camera, Check, ImagePlus, KeyRound, LogOut, Mail, Monitor, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
 import { useAuth } from '../auth.jsx'
@@ -6,6 +7,7 @@ import { useTheme } from '../theme.jsx'
 import { api, errorText, upload } from '../lib/api.js'
 import { useToast } from '../components/Toast.jsx'
 import { Avatar, Field, LangSwitch, OtpInput, PageHead, Segmented, Spinner, VerifiedBadge } from '../components/ui.jsx'
+import Modal from '../components/Modal.jsx'
 import { SOCIALS } from './Profile.jsx'
 
 export default function Settings() {
@@ -26,6 +28,7 @@ export default function Settings() {
   const [uploading, setUploading] = useState(null)
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '' })
   const [pwBusy, setPwBusy] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const avatarRef = useRef(null)
   const coverRef = useRef(null)
 
@@ -274,7 +277,19 @@ export default function Settings() {
             {t('settings.logout')}
           </button>
         </div>
+        <div className="pref">
+          <span className="pref-text">
+            {t('settings.deleteAccount')}
+            <span className="muted small">{t('settings.deleteHint')}</span>
+          </span>
+          <button type="button" className="btn btn-sm btn-danger-soft" onClick={() => setDeleting(true)}>
+            <Trash2 size={15} />
+            {t('settings.deleteAccount')}
+          </button>
+        </div>
       </section>
+
+      <DeleteAccountModal open={deleting} onClose={() => setDeleting(false)} />
     </>
   )
 }
@@ -358,5 +373,61 @@ function VerifyCard({ user, onVerified }) {
         </div>
       )}
     </section>
+  )
+}
+
+/** Permanently delete the account after confirming with the password. */
+function DeleteAccountModal({ open, onClose }) {
+  const { t } = useI18n()
+  const toast = useToast()
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (open) setPassword('')
+  }, [open])
+
+  const run = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      await api('/me/delete', { method: 'POST', body: { password } })
+      onClose()
+      navigate('/', { replace: true })
+      logout()
+      toast(t('settings.deleted'))
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={t('settings.deleteTitle')}
+      size="sm"
+      footer={
+        <>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </button>
+          <button type="submit" form="delete-account-form" className="btn btn-danger" disabled={busy || !password}>
+            {busy ? <Spinner /> : t('settings.deleteConfirm')}
+          </button>
+        </>
+      }
+    >
+      <form id="delete-account-form" className="form" onSubmit={run}>
+        <p className="muted">{t('settings.deleteText')}</p>
+        <Field label={t('settings.passwordToConfirm')}>
+          <input className="input" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </Field>
+      </form>
+    </Modal>
   )
 }
