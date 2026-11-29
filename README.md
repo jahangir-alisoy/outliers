@@ -13,7 +13,8 @@ A mentorship workspace for mentees and mentors: tasks, goals, progress and conve
 - **Milestones**: achieving a goal or receiving an achievement automatically posts a celebration card to the feed
 - **Groups**: mentors sort their mentees into groups, filter the Mentees page by group, assign tasks to a whole group and post to a group
 - **Tasks**: mentors assign a task to one mentee, a group, several or all mentees. Mentees submit their work with a message, links (Google Drive, GitHub, Figma…) and files, including videos. Mentors review it, approve it or ask for changes, and the whole review history stays on the task
-- **Reminders**: mentors email a reminder with a personal message to one mentee or to everyone who has the task, plus a daily digest of due tasks
+- **Events**: challenges like “Improve your LinkedIn profile”, created by a mentor for their mentees or by a mentee for themselves and connected mentees. One-time steps and daily habits earn XP, a daily update earns XP once a day, and every day with activity grows the streak. Each event has a leaderboard, levels, a start from a LinkedIn template, email reminders, and an achievement when a mentee finishes every one-time step. The mentor of a mentee who created an event can manage it. An AI coach is shown as coming soon
+- **Reminders**: mentors email a reminder with a personal message to one mentee or to everyone who has the task, plus a daily digest of due tasks and active events
 - **Track**: goals with progress, achievements awarded by mentors, a weekly chart and an activity timeline
 - **Messages**: one-to-one chat between connected people
 - **Profile**: photo, cover image, headline, bio, location, and LinkedIn / GitHub / Instagram / website links
@@ -122,6 +123,7 @@ All endpoints live under `/api` and take JSON with `Authorization: Bearer <token
 | Posts | `GET` / `POST /posts`, `PUT` / `DELETE /posts/{id}`, `POST /posts/{id}/like`, `GET` / `POST /posts/{id}/comments`, `PUT` / `DELETE /posts/{id}/comments/{commentId}` |
 | Groups | `GET` / `POST /groups`, `PUT` / `DELETE /groups/{id}` |
 | Tasks | `GET` / `POST /tasks`, `PUT` / `DELETE /tasks/{id}`, `PATCH /tasks/{id}/status`, `POST /tasks/{id}/submit`, `POST /tasks/{id}/review`, `POST /tasks/{id}/remind` |
+| Events | `GET` / `POST /events`, `GET` / `PUT` / `DELETE /events/{id}`, `POST /events/{id}/steps/{stepId}/toggle`, `POST /events/{id}/remind`, `GET` / `POST /events/{id}/updates?before=`, `DELETE /events/{id}/updates/{updateId}` |
 | Track | `GET` / `POST /goals`, `PUT` / `DELETE /goals/{id}`, `PATCH /goals/{id}/status`, `GET` / `POST /achievements`, `GET /track`, `GET /track/mentees` |
 | Chat | `GET /chat`, `GET` / `POST /chat/{userId}` |
 | Files | `POST /uploads/file` (images, documents and archives up to 20 MB, videos up to 100 MB), `GET /files/{id}` |
