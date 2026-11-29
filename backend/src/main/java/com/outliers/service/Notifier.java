@@ -144,10 +144,12 @@ public class Notifier {
 
     private final EmailService mail;
     private final String appUrl;
+    private final String apiUrl;
 
-    public Notifier(EmailService mail, @Value("${app.url}") String appUrl) {
+    public Notifier(EmailService mail, @Value("${app.url}") String appUrl, @Value("${app.api-url}") String apiUrl) {
         this.mail = mail;
-        this.appUrl = appUrl.endsWith("/") ? appUrl.substring(0, appUrl.length() - 1) : appUrl;
+        this.appUrl = appUrl.replaceAll("/+$", "");
+        this.apiUrl = apiUrl.replaceAll("/+$", "");
     }
 
     public void verificationCode(User u, String code) {
@@ -263,7 +265,7 @@ public class Notifier {
             sb.append("<li><a href=\"").append(esc(link)).append("\" style=\"color:#0b0c0f\">").append(esc(link)).append("</a></li>");
         }
         for (Attachment f : s.getFiles()) {
-            sb.append("<li><a href=\"").append(esc(appUrl + f.getUrl())).append("\" style=\"color:#0b0c0f\">")
+            sb.append("<li><a href=\"").append(esc(apiUrl + f.getUrl())).append("\" style=\"color:#0b0c0f\">")
                     .append(esc(f.getName())).append("</a></li>");
         }
         return sb.append("</ul>").toString();
