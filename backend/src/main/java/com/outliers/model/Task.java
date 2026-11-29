@@ -6,8 +6,13 @@ import lombok.Setter;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
-/** Created by a mentor for a mentee. Mentee moves it TODO → IN_PROGRESS → SUBMITTED; only the mentor can mark it DONE. */
+/**
+ * Created by a mentor for a mentee. The mentee moves it TODO → IN_PROGRESS and submits work for review;
+ * only the mentor can approve it (DONE) or send it back with feedback.
+ */
 @Entity
 @Table(name = "tasks")
 @Getter
@@ -49,11 +54,13 @@ public class Task {
     @Column(nullable = false, length = 16)
     private Status status = Status.TODO;
 
-    @Column(length = 2000)
-    private String submissionNote;
-
+    /** Latest feedback from the mentor. */
     @Column(length = 2000)
     private String feedback;
+
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC")
+    private List<Submission> submissions = new ArrayList<>();
 
     private Instant createdAt = Instant.now();
     private Instant completedAt;

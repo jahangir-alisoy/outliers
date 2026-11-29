@@ -19,8 +19,8 @@ spring:
           time_zone: UTC
   servlet:
     multipart:
-      max-file-size: 8MB
-      max-request-size: 10MB
+      max-file-size: 20MB
+      max-request-size: 25MB
   # Gmail SMTP. The address and the App Password are read from the MAIL_USERNAME and
   # MAIL_APP_PASSWORD environment variables so they never end up in the repository.
   # Without them the app still works and emails are only written to the log.

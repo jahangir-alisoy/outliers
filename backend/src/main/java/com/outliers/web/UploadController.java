@@ -10,7 +10,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
-/** Generic image upload (used for post photos). Returns {"url": "/uploads/..."}. */
 @RestController
 @RequestMapping("/api/uploads")
 public class UploadController {
@@ -22,9 +21,17 @@ public class UploadController {
         this.storage = storage;
     }
 
-    @PostMapping
-    public Map<String, String> upload(@RequestParam("file") MultipartFile file) {
+    /** Images for posts. Returns {"url": "/uploads/..."}. */
+    @PostMapping("/image")
+    public Map<String, String> image(@RequestParam("file") MultipartFile file) {
         current.id();
         return Map.of("url", storage.saveImage(file));
+    }
+
+    /** Documents, images and archives for task submissions. */
+    @PostMapping("/file")
+    public Dtos.FileDto file(@RequestParam("file") MultipartFile file) {
+        current.id();
+        return Dtos.file(storage.saveFile(file));
     }
 }

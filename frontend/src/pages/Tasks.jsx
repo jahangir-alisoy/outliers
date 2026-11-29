@@ -1,21 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  BellRing, Calendar, Check, CheckCircle2, Circle, CircleDot, FileText, Flag, Hourglass, ListChecks,
-  MessageSquare, Pencil, Play, Plus, RotateCcw, Send, Target, Trash2, Users,
+  ArrowUpRight, BellRing, Calendar, Check, CheckCircle2, Circle, CircleDot, ClipboardCheck, Download, File,
+  FileArchive, FileImage, FileText, Flag, Hourglass, Link2, ListChecks, MessageSquare, Paperclip, Pencil, Play, Plus,
+  RotateCcw, Send, Target, Trash2, Users, X,
 } from 'lucide-react'
 import { useI18n } from '../i18n.jsx'
-import { useAuth } from '../auth.jsx'
-import { api, errorText } from '../lib/api.js'
-import { daysUntil, fmtDate, fullName, timeAgo } from '../lib/format.js'
+import { api, errorText, upload } from '../lib/api.js'
+import { daysUntil, fmtDate, fmtSize, fullName, linkLabel, timeAgo } from '../lib/format.js'
 import { ease } from '../lib/hooks.js'
 import Modal from '../components/Modal.jsx'
 import { useToast } from '../components/Toast.jsx'
 import { Avatar, Confirm, Empty, Field, PageHead, Segmented, Skeletons, Spinner } from '../components/ui.jsx'
+import { useAuth } from '../auth.jsx'
 
 const STATUS_ICON = { TODO: Circle, IN_PROGRESS: CircleDot, SUBMITTED: Hourglass, DONE: CheckCircle2 }
 const byDue = (a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || b.id - a.id
+const FILE_ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.md,.csv,.zip,.png,.jpg,.jpeg,.webp,.gif'
 
 export default function Tasks() {
   const { user } = useAuth()
@@ -30,7 +32,8 @@ export default function Tasks() {
   const [mentees, setMentees] = useState([])
   const [form, setForm] = useState(null) // null | {} (new) | task (edit)
   const [detailId, setDetailId] = useState(null)
-  const [note, setNote] = useState(null) // { task, status, kind }
+  const [submitting, setSubmitting] = useState(null)
+  const [reviewing, setReviewing] = useState(null)
 
   const load = useCallback(() => {
     const q = mentor && menteeFilter ? `?menteeId=${menteeFilter}` : ''
@@ -68,12 +71,15 @@ export default function Tasks() {
 
   const detail = tasks?.find((x) => x.id === detailId) || null
   const replace = (nt) => setTasks((s) => s.map((x) => (x.id === nt.id ? nt : x)))
+  const changed = (nt) => {
+    replace(nt)
+    reloadSummary()
+  }
 
-  const setStatus = async (task, status, noteText) => {
+  const setStatus = async (task, status) => {
     try {
-      replace(await api(`/tasks/${task.id}/status`, { method: 'PATCH', body: { status, note: noteText || null } }))
+      changed(await api(`/tasks/${task.id}/status`, { method: 'PATCH', body: { status } }))
       toast(t('tasks.statusChanged'))
-      reloadSummary()
     } catch (e) {
       toast(errorText(t, e), 'error')
     }
@@ -100,11 +106,7 @@ export default function Tasks() {
     }
   }
 
-  const handlers = {
-    onStatus: setStatus,
-    onRemind: remind,
-    onNote: (task, status, kind) => setNote({ task, status, kind }),
-  }
+  const handlers = { onStatus: setStatus, onRemind: remind, onSubmit: setSubmitting, onReview: setReviewing }
   const list = groups[tab]
 
   return (
@@ -177,8 +179,8 @@ export default function Tasks() {
         task={form?.id ? form : null}
         mentees={mentees}
         onClose={() => setForm(null)}
-        onSaved={(list, isNew) => {
-          setTasks((s) => (isNew ? [...list, ...(s || [])] : (s || []).map((x) => list.find((n) => n.id === x.id) || x)))
+        onSaved={(saved, isNew) => {
+          setTasks((s) => (isNew ? [...saved, ...(s || [])] : (s || []).map((x) => saved.find((n) => n.id === x.id) || x)))
           if (isNew) setTab('active')
         }}
       />
@@ -195,14 +197,8 @@ export default function Tasks() {
         {...handlers}
       />
 
-      <NoteModal
-        state={note}
-        onClose={() => setNote(null)}
-        onSubmit={async (text) => {
-          await setStatus(note.task, note.status, text)
-          setNote(null)
-        }}
-      />
+      <SubmitModal task={submitting} onClose={() => setSubmitting(null)} onDone={changed} />
+      <ReviewModal task={reviewing} onClose={() => setReviewing(null)} onDone={changed} />
     </>
   )
 }
@@ -226,6 +222,7 @@ function DueChip({ task }) {
 function TaskMeta({ task, mentor }) {
   const { t } = useI18n()
   const person = mentor ? task.mentee : task.mentor
+  const latest = task.submissions?.[task.submissions.length - 1]
   return (
     <div className="task-meta">
       <DueChip task={task} />
@@ -237,6 +234,18 @@ function TaskMeta({ task, mentor }) {
         <span className="chip">
           <Target size={12} />
           <span className="truncate">{task.goalTitle}</span>
+        </span>
+      )}
+      {task.status === 'SUBMITTED' && latest?.files.length > 0 && (
+        <span className="chip" title={t('tasks.files')}>
+          <Paperclip size={12} />
+          {latest.files.length}
+        </span>
+      )}
+      {task.status === 'SUBMITTED' && latest?.links.length > 0 && (
+        <span className="chip" title={t('tasks.links')}>
+          <Link2 size={12} />
+          {latest.links.length}
         </span>
       )}
       {mentor && task.groupSize > 1 && (
@@ -253,21 +262,15 @@ function TaskMeta({ task, mentor }) {
   )
 }
 
-function TaskActions({ task, mentor, onStatus, onRemind, onNote }) {
+function TaskActions({ task, mentor, onStatus, onRemind, onSubmit, onReview }) {
   const { t } = useI18n()
   if (mentor) {
     if (task.status === 'SUBMITTED') {
       return (
-        <>
-          <button type="button" className="btn btn-glass btn-sm" onClick={() => onNote(task, 'IN_PROGRESS', 'changes')}>
-            <RotateCcw size={15} />
-            {t('tasks.requestChanges')}
-          </button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => onNote(task, 'DONE', 'approve')}>
-            <Check size={15} />
-            {t('tasks.approve')}
-          </button>
-        </>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => onReview(task)}>
+          <ClipboardCheck size={15} />
+          {t('tasks.reviewAction')}
+        </button>
       )
     }
     if (task.status === 'DONE') {
@@ -295,7 +298,7 @@ function TaskActions({ task, mentor, onStatus, onRemind, onNote }) {
   }
   if (task.status === 'IN_PROGRESS') {
     return (
-      <button type="button" className="btn btn-primary btn-sm" onClick={() => onNote(task, 'SUBMITTED', 'submit')}>
+      <button type="button" className="btn btn-primary btn-sm" onClick={() => onSubmit(task)}>
         <Send size={14} />
         {t('tasks.submit')}
       </button>
@@ -341,10 +344,68 @@ function TaskCard({ task, mentor, onOpen, ...handlers }) {
   )
 }
 
+function FileIcon({ name, size = 16 }) {
+  const ext = name.split('.').pop().toLowerCase()
+  if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) return <FileImage size={size} />
+  if (ext === 'zip') return <FileArchive size={size} />
+  if (['pdf', 'doc', 'docx', 'odt', 'rtf', 'txt', 'md'].includes(ext)) return <FileText size={size} />
+  return <File size={size} />
+}
+
+/** One round of review: what the mentee sent and what the mentor answered. */
+function SubmissionView({ s, n }) {
+  const { t, lang } = useI18n()
+  return (
+    <div className="submission">
+      <div className="submission-head">
+        {n && <span className="submission-n">#{n}</span>}
+        <span className="meta">{t('tasks.submittedAgo', { time: timeAgo(s.createdAt, lang) })}</span>
+        {s.outcome && (
+          <span className={`chip ${s.outcome === 'APPROVED' ? 'chip-ok' : 'chip-warn'}`}>
+            {s.outcome === 'APPROVED' ? <Check size={12} /> : <RotateCcw size={12} />}
+            {t(`tasks.outcome.${s.outcome}`)}
+          </span>
+        )}
+      </div>
+      {s.note && <p className="pre submission-note">{s.note}</p>}
+      {s.links.length > 0 && (
+        <div className="sub-links">
+          {s.links.map((l) => (
+            <a key={l} href={l} target="_blank" rel="noopener noreferrer" className="sub-link">
+              <Link2 size={15} />
+              <span className="truncate">{linkLabel(l)}</span>
+              <ArrowUpRight size={14} />
+            </a>
+          ))}
+        </div>
+      )}
+      {s.files.length > 0 && (
+        <div className="sub-files">
+          {s.files.map((f) => (
+            <a key={f.url} href={f.url} download={f.name} className="sub-file">
+              <FileIcon name={f.name} />
+              <span className="truncate">{f.name}</span>
+              <span className="meta">{fmtSize(f.size)}</span>
+              <Download size={14} />
+            </a>
+          ))}
+        </div>
+      )}
+      {s.feedback && (
+        <div className="sub-feedback">
+          <MessageSquare size={14} />
+          <p className="pre">{s.feedback}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function TaskDetail({ task, mentor, onClose, onEdit, onDelete, ...handlers }) {
   const { t, lang } = useI18n()
   const [confirm, setConfirm] = useState(false)
   const Icon = task ? STATUS_ICON[task.status] : Circle
+  const rounds = task?.submissions || []
   return (
     <>
       <Modal
@@ -381,23 +442,26 @@ function TaskDetail({ task, mentor, onClose, onEdit, onDelete, ...handlers }) {
             <h2>{task.title}</h2>
             <TaskMeta task={task} mentor={mentor} />
             {task.description && <p className="pre">{task.description}</p>}
-            {task.submissionNote && (
-              <div className="note-block">
+            {rounds.length > 0 ? (
+              <div className="submissions">
                 <span className="note-label">
                   <FileText size={14} />
-                  {t('tasks.submission')}
+                  {t('tasks.submissions')}
                 </span>
-                <p className="pre">{task.submissionNote}</p>
+                {rounds.map((s, i) => (
+                  <SubmissionView key={s.id} s={s} n={rounds.length > 1 ? i + 1 : null} />
+                ))}
               </div>
-            )}
-            {task.feedback && (
-              <div className="note-block">
-                <span className="note-label">
-                  <MessageSquare size={14} />
-                  {t('tasks.feedback')}
-                </span>
-                <p className="pre">{task.feedback}</p>
-              </div>
+            ) : (
+              task.feedback && (
+                <div className="note-block">
+                  <span className="note-label">
+                    <MessageSquare size={14} />
+                    {t('tasks.feedback')}
+                  </span>
+                  <p className="pre">{task.feedback}</p>
+                </div>
+              )
             )}
             <div className="row gap-12 wrap muted small">
               <Link to={`/app/u/${(mentor ? task.mentee : task.mentor).id}`} className="link">
@@ -418,50 +482,242 @@ function TaskDetail({ task, mentor, onClose, onEdit, onDelete, ...handlers }) {
   )
 }
 
-function NoteModal({ state, onClose, onSubmit }) {
+/** Mentee: send a message, links and files for review. */
+function SubmitModal({ task, onClose, onDone }) {
   const { t } = useI18n()
-  const [text, setText] = useState('')
+  const toast = useToast()
+  const [note, setNote] = useState('')
+  const [links, setLinks] = useState([])
+  const [link, setLink] = useState('')
+  const [files, setFiles] = useState([])
+  const [uploading, setUploading] = useState(0)
+  const [drag, setDrag] = useState(false)
   const [busy, setBusy] = useState(false)
+  const fileRef = useRef(null)
+
   useEffect(() => {
-    if (state) setText('')
-  }, [state])
-  const kind = state?.kind
-  const title = kind === 'submit' ? t('tasks.submit') : kind === 'approve' ? t('tasks.approve') : t('tasks.requestChanges')
-  const run = async () => {
+    if (!task) return
+    setNote('')
+    setLinks([])
+    setLink('')
+    setFiles([])
+  }, [task])
+
+  const normalize = (v) => (/^https?:\/\//i.test(v) ? v : `https://${v}`)
+  const addLink = () => {
+    const v = link.trim()
+    if (!v) return
+    const url = normalize(v)
+    setLinks((s) => (s.includes(url) ? s : [...s, url].slice(0, 10)))
+    setLink('')
+  }
+
+  const addFiles = async (list) => {
+    for (const file of list.slice(0, Math.max(0, 10 - files.length))) {
+      setUploading((n) => n + 1)
+      try {
+        const f = await upload('/uploads/file', file)
+        setFiles((s) => [...s, f])
+      } catch (ex) {
+        toast(`${file.name}: ${errorText(t, ex)}`, 'error')
+      } finally {
+        setUploading((n) => n - 1)
+      }
+    }
+  }
+
+  const pending = link.trim()
+  const empty = !note.trim() && links.length === 0 && files.length === 0 && !pending
+
+  const submit = async () => {
+    if (empty) {
+      toast(t('errors.empty_submission'), 'error')
+      return
+    }
     setBusy(true)
     try {
-      await onSubmit(text.trim())
+      const body = { note, links: pending ? [...links, normalize(pending)] : links, files }
+      onDone(await api(`/tasks/${task.id}/submit`, { method: 'POST', body }))
+      toast(t('tasks.submitted'))
+      onClose()
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
     } finally {
       setBusy(false)
     }
   }
+
   return (
     <Modal
-      open={!!state}
+      open={!!task}
       onClose={onClose}
-      title={title}
+      title={t('tasks.submit')}
       footer={
         <>
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             {t('common.cancel')}
           </button>
-          <button type="button" className="btn btn-primary" onClick={run} disabled={busy}>
-            {busy ? <Spinner /> : title}
+          <button type="button" className="btn btn-primary" onClick={submit} disabled={busy || uploading > 0 || empty}>
+            {busy ? <Spinner /> : <Send size={15} />}
+            {t('tasks.submit')}
           </button>
         </>
       }
     >
-      {state && <p className="note-target">{state.task.title}</p>}
-      <Field label={`${kind === 'submit' ? t('tasks.submitNote') : t('tasks.feedbackNote')} · ${t('common.optional')}`}>
-        <textarea
-          className="textarea"
-          rows={5}
-          maxLength={2000}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={kind === 'submit' ? t('tasks.submitPh') : t('tasks.feedbackPh')}
-        />
-      </Field>
+      {task && <p className="note-target">{task.title}</p>}
+      <div className="form">
+        <Field label={t('tasks.submitMessage')}>
+          <textarea className="textarea" rows={4} maxLength={4000} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('tasks.submitPh')} />
+        </Field>
+
+        <Field as="div" label={t('tasks.links')}>
+          <div className="link-add">
+            <span className="input-icon">
+              <Link2 size={16} />
+              <input
+                className="input"
+                value={link}
+                inputMode="url"
+                onChange={(e) => setLink(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    addLink()
+                  }
+                }}
+                placeholder={t('tasks.linkPh')}
+              />
+            </span>
+            <button type="button" className="btn btn-glass" onClick={addLink} disabled={!pending}>
+              <Plus size={16} />
+              {t('tasks.addLink')}
+            </button>
+          </div>
+          {links.length > 0 && (
+            <div className="sub-links">
+              {links.map((l) => (
+                <span key={l} className="sub-link">
+                  <Link2 size={15} />
+                  <span className="truncate">{linkLabel(l)}</span>
+                  <button type="button" className="btn btn-ghost btn-icon btn-xs" onClick={() => setLinks((s) => s.filter((x) => x !== l))} aria-label={t('common.remove')}>
+                    <X size={13} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </Field>
+
+        <Field as="div" label={t('tasks.files')} hint={t('tasks.filesHint')}>
+          <button
+            type="button"
+            className={`dropzone ${drag ? 'drag' : ''}`}
+            onClick={() => fileRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault()
+              setDrag(true)
+            }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              setDrag(false)
+              addFiles(Array.from(e.dataTransfer.files || []))
+            }}
+          >
+            {uploading > 0 ? <Spinner size={18} /> : <Paperclip size={18} />}
+            <span>{t('tasks.attach')}</span>
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            hidden
+            accept={FILE_ACCEPT}
+            onChange={(e) => {
+              const list = Array.from(e.target.files || [])
+              e.target.value = ''
+              addFiles(list)
+            }}
+          />
+          {files.length > 0 && (
+            <div className="sub-files">
+              {files.map((f) => (
+                <span key={f.url} className="sub-file">
+                  <FileIcon name={f.name} />
+                  <span className="truncate">{f.name}</span>
+                  <span className="meta">{fmtSize(f.size)}</span>
+                  <button type="button" className="btn btn-ghost btn-icon btn-xs" onClick={() => setFiles((s) => s.filter((x) => x.url !== f.url))} aria-label={t('common.remove')}>
+                    <X size={13} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </Field>
+      </div>
+    </Modal>
+  )
+}
+
+/** Mentor: see what was submitted, then approve or send back with feedback. */
+function ReviewModal({ task, onClose, onDone }) {
+  const { t } = useI18n()
+  const toast = useToast()
+  const [feedback, setFeedback] = useState('')
+  const [busy, setBusy] = useState(null)
+
+  useEffect(() => {
+    if (task) setFeedback('')
+  }, [task])
+
+  const latest = task?.submissions?.[task.submissions.length - 1]
+
+  const run = async (approved) => {
+    setBusy(approved ? 'approve' : 'changes')
+    try {
+      onDone(await api(`/tasks/${task.id}/review`, { method: 'POST', body: { approved, feedback } }))
+      toast(approved ? t('tasks.approvedToast') : t('tasks.changesToast'))
+      onClose()
+    } catch (ex) {
+      toast(errorText(t, ex), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <Modal
+      open={!!task}
+      onClose={onClose}
+      title={t('tasks.reviewTitle')}
+      footer={
+        <>
+          <button type="button" className="btn btn-glass" onClick={() => run(false)} disabled={!!busy}>
+            {busy === 'changes' ? <Spinner /> : <RotateCcw size={15} />}
+            {t('tasks.requestChanges')}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => run(true)} disabled={!!busy}>
+            {busy === 'approve' ? <Spinner /> : <Check size={15} />}
+            {t('tasks.approve')}
+          </button>
+        </>
+      }
+    >
+      {task && (
+        <div className="form">
+          <div>
+            <p className="note-target">{task.title}</p>
+            <div className="review-from">
+              <Avatar user={task.mentee} size={22} />
+              {fullName(task.mentee)}
+            </div>
+          </div>
+          {latest ? <SubmissionView s={latest} /> : <p className="notice">{t('tasks.noSubmission')}</p>}
+          <Field label={t('tasks.feedbackNote')}>
+            <textarea className="textarea" rows={4} maxLength={2000} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder={t('tasks.feedbackPh')} />
+          </Field>
+        </div>
+      )}
     </Modal>
   )
 }

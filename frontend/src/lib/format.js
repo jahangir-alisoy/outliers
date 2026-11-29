@@ -39,6 +39,37 @@ export function daysUntil(date) {
 
 export const fullName = (u) => (u ? `${u.firstName || ''} ${u.lastName || ''}`.trim() : '')
 
+export function fmtSize(bytes) {
+  if (!bytes) return ''
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+const KNOWN_SITES = [
+  [/(^|\.)(drive|docs)\.google\.com$/, 'Google Drive'],
+  [/(^|\.)github\.com$/, 'GitHub'],
+  [/(^|\.)figma\.com$/, 'Figma'],
+  [/(^|\.)notion\.(so|site)$/, 'Notion'],
+  [/(^|\.)dropbox\.com$/, 'Dropbox'],
+  [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube'],
+  [/(^|\.)loom\.com$/, 'Loom'],
+]
+
+/** "Google Drive · drive.google.com/file/d/1a2b…" — readable label for a submitted link. */
+export function linkLabel(url) {
+  try {
+    const u = new URL(url)
+    const host = u.hostname.replace(/^www\./, '')
+    const path = (u.pathname + u.search).replace(/\/$/, '')
+    const short = host + (path.length > 30 ? `${path.slice(0, 30)}…` : path)
+    const known = KNOWN_SITES.find(([re]) => re.test(host))
+    return known ? `${known[1]} · ${short}` : short
+  } catch {
+    return url
+  }
+}
+
 const BASES = {
   linkedin: 'https://www.linkedin.com/in/',
   github: 'https://github.com/',
