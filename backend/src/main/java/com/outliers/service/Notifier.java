@@ -165,10 +165,10 @@ public class Notifier {
         send(u, fill(t(u, key + ".subject"), "title", task.getTitle()), null, body, t(u, "cta.task"), "/app/tasks");
     }
 
-    public void taskReminder(Task task) {
+    public void taskReminder(Task task, String message) {
         User u = task.getMentee();
         String body = fill(t(u, "task.reminder.body"), "mentor", esc(task.getMentor().fullName()),
-                "title", esc(task.getTitle()), "due", due(u, task.getDueDate()));
+                "title", esc(task.getTitle()), "due", due(u, task.getDueDate())) + quote(message);
         send(u, fill(t(u, "task.reminder.subject"), "title", task.getTitle()), null, body, t(u, "cta.task"), "/app/tasks");
     }
 
