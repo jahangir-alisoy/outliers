@@ -2,7 +2,7 @@
 
 A mentorship workspace for mentees and mentors: tasks, goals, progress and conversation in one place.
 
-**Stack:** React + Vite · Spring Boot 3.5 (Java 21, Gradle) · PostgreSQL · Gmail SMTP
+**Stack:** React + Vite · Spring Boot 4.2 (Java 27, Gradle 9) · PostgreSQL 19 · Gmail SMTP
 
 ## Features
 
@@ -20,7 +20,7 @@ A mentorship workspace for mentees and mentors: tasks, goals, progress and conve
 
 ## Run locally
 
-You need Docker, Java 21 and Node 18+.
+You need Docker, Java 27 and Node 18+.
 
 **1. Database**
 
