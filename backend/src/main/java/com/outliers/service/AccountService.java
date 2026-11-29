@@ -1,0 +1,44 @@
+package com.outliers.service;
+
+import jakarta.persistence.EntityManager;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+/** Permanently deletes a user and everything they own, in foreign-key order. */
+@Service
+public class AccountService {
+    private static final List<String> DELETE_STATEMENTS = List.of(
+            "delete from submission_links where submission_id in (select s.id from submissions s join tasks t on t.id = s.task_id where t.mentor_id = :id or t.mentee_id = :id)",
+            "delete from submission_files where submission_id in (select s.id from submissions s join tasks t on t.id = s.task_id where t.mentor_id = :id or t.mentee_id = :id)",
+            "delete from submissions where task_id in (select id from tasks where mentor_id = :id or mentee_id = :id)",
+            "delete from tasks where mentor_id = :id or mentee_id = :id",
+            // goals a mentor created for a mentee stay with the mentee
+            "update goals set created_by_id = mentee_id where created_by_id = :id and mentee_id <> :id",
+            "update tasks set goal_id = null where goal_id in (select id from goals where mentee_id = :id)",
+            "delete from goals where mentee_id = :id",
+            "delete from achievements where mentee_id = :id or mentor_id = :id",
+            "delete from comments where author_id = :id or post_id in (select id from posts where author_id = :id)",
+            "delete from post_likes where user_id = :id or post_id in (select id from posts where author_id = :id)",
+            "delete from post_viewers where user_id = :id or post_id in (select id from posts where author_id = :id)",
+            "delete from posts where author_id = :id",
+            "delete from messages where sender_id = :id or recipient_id = :id",
+            "delete from mentorships where mentor_id = :id or mentee_id = :id or requested_by_id = :id",
+            "delete from users where id = :id");
+
+    private final EntityManager em;
+
+    public AccountService(EntityManager em) {
+        this.em = em;
+    }
+
+    @Transactional
+    public void delete(Long userId) {
+        em.flush();
+        em.clear();
+        for (String sql : DELETE_STATEMENTS) {
+            em.createNativeQuery(sql).setParameter("id", userId).executeUpdate();
+        }
+    }
+}
